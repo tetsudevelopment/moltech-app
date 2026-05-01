@@ -4,7 +4,7 @@
  * Ver DESIGN_SYSTEM.md sección 9.
  */
 
-import { Easing } from 'react-native';
+import { Easing as RNEasing } from 'react-native';
 
 export const duration = {
   instant: 0,
@@ -15,10 +15,10 @@ export const duration = {
 } as const;
 
 export const easing = {
-  standard: Easing.bezier(0.2, 0, 0, 1), // Default (Material standard)
-  decelerate: Easing.bezier(0, 0, 0.2, 1), // Entrances
-  accelerate: Easing.bezier(0.4, 0, 1, 1), // Exits
-  linear: Easing.linear,
+  standard: RNEasing.bezier(0.2, 0, 0, 1), // Default (Material standard)
+  decelerate: RNEasing.bezier(0, 0, 0.2, 1), // Entrances
+  accelerate: RNEasing.bezier(0.4, 0, 1, 1), // Exits
+  linear: RNEasing.linear,
 } as const;
 
 // Spring configs para react-native-reanimated
