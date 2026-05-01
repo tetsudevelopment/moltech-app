@@ -1,0 +1,354 @@
+// =============================================================
+// MOLTECH — Power Bank Rental System (v2)
+// Modelo para dbdiagram.io
+// =============================================================
+
+Project moltech {
+  database_type: 'PostgreSQL'
+  Note: '''
+    # MOLTECH - Power Bank Rental System
+    Sistema de alquiler de power banks por hora.
+    Devolución en la misma estación de retiro.
+    Pagos vía pasarela externa (no almacena datos PCI).
+  '''
+}
+
+// -------------------------------------------------------------
+// ENUMS
+// -------------------------------------------------------------
+
+Enum auth_provider_enum {
+  email
+  google
+  facebook
+}
+
+Enum usuario_estado_enum {
+  activo
+  suspendido
+  inactivo
+}
+
+Enum estacion_estado_enum {
+  en_linea
+  fuera_de_linea
+  mantenimiento
+}
+
+Enum powerbank_estado_enum {
+  disponible
+  alquilado
+  cargando
+  dañado
+  retirado
+}
+
+Enum alquiler_estado_enum {
+  activo
+  finalizado
+  cancelado
+  penalizado
+}
+
+Enum metodo_pago_tipo_enum {
+  visa
+  mastercard
+  amex
+  dinersclub
+  otro
+}
+
+Enum metodo_pago_estado_enum {
+  activo
+  vencida
+  eliminada
+}
+
+Enum cupon_tipo_enum {
+  porcentaje
+  valor_fijo
+}
+
+Enum cupon_estado_enum {
+  activo
+  vencido
+  desactivado
+}
+
+Enum notif_tipo_enum {
+  promocion
+  alquiler
+  pago
+  sistema
+}
+
+Enum token_tipo_enum {
+  email
+  whatsapp
+  reset_password
+}
+
+Enum pago_estado_enum {
+  pendiente
+  aprobado
+  rechazado
+  reembolsado
+  error
+}
+
+Enum pago_concepto_enum {
+  alquiler
+  penalizacion
+  reembolso
+}
+
+Enum pasarela_enum {
+  wompi
+  payu
+  mercadopago
+  stripe
+  otro
+}
+
+// -------------------------------------------------------------
+// TABLA: usuarios
+// -------------------------------------------------------------
+
+Table usuarios {
+  id                  uuid                [pk, default: `gen_random_uuid()`]
+  nombres             varchar(100)        [not null]
+  apellidos           varchar(100)        [not null]
+  email               varchar(150)        [unique]
+  telefono            varchar(20)         [unique]
+  password_hash       varchar(255)
+  pais                varchar(80)
+  ciudad              varchar(80)
+  direccion           varchar(200)
+  foto_url            varchar(300)
+  calificacion        decimal(2,1)        [note: 'Nullable - calificaciones en v2']
+  email_verificado    boolean             [not null, default: false]
+  telefono_verificado boolean             [not null, default: false]
+  acepta_politica     boolean             [not null, default: false]
+  auth_provider       auth_provider_enum  [not null, default: 'email']
+  auth_provider_id    varchar(200)
+  estado              usuario_estado_enum [not null, default: 'activo']
+  fecha_registro      timestamp           [not null, default: `now()`]
+
+  Indexes {
+    email           [name: 'idx_usuarios_email']
+    telefono        [name: 'idx_usuarios_telefono']
+    estado          [name: 'idx_usuarios_estado']
+    (auth_provider, auth_provider_id) [name: 'idx_usuarios_auth']
+  }
+
+  Note: 'Usuarios del sistema. Email o teléfono obligatorio (al menos uno).'
+}
+
+// -------------------------------------------------------------
+// TABLA: estaciones
+// -------------------------------------------------------------
+
+Table estaciones {
+  id               uuid                  [pk, default: `gen_random_uuid()`]
+  nombre           varchar(150)          [not null]
+  ciudad           varchar(80)           [not null]
+  zona             varchar(100)
+  direccion        varchar(200)          [not null]
+  latitud          decimal(10,7)         [not null]
+  longitud         decimal(10,7)         [not null]
+  tarifa_por_hora  decimal(10,2)         [not null]
+  moneda           varchar(10)           [not null, default: 'COP']
+  capacidad_total  integer               [not null, default: 0]
+  estado           estacion_estado_enum  [not null, default: 'en_linea']
+  descripcion      text
+  horario_apertura time
+  horario_cierre   time
+  fecha_creacion   timestamp             [not null, default: `now()`]
+
+  Indexes {
+    ciudad              [name: 'idx_estaciones_ciudad']
+    estado              [name: 'idx_estaciones_estado']
+    (latitud, longitud) [name: 'idx_estaciones_coordenadas']
+  }
+}
+
+// -------------------------------------------------------------
+// TABLA: power_banks
+// -------------------------------------------------------------
+
+Table power_banks {
+  id                   uuid                  [pk, default: `gen_random_uuid()`]
+  codigo               varchar(20)           [not null, unique]
+  estacion_id          uuid                  [not null, ref: > estaciones.id]
+  modelo               varchar(100)
+  estado               powerbank_estado_enum [not null, default: 'disponible']
+  nivel_bateria        integer               [not null, default: 100]
+  qr_code              varchar(300)          [not null, unique]
+  fecha_creacion       timestamp             [not null, default: `now()`]
+  ultima_actualizacion timestamp             [not null, default: `now()`]
+
+  Indexes {
+    estacion_id [name: 'idx_powerbanks_estacion']
+    estado      [name: 'idx_powerbanks_estado']
+    codigo      [name: 'idx_powerbanks_codigo']
+  }
+}
+
+// -------------------------------------------------------------
+// TABLA: cupones
+// -------------------------------------------------------------
+
+Table cupones {
+  id              uuid               [pk, default: `gen_random_uuid()`]
+  codigo          varchar(50)        [not null, unique]
+  descripcion     varchar(200)
+  tipo_descuento  cupon_tipo_enum    [not null]
+  valor_descuento decimal(10,2)      [not null]
+  fecha_inicio    timestamp          [not null]
+  fecha_fin       timestamp          [not null]
+  usos_maximos    integer
+  usos_actuales   integer            [not null, default: 0]
+  estado          cupon_estado_enum  [not null, default: 'activo']
+
+  Indexes {
+    codigo                     [name: 'idx_cupones_codigo']
+    estado                     [name: 'idx_cupones_estado']
+    (fecha_inicio, fecha_fin)  [name: 'idx_cupones_fechas']
+  }
+}
+
+// -------------------------------------------------------------
+// TABLA: metodos_pago
+// -------------------------------------------------------------
+
+Table metodos_pago {
+  id                uuid                    [pk, default: `gen_random_uuid()`]
+  usuario_id        uuid                    [not null, ref: > usuarios.id]
+  tipo              metodo_pago_tipo_enum   [not null]
+  nombre_titular    varchar(150)            [not null]
+  ultimos_4_digitos char(4)                 [not null]
+  mes_vencimiento   smallint                [not null, note: '1-12']
+  anio_vencimiento  smallint                [not null, note: '0-99 (ej: 28 para 2028)']
+  es_predeterminada boolean                 [not null, default: false]
+  token_pasarela    varchar(300)            [not null, note: 'Token de la pasarela, no datos PCI']
+  estado            metodo_pago_estado_enum [not null, default: 'activo']
+  fecha_creacion    timestamp               [not null, default: `now()`]
+
+  Indexes {
+    usuario_id                       [name: 'idx_metodos_usuario']
+    estado                           [name: 'idx_metodos_estado']
+    (usuario_id, es_predeterminada)  [name: 'idx_metodos_predeterminada']
+  }
+}
+
+// -------------------------------------------------------------
+// TABLA: alquileres
+// -------------------------------------------------------------
+
+Table alquileres {
+  id                      uuid                  [pk, default: `gen_random_uuid()`]
+  usuario_id              uuid                  [not null, ref: > usuarios.id]
+  power_bank_id           uuid                  [not null, ref: > power_banks.id]
+  estacion_retiro_id      uuid                  [not null, ref: > estaciones.id, note: 'Devolución en la misma estación']
+  cupon_id                uuid                  [ref: > cupones.id]
+  metodo_pago_id          uuid                  [not null, ref: > metodos_pago.id]
+  hora_inicio             timestamp             [not null, default: `now()`]
+  hora_fin                timestamp
+  duracion_horas_estimada integer               [not null]
+  duracion_horas_real     decimal(5,2)
+  tarifa_hora             decimal(10,2)         [not null]
+  costo_estimado          decimal(10,2)         [not null]
+  costo_final             decimal(10,2)
+  moneda                  varchar(10)           [not null, default: 'COP']
+  descuento_aplicado      decimal(10,2)         [not null, default: 0]
+  penalizacion            decimal(10,2)         [not null, default: 0]
+  estado                  alquiler_estado_enum  [not null, default: 'activo']
+  fecha_creacion          timestamp             [not null, default: `now()`]
+
+  Indexes {
+    usuario_id           [name: 'idx_alquileres_usuario']
+    power_bank_id        [name: 'idx_alquileres_powerbank']
+    estacion_retiro_id   [name: 'idx_alquileres_estacion_retiro']
+    estado               [name: 'idx_alquileres_estado']
+    hora_inicio          [name: 'idx_alquileres_fecha']
+    (usuario_id, estado) [name: 'idx_alquileres_activos']
+  }
+
+  Note: 'Devolución en la misma estación de retiro (sin estación de devolución separada).'
+}
+
+// -------------------------------------------------------------
+// TABLA: pagos (NUEVA)
+// -------------------------------------------------------------
+
+Table pagos {
+  id                  uuid                [pk, default: `gen_random_uuid()`]
+  alquiler_id         uuid                [not null, ref: > alquileres.id]
+  usuario_id          uuid                [not null, ref: > usuarios.id]
+  metodo_pago_id      uuid                [ref: > metodos_pago.id]
+  concepto            pago_concepto_enum  [not null, default: 'alquiler']
+  monto               decimal(10,2)       [not null]
+  moneda              varchar(10)         [not null, default: 'COP']
+  pasarela            pasarela_enum       [not null]
+  transaccion_id      varchar(200)        [not null, note: 'ID que devuelve la pasarela']
+  merchant_id         varchar(200)        [note: 'ID del merchant en la pasarela']
+  estado              pago_estado_enum    [not null, default: 'pendiente']
+  mensaje_pasarela    text
+  fecha_intento       timestamp           [not null, default: `now()`]
+  fecha_actualizacion timestamp           [not null, default: `now()`]
+
+  Indexes {
+    alquiler_id              [name: 'idx_pagos_alquiler']
+    usuario_id               [name: 'idx_pagos_usuario']
+    estado                   [name: 'idx_pagos_estado']
+    fecha_intento            [name: 'idx_pagos_fecha']
+    (pasarela, transaccion_id) [unique, name: 'uq_pago_pasarela_transaccion']
+  }
+
+  Note: '''
+    Trazabilidad de pagos contra la pasarela externa.
+    No almacena datos sensibles (PCI), solo la referencia
+    de transacción que devuelve la pasarela.
+    Un alquiler puede tener varios pagos (alquiler + penalización + reembolso).
+  '''
+}
+
+// -------------------------------------------------------------
+// TABLA: notificaciones
+// -------------------------------------------------------------
+
+Table notificaciones {
+  id          uuid             [pk, default: `gen_random_uuid()`]
+  usuario_id  uuid             [not null, ref: > usuarios.id]
+  titulo      varchar(150)     [not null]
+  cuerpo      text             [not null]
+  tipo        notif_tipo_enum  [not null, default: 'sistema']
+  leida       boolean          [not null, default: false]
+  fecha_envio timestamp        [not null, default: `now()`]
+
+  Indexes {
+    usuario_id          [name: 'idx_notif_usuario']
+    (usuario_id, leida) [name: 'idx_notif_no_leidas']
+    fecha_envio         [name: 'idx_notif_fecha']
+  }
+}
+
+// -------------------------------------------------------------
+// TABLA: tokens_verificacion
+// -------------------------------------------------------------
+
+Table tokens_verificacion {
+  id             uuid             [pk, default: `gen_random_uuid()`]
+  usuario_id     uuid             [not null, ref: > usuarios.id]
+  tipo           token_tipo_enum  [not null]
+  token          varchar(10)      [not null]
+  expira_en      timestamp        [not null]
+  usado          boolean          [not null, default: false]
+  fecha_creacion timestamp        [not null, default: `now()`]
+
+  Indexes {
+    usuario_id                  [name: 'idx_tokens_usuario']
+    (usuario_id, tipo, token)   [name: 'idx_tokens_lookup']
+    expira_en                   [name: 'idx_tokens_expira']
+  }
+}
