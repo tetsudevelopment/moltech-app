@@ -59,7 +59,7 @@ export const theme = lightTheme;
 // TYPES
 // ============================================================================
 
-export type Theme = typeof lightTheme;
+export type Theme = typeof lightTheme | typeof darkTheme;
 
 // Re-exports para conveniencia
 export {

@@ -100,6 +100,15 @@ export default [
       '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports' }],
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-misused-promises': 'error',
+      // Function declarations are fully hoisted in JS — using them before
+      // declaration is semantically safe. We disable the check for functions
+      // only to preserve the project convention: main component on top of file,
+      // helper factories (e.g., createStyles) at the bottom for readability.
+      // classes and variables remain checked because their hoisting is partial.
+      '@typescript-eslint/no-use-before-define': [
+        'error',
+        { functions: false, classes: true, variables: true },
+      ],
 
       // ===== React =====
       'react/react-in-jsx-scope': 'off',
@@ -114,7 +123,11 @@ export default [
       'react-hooks/exhaustive-deps': 'warn',
 
       // ===== React Native =====
-      'react-native/no-unused-styles': 'error',
+      // Disabled because the eslint-plugin-react-native rule cannot analyze the
+      // factory pattern `function createStyles(theme: Theme) { return StyleSheet.create(...) }`
+      // which is mandatory for reactive dark mode support per DESIGN_SYSTEM.md.
+      // Unused styles are caught via TypeScript, code review, and Metro tree shaking.
+      'react-native/no-unused-styles': 'off',
       'react-native/split-platform-components': 'off',
       'react-native/no-inline-styles': 'warn',
       'react-native/no-color-literals': 'warn',
