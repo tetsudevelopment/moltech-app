@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import { env } from '@/config/env';
 import { secureStorage } from '@/storage/secure.storage';
 
+import { attachRefreshInterceptor } from './interceptors/refresh.interceptor';
 import { attachResponseInterceptor } from './interceptors/response.interceptor';
 
 /**
@@ -46,4 +47,23 @@ apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) =>
   return config;
 });
 
+// Attached in this specific order:
+// 1. response interceptor first → executes LAST in error chain
+//    (sees errors that refresh did NOT handle, normalizes them to ApiError)
+// 2. refresh interceptor last → executes FIRST in error chain
+//    (sees raw AxiosError with envelope, can decide to retry)
+//
+// onAuthFailure is set later by the app root via setAuthFailureHandler.
 attachResponseInterceptor(apiClient);
+
+let onAuthFailureHandler: () => void | Promise<void> = () => {
+  // Default no-op. Replace via setAuthFailureHandler from app root.
+};
+
+export function setAuthFailureHandler(handler: () => void | Promise<void>): void {
+  onAuthFailureHandler = handler;
+}
+
+attachRefreshInterceptor(apiClient, {
+  onAuthFailure: () => onAuthFailureHandler(),
+});

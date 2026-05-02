@@ -249,7 +249,7 @@ export default [
             },
             {
               from: { type: 'validators' },
-              allow: { to: { type: ['types', 'constants', 'utils'] } },
+              allow: { to: { type: ['validators', 'types', 'constants', 'utils'] } },
             },
             { from: { type: 'utils' }, allow: { to: { type: ['types', 'constants'] } } },
             { from: { type: 'types' }, allow: { to: { type: ['types'] } } },
