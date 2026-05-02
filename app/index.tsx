@@ -1,16 +1,6 @@
-import { View, Text, StyleSheet } from 'react-native';
-import { theme } from '@/theme';
+import { StyleSheet, Text, View } from 'react-native';
 
-export default function Index() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.text}>MOLTECH</Text>
-      <Text style={styles.subtitle}>
-        Color de marca: {theme.colors.bg.brand}
-      </Text>
-    </View>
-  );
-}
+import { theme } from '@/theme';
 
 const styles = StyleSheet.create({
   container: {
@@ -30,3 +20,12 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
 });
+
+export default function Index() {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.text}>MOLTECH</Text>
+      <Text style={styles.subtitle}>Color de marca: {theme.colors.bg.brand}</Text>
+    </View>
+  );
+}

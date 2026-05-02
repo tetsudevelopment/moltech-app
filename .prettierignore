@@ -1,0 +1,24 @@
+# Build outputs
+node_modules
+.expo
+dist
+build
+ios
+android
+
+# Theme starter (source de respaldo, no se modifica)
+theme-starter
+
+# Generated
+expo-env.d.ts
+*.lock
+package-lock.json
+
+# Docs (markdown manejado aparte)
+docs
+skills
+database
+screenshots
+
+# Git
+.git

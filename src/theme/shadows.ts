@@ -29,13 +29,13 @@ const createShadow = (
       elevation: androidElevation,
     },
     default: {},
-  }) as ShadowStyle;
+  });
 
 export const shadows = {
   none: {} as ShadowStyle,
   sm: createShadow(0.05, 2, 1, 1),
   md: createShadow(0.08, 4, 2, 3),
-  lg: createShadow(0.10, 8, 4, 6),
+  lg: createShadow(0.1, 8, 4, 6),
   xl: createShadow(0.12, 16, 8, 10),
   '2xl': createShadow(0.15, 24, 16, 16),
 } as const;

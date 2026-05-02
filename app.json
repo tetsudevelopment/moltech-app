@@ -18,11 +18,7 @@
     "web": {
       "output": "static"
     },
-    "plugins": [
-      "expo-router",
-      "expo-secure-store",
-      "@sentry/react-native"
-    ],
+    "plugins": ["expo-router", "expo-secure-store", "@sentry/react-native"],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true

@@ -8,8 +8,8 @@
  * desde @/hooks/ui/useTheme.
  */
 
-import { palette, semanticDark, semanticLight, type ColorMode } from './colors';
 import { duration, easing, spring } from './animations';
+import { palette, semanticDark, semanticLight, type ColorMode } from './colors';
 import { iconSize, iconStroke } from './icons';
 import { radii } from './radii';
 import { shadows } from './shadows';
