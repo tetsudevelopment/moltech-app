@@ -611,6 +611,56 @@ Cuando escribas código en este proyecto:
 
 ---
 
+## 20. Variables de entorno y configuración pública
+
+### 20.1. Convención de Expo para variables de entorno
+
+Expo SDK 49+ requiere prefijo `EXPO_PUBLIC_` para variables de entorno que se inyectan al cliente en build time. Las variables sin ese prefijo NO son accesibles desde el código del cliente.
+
+**Reglas:**
+
+| Tipo de valor | Convención | Ubicación |
+|---------------|------------|-----------|
+| URL del API público | `EXPO_PUBLIC_API_BASE_URL` | `.env` (gitignored) |
+| Sentry DSN | `EXPO_PUBLIC_SENTRY_DSN` | `.env` (gitignored) |
+| Feature flags | `EXPO_PUBLIC_FEATURE_<NAME>` | `.env` (gitignored) |
+| Keys de servicios públicos | `EXPO_PUBLIC_<SERVICE>_KEY` | `.env` (gitignored) |
+| Secrets backend (DB password, etc.) | NO van al cliente | Variables del servidor backend, fuera de este repo |
+
+### 20.2. Archivos `.env`
+
+- `.env` — valores reales. NUNCA commiteado. Listado en `.gitignore`.
+- `.env.example` — plantilla con valores de ejemplo (no reales). SÍ commiteado. Cualquier desarrollador clona el repo, copia `.env.example` a `.env`, y completa con sus valores locales.
+- `.env.production` / `.env.staging` — gestionados vía EAS Secrets, no versionados.
+
+### 20.3. Acceso desde el código
+
+Las variables se leen vía `process.env.EXPO_PUBLIC_*`:
+
+```typescript
+const baseURL = process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://localhost:3000/api/v1';
+```
+
+Siempre proveer un fallback razonable para desarrollo local. NO leer variables de entorno desde componentes — solo desde `src/config/`.
+
+### 20.4. Aclaración importante: lo "público" del prefijo
+
+El prefijo `EXPO_PUBLIC_` significa que el valor **se incluye en el bundle JavaScript** y por lo tanto puede ser visto por cualquier persona que inspeccione el bundle de la app. Esto está bien para:
+
+- URLs de API (no es secreto).
+- DSNs de Sentry (públicos por diseño).
+- Identificadores de servicios públicos.
+
+**NUNCA usar `EXPO_PUBLIC_` para:**
+- Passwords.
+- API keys que dan acceso de admin.
+- Claves privadas (RSA, JWT signing, etc.).
+- Datos de pago.
+
+Esos valores DEBEN vivir solo en el backend.
+
+---
+
 **Versión:** 1.0
 **Última actualización:** Por ajustar al primer commit.
 **Owner:** Equipo MOLTECH — Seguridad.

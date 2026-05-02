@@ -334,6 +334,59 @@ Patrón opcional pero recomendado para flujos complejos. Un repositorio:
 - Expone métodos de dominio (`getCurrentUser()`, no `GET /users/me`).
 - Es la única capa que conoce ambos mundos.
 
+#### Cuándo crear un Repository
+
+Crear un repository SOLO cuando un flujo combina dos o más fuentes de datos (ej: API + SecureStore, API + MMKV, API local + API remoto).
+
+**Ejemplos de cuándo SÍ:**
+- `authRepository.login()` → llama API + guarda tokens en SecureStore.
+- `userRepository.getCurrent()` → intenta cache local + fallback a API.
+- `rentalRepository.getActive()` → API + SecureStore (si almacenamos estado del rental localmente para offline).
+
+**Ejemplos de cuándo NO:**
+- Listar estaciones (lectura pura cacheada por TanStack Query) → API directo desde query, sin repository.
+- Obtener detalles de una estación → API directo.
+- Configuración de la app → solo storage, sin API → directo desde stores.
+
+#### Patrón canónico: authRepository
+
+```typescript
+// src/repositories/auth.repository.ts
+import { authApi } from '@/api/endpoints/auth.api';
+import { secureStorage } from '@/storage/secure.storage';
+import type { LoginInput, AuthSession } from '@/types/domain/auth';
+
+export const authRepository = {
+  async login(input: LoginInput): Promise<AuthSession> {
+    const session = await authApi.login(input);
+    await secureStorage.setTokens({
+      accessToken: session.accessToken,
+      refreshToken: session.refreshToken,
+    });
+    return session;
+  },
+
+  async logout(): Promise<void> {
+    try {
+      await authApi.logout();
+    } catch {
+      // Si el logout falla en backend, igual limpiamos local
+    }
+    await secureStorage.clearTokens();
+  },
+
+  async getStoredTokens() {
+    return secureStorage.getTokens();
+  },
+};
+```
+
+**Reglas:**
+- El repository expone métodos de dominio (`login`, `logout`), no rutas HTTP (`postAuthLogin`).
+- Es la única capa que conoce ambas fuentes (API + Storage).
+- No tiene estado. Solo composición.
+- NO importa de `src/components/`, `src/hooks/`, `src/queries/` ni `src/stores/`.
+
 ### Storage
 
 **Tres niveles:**
@@ -354,6 +407,47 @@ Funciones puras (o clases sin estado mutable) que encapsulan reglas de negocio.
 
 **Ejemplo:** `rental.service.ts` exporta `calculateRentalCost(durationHours, ratePerHour, coupon?)`. Esto vive aquí, no en el componente ni en el API client. Razón: si mañana cambia la regla, se cambia en un solo lugar y se testea unitariamente.
 
+#### Cuándo crear un Service
+
+Crear un service cuando hay una **regla de negocio pura** que:
+- Es independiente de la red (no llama API).
+- Es independiente de UI (no usa hooks de React).
+- Es independiente de storage (no lee/escribe SecureStore ni MMKV).
+- Puede ser testeada con tests unitarios sin mocks de RN.
+
+#### Patrón canónico
+
+```typescript
+// src/services/rental-pricing.service.ts
+import type { Coupon } from '@/types/domain/coupon';
+
+interface CalculateRentalCostParams {
+  durationMinutes: number;
+  ratePerHour: string;       // decimal as string
+  coupon?: Coupon | null;
+}
+
+interface RentalCostBreakdown {
+  baseCost: string;          // decimal as string
+  discount: string;
+  total: string;
+}
+
+export function calculateRentalCost(
+  params: CalculateRentalCostParams
+): RentalCostBreakdown {
+  // Lógica pura: matemática, sin side effects.
+  // Usa Big.js o decimal.js para precisión.
+}
+```
+
+**Reglas:**
+- NO importar de `react-native`, `expo-*`, `axios`, etc.
+- NO acceder a `process.env` ni a configuración global.
+- Funciones puras siempre que sea posible.
+- Los inputs y outputs son tipos de dominio (`@/types/domain/*`), no DTOs.
+- Crear services lazy: solo cuando aparece un caso real, no preventivamente.
+
 ### Validadores Zod
 
 **Toda entrada del usuario y toda respuesta del API se valida con Zod.**
@@ -361,6 +455,48 @@ Funciones puras (o clases sin estado mutable) que encapsulan reglas de negocio.
 - Schemas en `src/validators/`.
 - Uno por entidad: `auth.schema.ts`, `rental.schema.ts`.
 - Los tipos TypeScript se infieren del schema (`z.infer<typeof Schema>`), nunca se duplican.
+
+#### Helpers Zod compartidos
+
+Algunos schemas son reutilizados en múltiples DTOs. Viven en `src/validators/common.schema.ts`:
+
+```typescript
+import { z } from 'zod';
+
+// UUID v4 estricto
+export const UuidSchema = z.string().uuid();
+
+// ISO 8601 con timezone
+export const IsoDateSchema = z.string().datetime({ offset: true });
+
+// Decimal como string (no float — preserva precisión para money)
+export const DecimalStringSchema = z.string().regex(
+  /^-?\d+(\.\d+)?$/,
+  'Must be a numeric string'
+);
+
+// Envelope estándar (data + meta + error)
+export const ApiEnvelopeSchema = <T extends z.ZodTypeAny>(dataSchema: T) =>
+  z.object({
+    data: dataSchema.nullable(),
+    meta: z.unknown().nullable(),
+    error: z.object({
+      code: z.string(),
+      message: z.string(),
+      details: z.unknown().optional(),
+      requestId: z.string().optional(),
+      timestamp: IsoDateSchema.optional(),
+    }).nullable(),
+  });
+
+// Inferir solo el campo data (que el interceptor desenvuelve)
+export type ApiData<T> = T;
+```
+
+**Reglas:**
+- Cualquier campo común (UUID, fechas, decimales) debe usar estos helpers.
+- NO definir `z.string().uuid()` ad-hoc en cada DTO — siempre `UuidSchema`.
+- Los DTOs específicos (Station, Rental, etc.) viven en archivos separados por entidad.
 
 ---
 

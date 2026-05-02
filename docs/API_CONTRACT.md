@@ -829,6 +829,114 @@ Cuando agregues o modifiques endpoints:
 
 ---
 
+## 18. Política de timeouts y reintentos
+
+### 18.1. Timeouts
+
+Toda llamada HTTP del cliente tiene un timeout configurable. Defaults:
+
+| Operación | Timeout |
+|-----------|---------|
+| GET (queries) | 15s |
+| POST/PUT/PATCH/DELETE (mutations) | 15s |
+| POST a pasarela de pagos | 30s |
+| Upload de archivos (futuro) | 60s |
+
+El timeout aplica a la conexión TCP + recepción completa de la respuesta. Si se excede, el cliente lanza un `ApiError` con `code: 'TIMEOUT'` y `isNetworkError: true`.
+
+### 18.2. Política de reintentos
+
+**Queries (lecturas):**
+- Hasta **2 reintentos** automáticos.
+- Backoff exponencial: 1s → 2s → 4s (máximo 10s).
+- Solo se reintentan: errores 5xx, errores de red (timeout, sin conexión), HTTP 408 (Request Timeout) y HTTP 429 (Rate Limited — respetar `details.retryAfter` si existe).
+- NO se reintentan errores 4xx normales (400-499 excepto 408 y 429).
+
+**Mutations (escrituras):**
+- Por default, **0 reintentos automáticos**.
+- Razón: aunque tengamos `Idempotency-Key`, el riesgo de doble efecto es alto si el reintento se ejecuta sin contexto (ej: mostrar error al usuario y reintentar al mismo tiempo).
+- El componente que dispara la mutation puede reintentarla manualmente reusando la misma `Idempotency-Key` (ver sec 5.4).
+
+**Errores que NUNCA se reintentan automáticamente:**
+- HTTP 401 (`TOKEN_EXPIRED` se maneja con refresh, no es reintento de la request original).
+- HTTP 403, 404, 422 (errores de negocio).
+- Cualquier error con `code: 'VALIDATION_ERROR'`.
+
+### 18.3. Implementación
+
+Los reintentos se configuran en TanStack Query (`QueryClient`) con la función `retry`. El cliente Axios NO implementa reintentos propios — TanStack Query es la única capa que decide reintentar. Esto garantiza:
+
+- Una sola política unificada.
+- Cancelación correcta cuando el componente que dispara la query se desmonta.
+- Métricas precisas de retries en observabilidad.
+
+---
+
+## 19. Shape estandarizado de errores en el cliente (`ApiError`)
+
+Toda excepción que el cliente API lanza es una instancia de `ApiError`. Esto unifica el manejo de errores en componentes, hooks y mutations.
+
+### 19.1. Clase
+
+```typescript
+class ApiError extends Error {
+  readonly code: string;            // Estable: 'VALIDATION_ERROR', 'TOKEN_EXPIRED', etc.
+  readonly httpStatus: number;      // 0 si fue error de red sin response
+  readonly details?: unknown;       // payload del error.details del envelope (opcional)
+  readonly requestId?: string;      // del envelope para soporte
+  readonly isNetworkError: boolean; // true si timeout, sin conexión, DNS error, etc.
+
+  constructor(params: {
+    code: string;
+    message: string;
+    httpStatus: number;
+    details?: unknown;
+    requestId?: string;
+    isNetworkError?: boolean;
+  });
+}
+```
+
+### 19.2. Mapeo de respuestas a `ApiError`
+
+| Situación | code | httpStatus | isNetworkError |
+|-----------|------|------------|----------------|
+| Backend respondió error con envelope válido | `error.code` del envelope | HTTP real | `false` |
+| Backend respondió pero sin envelope válido | `'INVALID_RESPONSE'` | HTTP real | `false` |
+| Timeout | `'TIMEOUT'` | `0` | `true` |
+| Sin conexión / DNS error | `'NETWORK_ERROR'` | `0` | `true` |
+| Cancelación (AbortController) | `'CANCELLED'` | `0` | `false` |
+
+### 19.3. Uso en componentes
+
+```typescript
+try {
+  await mutation.mutateAsync(input);
+} catch (error) {
+  if (error instanceof ApiError) {
+    if (error.isNetworkError) {
+      showToast(t('common.errors.network'));
+      return;
+    }
+    switch (error.code) {
+      case 'INVALID_CREDENTIALS':
+        setFormError(t('auth.errors.invalidCredentials'));
+        return;
+      // ...
+    }
+  }
+  // Error desconocido
+  Sentry.captureException(error);
+  showToast(t('common.errors.unexpected'));
+}
+```
+
+### 19.4. Logging
+
+`ApiError` se serializa a Sentry con todos los campos. El `requestId` permite correlacionar el error en backend y cliente. El `details` se incluye **solo si no contiene PII** (el cliente debe scrub antes de enviar — ver `SECURITY.md` sec 6).
+
+---
+
 **Versión:** 1.0
 **Última actualización:** Por ajustar al primer commit.
 **Owner:** Equipo MOLTECH — Backend + Frontend.
