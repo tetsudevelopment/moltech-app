@@ -237,9 +237,16 @@ export default [
             },
             {
               from: { type: 'api' },
-              allow: { to: { type: ['types', 'validators', 'utils', 'constants'] } },
+              allow: {
+                to: {
+                  type: ['api', 'storage', 'config', 'types', 'validators', 'utils', 'constants'],
+                },
+              },
             },
-            { from: { type: 'storage' }, allow: { to: { type: ['utils', 'types', 'constants'] } } },
+            {
+              from: { type: 'storage' },
+              allow: { to: { type: ['storage', 'utils', 'types', 'constants'] } },
+            },
             {
               from: { type: 'validators' },
               allow: { to: { type: ['types', 'constants', 'utils'] } },
