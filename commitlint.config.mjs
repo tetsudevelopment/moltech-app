@@ -7,17 +7,17 @@ export default {
       2,
       'always',
       [
-        'feat',     // Nueva funcionalidad
-        'fix',      // Bug fix
-        'chore',    // Tooling, deps, config
-        'docs',     // Solo documentación
-        'style',    // Formato sin cambio de lógica
+        'feat', // Nueva funcionalidad
+        'fix', // Bug fix
+        'chore', // Tooling, deps, config
+        'docs', // Solo documentación
+        'style', // Formato sin cambio de lógica
         'refactor', // Refactor sin cambio de comportamiento
-        'perf',     // Performance
-        'test',     // Tests
-        'build',    // Build system
-        'ci',       // CI/CD
-        'revert',   // Revert
+        'perf', // Performance
+        'test', // Tests
+        'build', // Build system
+        'ci', // CI/CD
+        'revert', // Revert
       ],
     ],
     // Subject siempre minúscula al inicio (excepto siglas, lo controlamos en review)
