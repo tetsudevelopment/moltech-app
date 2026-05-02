@@ -152,76 +152,108 @@ export default [
       'jsx-a11y/anchor-is-valid': 'off',
 
       // ===== Layer boundaries =====
-      'boundaries/element-types': [
+      'boundaries/dependencies': [
         'error',
         {
           default: 'disallow',
           rules: [
             {
-              from: 'app',
-              allow: [
-                'components',
-                'hooks',
-                'queries',
-                'stores',
-                'types',
-                'theme',
-                'i18n',
-                'utils',
-                'constants',
-                'validators',
-              ],
+              from: { type: 'app' },
+              allow: {
+                to: {
+                  type: [
+                    'components',
+                    'hooks',
+                    'queries',
+                    'stores',
+                    'types',
+                    'theme',
+                    'i18n',
+                    'utils',
+                    'constants',
+                    'validators',
+                  ],
+                },
+              },
             },
             {
-              from: 'components',
-              allow: [
-                'components',
-                'hooks',
-                'theme',
-                'utils',
-                'types',
-                'i18n',
-                'constants',
-                'validators',
-              ],
+              from: { type: 'components' },
+              allow: {
+                to: {
+                  type: [
+                    'components',
+                    'hooks',
+                    'theme',
+                    'utils',
+                    'types',
+                    'i18n',
+                    'constants',
+                    'validators',
+                  ],
+                },
+              },
             },
             {
-              from: 'hooks',
-              allow: [
-                'hooks',
-                'queries',
-                'stores',
-                'services',
-                'utils',
-                'types',
-                'constants',
-                'theme',
-                'validators',
-              ],
+              from: { type: 'hooks' },
+              allow: {
+                to: {
+                  type: [
+                    'hooks',
+                    'queries',
+                    'stores',
+                    'services',
+                    'utils',
+                    'types',
+                    'constants',
+                    'theme',
+                    'validators',
+                  ],
+                },
+              },
             },
             {
-              from: 'queries',
-              allow: ['api', 'services', 'utils', 'types', 'constants', 'validators'],
-            },
-            { from: 'stores', allow: ['storage', 'utils', 'types', 'constants', 'validators'] },
-            {
-              from: 'services',
-              allow: ['repositories', 'storage', 'utils', 'types', 'validators', 'constants'],
+              from: { type: 'queries' },
+              allow: {
+                to: { type: ['api', 'services', 'utils', 'types', 'constants', 'validators'] },
+              },
             },
             {
-              from: 'repositories',
-              allow: ['api', 'storage', 'utils', 'types', 'validators', 'constants'],
+              from: { type: 'stores' },
+              allow: { to: { type: ['storage', 'utils', 'types', 'constants', 'validators'] } },
             },
-            { from: 'api', allow: ['types', 'validators', 'utils', 'constants'] },
-            { from: 'storage', allow: ['utils', 'types', 'constants'] },
-            { from: 'validators', allow: ['types', 'constants', 'utils'] },
-            { from: 'utils', allow: ['types', 'constants'] },
-            { from: 'types', allow: ['types'] },
-            { from: 'constants', allow: ['types'] },
-            { from: 'theme', allow: [] },
-            { from: 'i18n', allow: ['types', 'constants'] },
-            { from: 'mocks', allow: ['validators', 'types', 'constants', 'utils'] },
-            { from: 'config', allow: ['types', 'constants'] },
+            {
+              from: { type: 'services' },
+              allow: {
+                to: {
+                  type: ['repositories', 'storage', 'utils', 'types', 'validators', 'constants'],
+                },
+              },
+            },
+            {
+              from: { type: 'repositories' },
+              allow: {
+                to: { type: ['api', 'storage', 'utils', 'types', 'validators', 'constants'] },
+              },
+            },
+            {
+              from: { type: 'api' },
+              allow: { to: { type: ['types', 'validators', 'utils', 'constants'] } },
+            },
+            { from: { type: 'storage' }, allow: { to: { type: ['utils', 'types', 'constants'] } } },
+            {
+              from: { type: 'validators' },
+              allow: { to: { type: ['types', 'constants', 'utils'] } },
+            },
+            { from: { type: 'utils' }, allow: { to: { type: ['types', 'constants'] } } },
+            { from: { type: 'types' }, allow: { to: { type: ['types'] } } },
+            { from: { type: 'constants' }, allow: { to: { type: ['types'] } } },
+            { from: { type: 'theme' }, allow: { to: { type: [] } } },
+            { from: { type: 'i18n' }, allow: { to: { type: ['types', 'constants'] } } },
+            {
+              from: { type: 'mocks' },
+              allow: { to: { type: ['validators', 'types', 'constants', 'utils'] } },
+            },
+            { from: { type: 'config' }, allow: { to: { type: ['types', 'constants'] } } },
           ],
         },
       ],
