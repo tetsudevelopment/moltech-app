@@ -463,11 +463,11 @@ Algunos schemas son reutilizados en múltiples DTOs. Viven en `src/validators/co
 ```typescript
 import { z } from 'zod';
 
-// UUID v4 estricto
-export const UuidSchema = z.string().uuid();
+// UUID v4 estricto (Zod v4 sintaxis)
+export const UuidSchema = z.uuid();
 
-// ISO 8601 con timezone
-export const IsoDateSchema = z.string().datetime({ offset: true });
+// ISO 8601 con timezone (Zod v4 sintaxis)
+export const IsoDateSchema = z.iso.datetime({ offset: true });
 
 // Decimal como string (no float — preserva precisión para money)
 export const DecimalStringSchema = z.string().regex(
@@ -489,7 +489,7 @@ export const ApiEnvelopeSchema = <T extends z.ZodTypeAny>(dataSchema: T) =>
     }).nullable(),
   });
 
-// Inferir solo el campo data (que el interceptor desenvuelve)
+// Type helper para responses ya desenvueltas (lo que el interceptor entrega)
 export type ApiData<T> = T;
 ```
 
@@ -497,6 +497,14 @@ export type ApiData<T> = T;
 - Cualquier campo común (UUID, fechas, decimales) debe usar estos helpers.
 - NO definir `z.string().uuid()` ad-hoc en cada DTO — siempre `UuidSchema`.
 - Los DTOs específicos (Station, Rental, etc.) viven en archivos separados por entidad.
+
+> **Nota sobre Zod v4:** El proyecto usa Zod v4. Diferencias respecto a v3:
+>
+> - `z.uuid()` reemplaza a `z.string().uuid()` (v3 deprecada).
+> - `z.iso.datetime({ offset: true })` reemplaza a `z.string().datetime({ offset: true })`.
+> - Para acceder a issues de un `ZodError` usar `error.issues` (la propiedad `error.errors` fue removida).
+> - Helpers nuevos: `z.treeifyError(error)` (jerarquía estructurada), `z.prettifyError(error)` (string formateado), `z.flattenError(error)` (reemplaza al método `error.flatten()`).
+> - `z.infer<typeof X>` sigue funcionando igual.
 
 ---
 
