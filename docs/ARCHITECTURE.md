@@ -113,7 +113,12 @@ La app sigue un modelo de **3 capas** con dirección de dependencia estricta:
 - **Data** **NUNCA** importa de Presentation ni de Domain (excepto tipos puros).
 - Imports circulares están **prohibidos**. ESLint lo enforza.
 
-> **Nota sobre granularidad dentro de Data:** la capa `api` puede importar de `storage` y `config` para que el interceptor pueda leer tokens y la configuración del baseURL. La capa `storage` puede importar de sí misma para organizarse en submódulos (`keys`, `secure`, `cache`, etc.). Estas son extensiones del modelo base pero NO permiten que `api` toque servicios, repositorios ni capa de presentation. La especificación exacta vive en `eslint.config.mjs` (regla `boundaries/dependencies`).
+> **Nota sobre granularidad intra-capa:**
+>
+> - **Data**: la capa `api` puede importar de `storage` y `config` (interceptor lee tokens + baseURL del env). La capa `storage` puede importar de sí misma (submódulos: `keys`, `secure`, `cache`).
+> - **Domain**: la capa `validators` puede importar de sí misma (composición modular: `common.schema.ts` contiene helpers reutilizados por `auth.schema.ts`, `rental.schema.ts`, `payment.schema.ts`, etc.).
+>
+> Estas son extensiones del modelo base pero NO permiten que las capas crucen verticalmente: `api` no toca servicios/repositorios/presentation; `validators` no toca api/storage/services. La especificación exacta vive en `eslint.config.mjs` (regla `boundaries/dependencies`).
 
 ### ¿Qué va en cada capa?
 
