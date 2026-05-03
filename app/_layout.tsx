@@ -100,6 +100,42 @@ if (__DEV__) {
     (globalThis as any).EventTarget = EventTargetShim.EventTarget;
   }
 
+  // Polyfill globalThis.XMLHttpRequestUpload for MSW XHR interceptor.
+  //
+  // MSW's XMLHttpRequestInterceptor references XMLHttpRequestUpload
+  // (the API for tracking upload progress events). Hermes does not
+  // expose this class as a global, and React Native does not export
+  // it either: RN's own XMLHttpRequest.js uses an inline, private
+  // XMLHttpRequestEventTarget class for the `upload` field that is
+  // never exposed to consumers.
+  //
+  // We provide a minimal stub: an EventTarget subclass that satisfies
+  // the contract but never emits events. MSW only references this for
+  // upload-progress tracking, which we do not exercise in the mocked
+  // flows (auth, etc.). If a future flow needs real upload progress,
+  // this stub will need to be replaced with a real implementation.
+  //
+  // This polyfill is dev-only (inside __DEV__).
+  if (typeof globalThis.XMLHttpRequestUpload === 'undefined') {
+    class XMLHttpRequestUploadStub extends globalThis.EventTarget {
+      onloadstart: ((event: unknown) => void) | null = null;
+
+      onprogress: ((event: unknown) => void) | null = null;
+
+      onabort: ((event: unknown) => void) | null = null;
+
+      onerror: ((event: unknown) => void) | null = null;
+
+      onload: ((event: unknown) => void) | null = null;
+
+      ontimeout: ((event: unknown) => void) | null = null;
+
+      onloadend: ((event: unknown) => void) | null = null;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (globalThis as any).XMLHttpRequestUpload = XMLHttpRequestUploadStub;
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   require('@/mocks/init');
 }
