@@ -77,6 +77,29 @@ if (__DEV__) {
     (globalThis as any).BroadcastChannel = BroadcastChannelStub;
   }
 
+  // Polyfill globalThis.EventTarget for @mswjs/data.
+  //
+  // @mswjs/data uses EventTarget for its internal event system. Hermes
+  // does not expose EventTarget as a global, but React Native ships
+  // event-target-shim transitively which provides the implementation.
+  //
+  // Note: event-target-shim@5 does not export an `Event` constructor
+  // (only a TypeScript interface), so we cannot polyfill globalThis.Event
+  // from this module. If a downstream consumer needs `Event`, that will
+  // surface as a separate runtime error and require a different shim.
+  //
+  // This polyfill is dev-only (inside __DEV__).
+  if (typeof globalThis.EventTarget === 'undefined') {
+    // event-target-shim is a transitive dep of react-native (ships in
+    // every install), used here only for the dev-only polyfill below.
+    // We deliberately do not promote it to a direct dependency to keep
+    // the production dep surface minimal.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports, import-x/no-extraneous-dependencies
+    const EventTargetShim = require('event-target-shim');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (globalThis as any).EventTarget = EventTargetShim.EventTarget;
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   require('@/mocks/init');
 }
