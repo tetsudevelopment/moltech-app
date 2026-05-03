@@ -9,6 +9,14 @@ import { useAppFonts } from '@/hooks/ui/useAppFonts';
 import { useTheme } from '@/hooks/ui/useTheme';
 import { queryClient } from '@/queries/query-client';
 
+// Bootstrap MSW only in development. The require() pattern (instead of
+// top-level import) ensures the entire mocks module + dependencies are
+// excluded from production bundles via Metro tree-shaking.
+if (__DEV__) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('@/mocks/init');
+}
+
 // Keep the splash screen visible while we fetch resources
 SplashScreen.preventAutoHideAsync().catch(() => {
   /* ignore — sometimes already hidden */

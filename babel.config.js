@@ -3,6 +3,10 @@ module.exports = function (api) {
   return {
     presets: ['babel-preset-expo'],
     plugins: [
+      // Required for @mswjs/interceptors/WebSocket which uses ES2022
+      // static class blocks that babel-preset-expo doesn't transform
+      // for Hermes by default. See metro.config.js for context.
+      '@babel/plugin-transform-class-static-block',
       [
         'module-resolver',
         {

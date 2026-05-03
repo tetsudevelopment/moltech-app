@@ -273,7 +273,7 @@ export default [
             { from: { type: 'i18n' }, allow: { to: { type: ['types', 'constants'] } } },
             {
               from: { type: 'mocks' },
-              allow: { to: { type: ['validators', 'types', 'constants', 'utils'] } },
+              allow: { to: { type: ['mocks', 'validators', 'types', 'constants', 'utils'] } },
             },
             { from: { type: 'config' }, allow: { to: { type: ['types', 'constants'] } } },
           ],
@@ -302,6 +302,17 @@ export default [
     files: ['app/**/*.{ts,tsx}'],
     rules: {
       'import/no-default-export': 'off',
+    },
+  },
+
+  // Mocks can use devDependencies (msw, @mswjs/data are dev-only by design;
+  // the entire src/mocks/ tree is excluded from production via Metro
+  // tree-shaking + the __DEV__ guard at app/_layout.tsx).
+  {
+    files: ['src/mocks/**/*.{ts,tsx}'],
+    rules: {
+      'import/no-extraneous-dependencies': ['error', { devDependencies: true }],
+      'import-x/no-extraneous-dependencies': ['error', { devDependencies: true }],
     },
   },
 
