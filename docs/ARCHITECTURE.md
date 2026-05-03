@@ -117,8 +117,9 @@ La app sigue un modelo de **3 capas** con dirección de dependencia estricta:
 >
 > - **Data**: la capa `api` puede importar de `storage` y `config` (interceptor lee tokens + baseURL del env). La capa `storage` puede importar de sí misma (submódulos: `keys`, `secure`, `cache`).
 > - **Domain**: la capa `validators` puede importar de sí misma (composición modular: `common.schema.ts` contiene helpers reutilizados por `auth.schema.ts`, `rental.schema.ts`, `payment.schema.ts`, etc.).
+> - **Presentation**: la capa `queries` puede importar de sí misma y de `repositories` (los hooks de TanStack Query envuelven repositorios; query keys y hooks se componen entre sí). El root de `app/` (sólo `_layout.tsx`) puede importar de `api` para registrar callbacks de boot (`setAuthFailureHandler`); las pantallas NO deben importar `api` directamente — pasan por `queries`.
 >
-> Estas son extensiones del modelo base pero NO permiten que las capas crucen verticalmente: `api` no toca servicios/repositorios/presentation; `validators` no toca api/storage/services. La especificación exacta vive en `eslint.config.mjs` (regla `boundaries/dependencies`).
+> Estas son extensiones del modelo base pero NO permiten que las capas crucen verticalmente: `api` no toca servicios/repositorios/presentation; `validators` no toca api/storage/services; `queries` no toca presentation/stores. La especificación exacta vive en `eslint.config.mjs` (regla `boundaries/dependencies`).
 
 ### ¿Qué va en cada capa?
 
