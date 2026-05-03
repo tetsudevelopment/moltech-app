@@ -13,6 +13,23 @@ import { queryClient } from '@/queries/query-client';
 // top-level import) ensures the entire mocks module + dependencies are
 // excluded from production bundles via Metro tree-shaking.
 if (__DEV__) {
+  // Polyfill globalThis.MessageEvent for MSW.
+  //
+  // MSW v2 internally uses `new MessageEvent(...)` in its experimental
+  // handlers-controller path (loaded transitively by setupServer). Hermes
+  // does not expose MessageEvent as a global, but React Native ships its
+  // own implementation at react-native/src/private/webapis/html/events/MessageEvent.
+  // We expose RN's class as globalThis.MessageEvent to satisfy MSW's
+  // contract.
+  //
+  // This polyfill is dev-only (inside __DEV__). MSW is excluded from
+  // production bundles via Metro tree-shaking + the __DEV__ guard.
+  if (typeof globalThis.MessageEvent === 'undefined') {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const RNMessageEventModule = require('react-native/src/private/webapis/html/events/MessageEvent');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (globalThis as any).MessageEvent = RNMessageEventModule.default;
+  }
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   require('@/mocks/init');
 }
