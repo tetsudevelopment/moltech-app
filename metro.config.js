@@ -29,6 +29,20 @@ const config = getDefaultConfig(__dirname);
 const originalResolveRequest = config.resolver.resolveRequest;
 
 config.resolver.resolveRequest = (context, moduleImport, platform) => {
+  // Stub @mswjs/interceptors/WebSocket: original references browser globals
+  // (MessageEvent, WebSocket, EventSource) that Hermes does not implement.
+  // We stub it because MOLTECH only mocks HTTP/XHR, not WebSockets.
+  if (
+    moduleImport === '@mswjs/interceptors/WebSocket' ||
+    moduleImport.startsWith('@mswjs/interceptors/WebSocket/')
+  ) {
+    return context.resolveRequest(
+      context,
+      require.resolve('./src/mocks/_internal/websocket-stub.js'),
+      platform,
+    );
+  }
+
   if (moduleImport === '@mswjs/interceptors' || moduleImport.startsWith('@mswjs/interceptors/')) {
     return context.resolveRequest(
       {
