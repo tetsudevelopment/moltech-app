@@ -1,50 +1,106 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ApiError } from '@/api/error';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { useLogin, useLogout, useStoredSession } from '@/queries/auth.queries';
 
 import type { Theme } from '@/theme';
+
+const TEST_EMAIL = 'brayan@moltech.test';
+const TEST_PASSWORD = 'password123';
 
 export default function Index() {
   const theme = useTheme();
   const styles = createStyles(theme);
 
+  const session = useStoredSession();
+  const login = useLogin();
+  const logout = useLogout();
+
+  const handleLogin = () => {
+    login.mutate(
+      { email: TEST_EMAIL, password: TEST_PASSWORD },
+      {
+        onError: (error) => {
+          console.warn('[index] login error:', error);
+        },
+      },
+    );
+  };
+
+  const handleLogout = () => {
+    logout.mutate();
+  };
+
+  const sessionLabel = !session.data ? 'No session' : 'Session active';
+  const sessionDetail = !session.data
+    ? 'Tokens not yet stored.'
+    : `Access token: ${session.data.accessToken.slice(0, 24)}...`;
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.container}>
         <Text style={styles.brand}>MOLTECH</Text>
-        <Text style={styles.tagline}>Power Bank Rental System</Text>
+        <Text style={styles.tagline}>MSW E2E TEST</Text>
 
         <View style={styles.divider} />
 
-        <Text style={styles.sectionTitle}>Theme test</Text>
+        <Text style={styles.sectionTitle}>Session state</Text>
         <Text style={styles.body}>
-          Mode: <Text style={styles.bodyEmphasis}>{theme.mode}</Text>
+          Status: <Text style={styles.bodyEmphasis}>{sessionLabel}</Text>
         </Text>
-        <Text style={styles.body}>
-          Brand color: <Text style={styles.brandText}>{theme.colors.bg.brand}</Text>
-        </Text>
+        <Text style={styles.body}>{sessionDetail}</Text>
 
         <View style={styles.divider} />
 
-        <Text style={styles.sectionTitle}>Typography scale</Text>
-        <Text style={styles.displayLg}>Display Lg</Text>
-        <Text style={styles.displayMd}>Display Md</Text>
-        <Text style={styles.headingLg}>Heading Lg</Text>
-        <Text style={styles.headingMd}>Heading Md</Text>
-        <Text style={styles.bodyLg}>Body Lg — Inter Regular</Text>
-        <Text style={styles.body}>Body Md — Inter Regular</Text>
-        <Text style={styles.label}>LABEL.MD</Text>
+        <Text style={styles.sectionTitle}>Test MSW login</Text>
+        <Text style={styles.helpText}>{`Credentials: ${TEST_EMAIL} / ${TEST_PASSWORD}`}</Text>
 
-        <View style={styles.divider} />
+        <Pressable
+          accessibilityRole="button"
+          onPress={handleLogin}
+          disabled={login.isPending}
+          style={[styles.button, styles.buttonPrimary, login.isPending && styles.buttonDisabled]}
+        >
+          <Text style={styles.buttonText}>
+            {login.isPending ? 'Logging in...' : 'Login (mock)'}
+          </Text>
+        </Pressable>
 
-        <Text style={styles.sectionTitle}>Color samples</Text>
-        <View style={styles.swatchRow}>
-          <View style={[styles.swatch, { backgroundColor: theme.colors.bg.brand }]} />
-          <View style={[styles.swatch, { backgroundColor: theme.colors.bg.inverted }]} />
-          <View style={[styles.swatch, { backgroundColor: theme.colors.status.success }]} />
-          <View style={[styles.swatch, { backgroundColor: theme.colors.status.warning }]} />
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          onPress={handleLogout}
+          disabled={logout.isPending || !session.data}
+          style={[
+            styles.button,
+            styles.buttonSecondary,
+            (logout.isPending || !session.data) && styles.buttonDisabled,
+          ]}
+        >
+          <Text style={styles.buttonText}>{logout.isPending ? 'Logging out...' : 'Logout'}</Text>
+        </Pressable>
+
+        {login.data ? (
+          <View style={styles.resultBlock}>
+            <Text style={styles.resultTitle}>Login success</Text>
+            <Text style={styles.resultRow}>
+              {`User: ${login.data.user.nombres} ${login.data.user.apellidos}`}
+            </Text>
+            <Text style={styles.resultRow}>{`Email: ${login.data.user.email ?? '—'}`}</Text>
+            <Text style={styles.resultRow}>{`Estado: ${login.data.user.estado}`}</Text>
+            <Text style={styles.resultRow}>{`Provider: ${login.data.user.authProvider}`}</Text>
+          </View>
+        ) : null}
+
+        {login.error instanceof ApiError ? (
+          <View style={styles.errorBlock}>
+            <Text style={styles.errorTitle}>Login error</Text>
+            <Text style={styles.errorRow}>{`Code: ${login.error.code}`}</Text>
+            <Text style={styles.errorRow}>{`HTTP: ${login.error.httpStatus}`}</Text>
+            <Text style={styles.errorRow}>{`Message: ${login.error.message}`}</Text>
+          </View>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
@@ -87,43 +143,64 @@ function createStyles(theme: Theme) {
       ...theme.typographyVariants.bodyMdSemibold,
       color: theme.colors.text.brand,
     },
-    brandText: {
-      ...theme.typographyVariants.bodyMdBold,
-      color: theme.colors.text.brand,
-    },
-    displayLg: {
-      ...theme.typography.display.lg,
-      color: theme.colors.text.primary,
-    },
-    displayMd: {
-      ...theme.typography.display.md,
-      color: theme.colors.text.primary,
-    },
-    headingLg: {
-      ...theme.typography.heading.lg,
-      color: theme.colors.text.primary,
-    },
-    headingMd: {
-      ...theme.typography.heading.md,
-      color: theme.colors.text.primary,
-    },
-    bodyLg: {
-      ...theme.typography.body.lg,
-      color: theme.colors.text.primary,
-    },
-    label: {
-      ...theme.typography.label.md,
+    helpText: {
+      ...theme.typography.body.sm,
       color: theme.colors.text.secondary,
-      textTransform: 'uppercase',
+      marginBottom: theme.spacing[2],
     },
-    swatchRow: {
-      flexDirection: 'row',
-      gap: theme.spacing[3],
-    },
-    swatch: {
-      width: 48,
-      height: 48,
+    button: {
+      paddingVertical: theme.spacing[3],
+      paddingHorizontal: theme.spacing[4],
       borderRadius: theme.radii.md,
+      alignItems: 'center',
+      marginTop: theme.spacing[2],
+    },
+    buttonPrimary: {
+      backgroundColor: theme.colors.bg.brand,
+    },
+    buttonSecondary: {
+      backgroundColor: theme.colors.bg.inverted,
+    },
+    buttonDisabled: {
+      opacity: 0.5,
+    },
+    buttonText: {
+      ...theme.typographyVariants.bodyMdSemibold,
+      color: theme.colors.text.inverse,
+    },
+    resultBlock: {
+      marginTop: theme.spacing[3],
+      padding: theme.spacing[3],
+      borderRadius: theme.radii.md,
+      backgroundColor: theme.colors.bg.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.status.success,
+    },
+    resultTitle: {
+      ...theme.typography.heading.sm,
+      color: theme.colors.status.success,
+      marginBottom: theme.spacing[2],
+    },
+    resultRow: {
+      ...theme.typography.body.sm,
+      color: theme.colors.text.primary,
+    },
+    errorBlock: {
+      marginTop: theme.spacing[3],
+      padding: theme.spacing[3],
+      borderRadius: theme.radii.md,
+      backgroundColor: theme.colors.bg.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.status.error,
+    },
+    errorTitle: {
+      ...theme.typography.heading.sm,
+      color: theme.colors.status.error,
+      marginBottom: theme.spacing[2],
+    },
+    errorRow: {
+      ...theme.typography.body.sm,
+      color: theme.colors.text.primary,
     },
   });
 }
