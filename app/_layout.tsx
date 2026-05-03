@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -7,7 +7,10 @@ import { useEffect } from 'react';
 import { setAuthFailureHandler } from '@/api/client';
 import { useAppFonts } from '@/hooks/ui/useAppFonts';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { useStoredSession } from '@/queries/auth.queries';
 import { queryClient } from '@/queries/query-client';
+
+import type { Href } from 'expo-router';
 
 // Bootstrap MSW only in development. The require() pattern (instead of
 // top-level import) ensures the entire mocks module + dependencies are
@@ -177,7 +180,39 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false }} />
+      <RootNavigator />
     </QueryClientProvider>
   );
+}
+
+// Auth gating: redirects between the (auth) group and the authenticated app
+// based on the persisted session. Lives inside QueryClientProvider so it can
+// consume useStoredSession.
+function RootNavigator() {
+  const segments = useSegments();
+  const router = useRouter();
+  const session = useStoredSession();
+
+  useEffect(() => {
+    // Wait for the first session-resolution before deciding where to send
+    // the user. Subsequent refetches are non-blocking.
+    if (session.isLoading) return;
+
+    // Casts justification: Expo Router generates strict route literal types
+    // from the file system at Metro bundle time. New routes (here: the
+    // `(auth)` group) only appear in `.expo/types/router.d.ts` after Metro
+    // bundles them. Static `tsc` runs without Metro, so these literals are
+    // not yet known to TypeScript. The casts are removable once the route
+    // tree is stable and types are committed.
+    const inAuthGroup = (segments as string[])[0] === '(auth)';
+    const hasSession = Boolean(session.data);
+
+    if (!hasSession && !inAuthGroup) {
+      router.replace('/(auth)/login' as Href);
+    } else if (hasSession && inAuthGroup) {
+      router.replace('/');
+    }
+  }, [session.data, session.isLoading, segments, router]);
+
+  return <Stack screenOptions={{ headerShown: false }} />;
 }

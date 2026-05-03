@@ -1,0 +1,84 @@
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { useTheme } from '@/hooks/ui/useTheme';
+
+import type { Theme } from '@/theme';
+import type { ReactNode } from 'react';
+import type { PressableProps } from 'react-native';
+
+interface PrimaryButtonProps extends Omit<PressableProps, 'style' | 'children' | 'disabled'> {
+  label: string;
+  onPress: () => void;
+  loading?: boolean;
+  disabled?: boolean;
+  rightIcon?: ReactNode;
+}
+
+export function PrimaryButton({
+  label,
+  onPress,
+  loading = false,
+  disabled = false,
+  rightIcon,
+  ...rest
+}: PrimaryButtonProps) {
+  const theme = useTheme();
+  const styles = createStyles(theme);
+  const isDisabled = disabled || loading;
+
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={isDisabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
+      style={({ pressed }) => [
+        styles.button,
+        isDisabled && styles.buttonDisabled,
+        pressed && !isDisabled && styles.buttonPressed,
+      ]}
+      {...rest}
+    >
+      {loading ? (
+        <ActivityIndicator color={theme.colors.text.inverse} />
+      ) : (
+        <View style={styles.content}>
+          <Text style={styles.label}>{label}</Text>
+          {rightIcon ? <View style={styles.icon}>{rightIcon}</View> : null}
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+function createStyles(theme: Theme) {
+  return StyleSheet.create({
+    button: {
+      backgroundColor: theme.colors.bg.brand,
+      borderRadius: theme.radii.lg,
+      paddingVertical: theme.spacing[4],
+      paddingHorizontal: theme.spacing[6],
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: 56,
+    },
+    buttonPressed: {
+      backgroundColor: theme.palette.primary[600],
+    },
+    buttonDisabled: {
+      backgroundColor: theme.palette.primary[300],
+    },
+    content: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing[2],
+    },
+    label: {
+      ...theme.typographyVariants.bodyLgSemibold,
+      color: theme.colors.text.inverse,
+    },
+    icon: {
+      marginLeft: theme.spacing[1],
+    },
+  });
+}
