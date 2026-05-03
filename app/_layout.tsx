@@ -30,6 +30,53 @@ if (__DEV__) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (globalThis as any).MessageEvent = RNMessageEventModule.default;
   }
+
+  // Polyfill globalThis.BroadcastChannel for @mswjs/data.
+  //
+  // @mswjs/data uses BroadcastChannel to sync the in-memory DB across
+  // browser tabs. React Native does not have tabs, so we never need
+  // actual cross-context messaging. A no-op stub satisfies the contract
+  // without functional impact: there is only one app instance per
+  // device.
+  //
+  // This polyfill is dev-only (inside __DEV__). Excluded from production
+  // bundles via Metro tree-shaking + the __DEV__ guard.
+  if (typeof globalThis.BroadcastChannel === 'undefined') {
+    class BroadcastChannelStub {
+      name: string;
+
+      onmessage: ((event: unknown) => void) | null = null;
+
+      onmessageerror: ((event: unknown) => void) | null = null;
+
+      constructor(name: string) {
+        this.name = name;
+      }
+
+      postMessage(_message: unknown): void {
+        // no-op: no other instances to receive
+      }
+
+      close(): void {
+        // no-op
+      }
+
+      addEventListener(_type: string, _listener: unknown): void {
+        // no-op
+      }
+
+      removeEventListener(_type: string, _listener: unknown): void {
+        // no-op
+      }
+
+      dispatchEvent(_event: unknown): boolean {
+        return false;
+      }
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (globalThis as any).BroadcastChannel = BroadcastChannelStub;
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   require('@/mocks/init');
 }
