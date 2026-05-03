@@ -1,6 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight, Lock, Mail } from 'lucide-react-native';
+import { useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { z } from 'zod';
@@ -13,30 +15,36 @@ import { useTheme } from '@/hooks/ui/useTheme';
 import { useLogin } from '@/queries/auth.queries';
 
 import type { Theme } from '@/theme';
+import type { LoginInput } from '@/validators/auth.schema';
 
-// Form-layer schema: same shape as LoginInputSchema (validators/auth.schema)
-// but with Spanish error messages for inline display. Type stays compatible
-// with LoginInput (which is what the mutation expects), so no drift risk —
-// adding a field server-side will surface as a TS error when wiring the
-// mutation, not silently.
-const loginFormSchema = z.object({
-  email: z.email({ message: 'Ingresa un correo válido.' }),
-  password: z.string().min(1, { message: 'Ingresa tu contraseña.' }),
-});
-
-type LoginForm = z.infer<typeof loginFormSchema>;
+// Form values mirror LoginInputSchema exactly. We keep the type linked to
+// the validator so a server-side field addition surfaces as a TS error
+// in the mutation site, not a silent drift.
+type LoginForm = LoginInput;
 
 export default function LoginScreen() {
   const theme = useTheme();
   const styles = createStyles(theme);
+  const { t } = useTranslation();
   const login = useLogin();
+
+  // Schema is built inside the component so the Zod messages flow through
+  // i18n. `t` is a stable reference from i18next, so the memo only rebuilds
+  // when the language actually changes.
+  const resolver = useMemo(() => {
+    const schema = z.object({
+      email: z.email({ message: t('login.email.error', { ns: 'auth' }) }),
+      password: z.string().min(1, { message: t('login.password.error', { ns: 'auth' }) }),
+    });
+    return zodResolver(schema);
+  }, [t]);
 
   const {
     control,
     handleSubmit,
     formState: { errors },
   } = useForm<LoginForm>({
-    resolver: zodResolver(loginFormSchema),
+    resolver,
     defaultValues: { email: '', password: '' },
     mode: 'onBlur',
   });
@@ -56,7 +64,7 @@ export default function LoginScreen() {
     login.error instanceof ApiError
       ? login.error.message
       : login.error
-        ? 'No pudimos iniciar sesión. Intenta de nuevo.'
+        ? t('login.errors.generic', { ns: 'auth' })
         : null;
 
   return (
@@ -67,8 +75,8 @@ export default function LoginScreen() {
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.header}>
-            <Text style={styles.brand}>MOLTECH</Text>
-            <Text style={styles.tagline}>Confiabilidad en movimiento</Text>
+            <Text style={styles.brand}>{t('brand.name')}</Text>
+            <Text style={styles.tagline}>{t('brand.tagline')}</Text>
           </View>
 
           <View style={styles.card}>
@@ -78,8 +86,8 @@ export default function LoginScreen() {
               render={({ field: { onChange, onBlur, value, ref } }) => (
                 <TextField
                   ref={ref}
-                  label="Correo electrónico"
-                  placeholder="Ingresa tu correo"
+                  label={t('login.email.label', { ns: 'auth' })}
+                  placeholder={t('login.email.placeholder', { ns: 'auth' })}
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
@@ -100,8 +108,8 @@ export default function LoginScreen() {
               render={({ field: { onChange, onBlur, value, ref } }) => (
                 <PasswordField
                   ref={ref}
-                  label="Contraseña"
-                  placeholder="Ingresa tu contraseña"
+                  label={t('login.password.label', { ns: 'auth' })}
+                  placeholder={t('login.password.placeholder', { ns: 'auth' })}
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
@@ -120,7 +128,7 @@ export default function LoginScreen() {
             ) : null}
 
             <PrimaryButton
-              label="Iniciar sesión"
+              label={t('login.submit', { ns: 'auth' })}
               onPress={handleSubmitPress}
               loading={login.isPending}
               rightIcon={<ArrowRight size={theme.iconSize.md} color={theme.colors.text.inverse} />}

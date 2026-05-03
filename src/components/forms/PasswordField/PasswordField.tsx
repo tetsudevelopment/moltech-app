@@ -1,5 +1,6 @@
 import { Eye, EyeOff } from 'lucide-react-native';
 import { forwardRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable } from 'react-native';
 
 import { TextField } from '@/components/forms/TextField';
@@ -15,6 +16,7 @@ const TOGGLE_HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
 export const PasswordField = forwardRef<TextInput, PasswordFieldProps>(
   function PasswordField(props, ref) {
     const theme = useTheme();
+    const { t } = useTranslation();
     const [isVisible, setIsVisible] = useState(false);
 
     const handleToggle = () => {
@@ -34,7 +36,7 @@ export const PasswordField = forwardRef<TextInput, PasswordFieldProps>(
           <Pressable
             onPress={handleToggle}
             accessibilityRole="button"
-            accessibilityLabel={isVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            accessibilityLabel={isVisible ? t('passwordToggle.hide') : t('passwordToggle.show')}
             hitSlop={TOGGLE_HIT_SLOP}
           >
             <Icon size={theme.iconSize.md} color={theme.colors.icon.default} />

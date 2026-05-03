@@ -1,0 +1,10 @@
+{
+  "brand": {
+    "name": "MOLTECH",
+    "tagline": "Reliability in motion"
+  },
+  "passwordToggle": {
+    "show": "Show password",
+    "hide": "Hide password"
+  }
+}

@@ -1,0 +1,24 @@
+import 'i18next';
+
+import type authEsCO from './locales/es-CO/auth.json';
+import type commonEsCO from './locales/es-CO/common.json';
+
+/**
+ * i18next module augmentation: feeds the resource shape from the
+ * default locale (es-CO) into i18next's CustomTypeOptions so `t()`
+ * autocompletes keys and rejects typos at compile time.
+ *
+ * The other locales (en-US) must keep the same shape, enforced by
+ * the loaded resources matching this typing.
+ *
+ * Reference: https://www.i18next.com/overview/typescript
+ */
+declare module 'i18next' {
+  interface CustomTypeOptions {
+    defaultNS: 'common';
+    resources: {
+      common: typeof commonEsCO;
+      auth: typeof authEsCO;
+    };
+  }
+}

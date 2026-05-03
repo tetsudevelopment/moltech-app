@@ -10,6 +10,12 @@ import { useTheme } from '@/hooks/ui/useTheme';
 import { useStoredSession } from '@/queries/auth.queries';
 import { queryClient } from '@/queries/query-client';
 
+// Side-effect import: initializes i18next synchronously with bundled
+// JSON resources before any component renders. The accompanying types
+// module augments i18next with our resource shape for typed t() keys.
+import '@/i18n';
+import '@/i18n/types';
+
 import type { Href } from 'expo-router';
 
 // Bootstrap MSW only in development. The require() pattern (instead of
