@@ -172,6 +172,10 @@ export default [
                     'utils',
                     'constants',
                     'validators',
+                    // 'api' allowed at the app root only to wire setAuthFailureHandler
+                    // (cross-layer side-effect setup at app boot). Screens must NOT
+                    // import from 'api' directly — they go through queries/repositories.
+                    'api',
                   ],
                 },
               },
@@ -214,7 +218,18 @@ export default [
             {
               from: { type: 'queries' },
               allow: {
-                to: { type: ['api', 'services', 'utils', 'types', 'constants', 'validators'] },
+                to: {
+                  type: [
+                    'queries',
+                    'repositories',
+                    'api',
+                    'services',
+                    'utils',
+                    'types',
+                    'constants',
+                    'validators',
+                  ],
+                },
               },
             },
             {

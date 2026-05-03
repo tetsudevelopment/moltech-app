@@ -1,10 +1,13 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { setAuthFailureHandler } from '@/api/client';
 import { useAppFonts } from '@/hooks/ui/useAppFonts';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { queryClient } from '@/queries/query-client';
 
 // Keep the splash screen visible while we fetch resources
 SplashScreen.preventAutoHideAsync().catch(() => {
@@ -14,6 +17,18 @@ SplashScreen.preventAutoHideAsync().catch(() => {
 export default function RootLayout() {
   const { fontsLoaded, fontError } = useAppFonts();
   const theme = useTheme();
+
+  useEffect(() => {
+    // Wire the auth-failure callback the refresh interceptor calls when
+    // refresh fails permanently. We clear the Query cache so any view
+    // depending on session data drops to its empty state. Navigation to
+    // the login screen will be wired in the auth-flow block; for now we
+    // log a warning so the failure is visible during development.
+    setAuthFailureHandler(() => {
+      queryClient.clear();
+      console.warn('[auth] Refresh failed — session cleared. TODO: navigate to login.');
+    });
+  }, []);
 
   useEffect(() => {
     if (fontsLoaded || fontError) {
@@ -29,9 +44,9 @@ export default function RootLayout() {
   }
 
   return (
-    <>
+    <QueryClientProvider client={queryClient}>
       <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }} />
-    </>
+    </QueryClientProvider>
   );
 }
