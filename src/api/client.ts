@@ -28,6 +28,26 @@ export const apiClient = axios.create({
     Accept: 'application/json',
     'Content-Type': 'application/json',
   },
+  // Force JSON parsing of response body. Axios's default transformResponse
+  // tries JSON.parse only when responseType is 'json' AND xhr returns a
+  // string body. In the RN + MSW combination, this default chain breaks:
+  // the body arrives as a raw string but isn't parsed automatically.
+  // We provide an explicit transformResponse that:
+  // 1. Passes through non-string bodies (already parsed objects).
+  // 2. Returns null for empty bodies (HTTP 204 / no-content semantics).
+  // 3. Tries JSON.parse on string bodies, falling back to the original
+  //    string if parse fails (so error messages remain readable).
+  transformResponse: [
+    (data: unknown) => {
+      if (typeof data !== 'string') return data;
+      if (data.length === 0) return null;
+      try {
+        return JSON.parse(data) as unknown;
+      } catch {
+        return data;
+      }
+    },
+  ],
 });
 
 apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {

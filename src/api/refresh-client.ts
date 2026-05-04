@@ -25,4 +25,19 @@ export const refreshClient = axios.create({
     Accept: 'application/json',
     'Content-Type': 'application/json',
   },
+  // Same JSON-parsing override as apiClient (see client.ts for rationale).
+  // Duplicated intentionally: the two clients are independent by design
+  // (one has refresh interceptor, the other does not) — extracting a
+  // shared createClient() helper is YAGNI until a third client appears.
+  transformResponse: [
+    (data: unknown) => {
+      if (typeof data !== 'string') return data;
+      if (data.length === 0) return null;
+      try {
+        return JSON.parse(data) as unknown;
+      } catch {
+        return data;
+      }
+    },
+  ],
 });
