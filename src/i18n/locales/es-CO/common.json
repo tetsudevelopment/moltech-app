@@ -6,5 +6,11 @@
   "passwordToggle": {
     "show": "Mostrar contraseña",
     "hide": "Ocultar contraseña"
+  },
+  "tabs": {
+    "inicio": "Inicio",
+    "escanear": "Escanear",
+    "pagos": "Pagos",
+    "perfil": "Perfil"
   }
 }

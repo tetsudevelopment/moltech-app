@@ -1,0 +1,23 @@
+{
+  "promo": {
+    "label": "DEAL OF THE DAY",
+    "now": "NOW",
+    "description": "Get a <bold>20% discount</bold> on your next rental using code <bold>MOL20</bold>. Today only.",
+    "close": "Close promotion"
+  },
+  "whatsapp": "Contact us on WhatsApp",
+  "station": {
+    "available": "{{count}} available",
+    "distance": "{{distance}}m away",
+    "open": "Open now",
+    "closed": "Closed",
+    "price": "PRICE",
+    "pricePerHour": "${{price}}/hour",
+    "status": "STATUS",
+    "ready": "Ready",
+    "maintenance": "Maintenance",
+    "full": "Full",
+    "unlock": "UNLOCK POWERBANK"
+  },
+  "placeholder": "Coming soon"
+}

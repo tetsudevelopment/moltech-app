@@ -1,0 +1,23 @@
+{
+  "promo": {
+    "label": "PROMOCIÓN DEL DÍA",
+    "now": "AHORA",
+    "description": "Obtén un <bold>20% de descuento</bold> en tu próximo alquiler usando el código <bold>MOL20</bold>. Solo por hoy.",
+    "close": "Cerrar promoción"
+  },
+  "whatsapp": "Contáctanos por WhatsApp",
+  "station": {
+    "available": "{{count}} disponibles",
+    "distance": "A {{distance}}m",
+    "open": "Abierto ahora",
+    "closed": "Cerrado",
+    "price": "PRECIO",
+    "pricePerHour": "${{price}}/hora",
+    "status": "ESTADO",
+    "ready": "Listo",
+    "maintenance": "Mantenimiento",
+    "full": "Lleno",
+    "unlock": "DESBLOQUEAR POWERBANK"
+  },
+  "placeholder": "Próximamente"
+}
