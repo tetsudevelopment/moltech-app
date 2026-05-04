@@ -1,0 +1,43 @@
+const config = ({ config: existingConfig }) => {
+  return {
+    ...existingConfig,
+    name: 'moltech',
+    slug: 'moltech',
+    version: '1.0.0',
+    orientation: 'portrait',
+    icon: './assets/images/icon.png',
+    scheme: 'moltech',
+    userInterfaceStyle: 'automatic',
+    newArchEnabled: true,
+    ios: {
+      supportsTablet: true,
+    },
+    android: {
+      edgeToEdgeEnabled: true,
+      predictiveBackGestureEnabled: false,
+      package: 'com.moltech.app',
+      config: {
+        googleMaps: {
+          apiKey: process.env.GOOGLE_MAPS_ANDROID_API_KEY ?? 'MISSING_API_KEY',
+        },
+      },
+      permissions: ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION'],
+    },
+    web: {
+      output: 'static',
+    },
+    plugins: ['expo-router', 'expo-secure-store', '@sentry/react-native'],
+    experiments: {
+      typedRoutes: true,
+      reactCompiler: true,
+    },
+    extra: {
+      ...(existingConfig?.extra ?? {}),
+      eas: {
+        projectId: existingConfig?.extra?.eas?.projectId,
+      },
+    },
+  };
+};
+
+module.exports = config;
