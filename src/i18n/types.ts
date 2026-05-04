@@ -3,6 +3,7 @@ import 'i18next';
 import type authEsCO from './locales/es-CO/auth.json';
 import type commonEsCO from './locales/es-CO/common.json';
 import type escanearEsCO from './locales/es-CO/escanear.json';
+import type perfilEsCO from './locales/es-CO/perfil.json';
 
 /**
  * i18next module augmentation: feeds the resource shape from the
@@ -21,6 +22,7 @@ declare module 'i18next' {
       common: typeof commonEsCO;
       auth: typeof authEsCO;
       escanear: typeof escanearEsCO;
+      perfil: typeof perfilEsCO;
     };
   }
 }

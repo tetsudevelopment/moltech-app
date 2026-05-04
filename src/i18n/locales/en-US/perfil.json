@@ -1,0 +1,31 @@
+{
+  "header": {
+    "title": "Profile"
+  },
+  "subtitle": "",
+  "contactInfo": {
+    "title": "CONTACT INFORMATION",
+    "email": "EMAIL",
+    "phone": "PHONE"
+  },
+  "security": {
+    "title": "SECURITY",
+    "changePassword": "CHANGE PASSWORD"
+  },
+  "stats": {
+    "totalRentals": "TOTAL RENTALS",
+    "rating": "RATING"
+  },
+  "menu": {
+    "rentalHistory": "Rental History",
+    "paymentMethods": "Payment Methods",
+    "support": "Technical Support",
+    "logout": "LOG OUT"
+  },
+  "logoutConfirm": {
+    "title": "Log out?",
+    "message": "You'll need to sign in again to use the app.",
+    "confirm": "Log out",
+    "cancel": "Cancel"
+  }
+}

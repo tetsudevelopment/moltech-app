@@ -1,0 +1,31 @@
+{
+  "header": {
+    "title": "Perfil"
+  },
+  "subtitle": "",
+  "contactInfo": {
+    "title": "INFORMACIÓN DE CONTACTO",
+    "email": "CORREO ELECTRÓNICO",
+    "phone": "TELÉFONO"
+  },
+  "security": {
+    "title": "SEGURIDAD",
+    "changePassword": "CAMBIAR CONTRASEÑA"
+  },
+  "stats": {
+    "totalRentals": "ALQUILERES TOTALES",
+    "rating": "CALIFICACIÓN"
+  },
+  "menu": {
+    "rentalHistory": "Historial de Alquiler",
+    "paymentMethods": "Métodos de Pago",
+    "support": "Soporte Técnico",
+    "logout": "CERRAR SESIÓN"
+  },
+  "logoutConfirm": {
+    "title": "¿Cerrar sesión?",
+    "message": "Tendrás que volver a iniciar sesión para usar la app.",
+    "confirm": "Cerrar sesión",
+    "cancel": "Cancelar"
+  }
+}
