@@ -1,29 +1,293 @@
+import { useRouter } from 'expo-router';
+import {
+  Bell,
+  ContactRound,
+  CreditCard,
+  HelpCircle,
+  History,
+  LogOut,
+  RefreshCw,
+  Shield,
+} from 'lucide-react-native';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ProfileMenuItem } from '@/components/feature/ProfileMenuItem';
+import { Avatar } from '@/components/ui/Avatar';
+import { Modal } from '@/components/ui/Modal';
+import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { useLogout, useStoredSession } from '@/queries/auth.queries';
 
 import type { Theme } from '@/theme';
+
+// Hardcoded stats — these come from the /me/stats endpoint when the
+// backend is wired. Kept inline to avoid promoting placeholder values
+// to the data layer.
+const HARDCODED_PROFILE = {
+  telefono: '+57 300 123 4567',
+  alquileresTotales: 12,
+  calificacion: 4.8,
+};
+
+function getInitials(nombres: string, apellidos: string): string {
+  const firstInitial = nombres.trim().charAt(0).toUpperCase();
+  const lastInitial = apellidos.trim().charAt(0).toUpperCase();
+  return `${firstInitial}${lastInitial}`;
+}
+
+const noOp = (): void => {
+  // intentional no-op for placeholder actions
+};
 
 export default function PerfilScreen() {
   const theme = useTheme();
   const styles = createStyles(theme);
-  const { t } = useTranslation('escanear');
+  const { t } = useTranslation('perfil');
+
+  const router = useRouter();
+  const session = useStoredSession();
+  const logout = useLogout();
+
+  const [logoutModalVisible, setLogoutModalVisible] = useState(false);
+
+  const user = session.data?.user;
+  const fullName = user ? `${user.nombres} ${user.apellidos}` : 'Usuario';
+  const initials = user ? getInitials(user.nombres, user.apellidos) : '??';
+  const email = user?.email ?? '';
+
+  const handleLogoutConfirm = () => {
+    setLogoutModalVisible(false);
+    logout.mutate();
+  };
+
+  const navigateToPagos = () => {
+    router.push('/(tabs)/pagos');
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.center}>
-        <Text style={styles.text}>{t('placeholder')}</Text>
+      <View style={styles.header}>
+        <View style={styles.headerSide} />
+        <View style={styles.headerSide}>
+          <Pressable hitSlop={12} accessibilityRole="button" accessibilityLabel="Notificaciones">
+            <Bell size={24} color={theme.colors.icon.default} />
+          </Pressable>
+        </View>
       </View>
+
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.avatarSection}>
+          <Avatar initials={initials} size={100} showEditButton onEditPress={noOp} />
+          <Text style={styles.fullName}>{fullName}</Text>
+        </View>
+
+        <View style={styles.card}>
+          <View style={styles.cardHeader}>
+            <View style={styles.cardHeaderIcon}>
+              <ContactRound size={18} color={theme.colors.text.inverse} />
+            </View>
+            <Text style={styles.cardHeaderTitle}>{t('contactInfo.title')}</Text>
+          </View>
+
+          <View style={styles.cardField}>
+            <Text style={styles.cardFieldLabel}>{t('contactInfo.email')}</Text>
+            <Text style={styles.cardFieldValue}>{email}</Text>
+          </View>
+
+          <View style={styles.cardField}>
+            <Text style={styles.cardFieldLabel}>{t('contactInfo.phone')}</Text>
+            <Text style={styles.cardFieldValue}>{HARDCODED_PROFILE.telefono}</Text>
+          </View>
+        </View>
+
+        <View style={[styles.card, styles.cardWithSideBorder]}>
+          <View style={styles.cardHeaderRow}>
+            <Shield size={20} color={theme.colors.icon.default} />
+            <Text style={styles.cardHeaderTitleDark}>{t('security.title')}</Text>
+          </View>
+
+          <PrimaryButton
+            label={t('security.changePassword')}
+            onPress={noOp}
+            leftIcon={<RefreshCw size={18} color={theme.colors.text.inverse} strokeWidth={2.5} />}
+          />
+        </View>
+
+        <View style={styles.statsRow}>
+          <View style={styles.statCard}>
+            <Text style={styles.statValue}>{HARDCODED_PROFILE.alquileresTotales}</Text>
+            <Text style={styles.statLabel}>{t('stats.totalRentals')}</Text>
+          </View>
+          <View style={styles.statCard}>
+            <Text style={styles.statValue}>{HARDCODED_PROFILE.calificacion.toFixed(1)}</Text>
+            <Text style={styles.statLabel}>{t('stats.rating')}</Text>
+          </View>
+        </View>
+
+        <View style={styles.menuCard}>
+          <ProfileMenuItem
+            icon={<History size={20} color={theme.colors.icon.default} />}
+            label={t('menu.rentalHistory')}
+            onPress={noOp}
+          />
+          <ProfileMenuItem
+            icon={<CreditCard size={20} color={theme.colors.icon.default} />}
+            label={t('menu.paymentMethods')}
+            onPress={navigateToPagos}
+          />
+          <ProfileMenuItem
+            icon={<HelpCircle size={20} color={theme.colors.icon.default} />}
+            label={t('menu.support')}
+            onPress={noOp}
+          />
+          <ProfileMenuItem
+            icon={<LogOut size={20} color={theme.colors.text.brand} />}
+            label={t('menu.logout')}
+            onPress={() => setLogoutModalVisible(true)}
+            destructive
+            showChevron={false}
+            isLast
+          />
+        </View>
+      </ScrollView>
+
+      <Modal
+        visible={logoutModalVisible}
+        onClose={() => setLogoutModalVisible(false)}
+        title={t('logoutConfirm.title')}
+        message={t('logoutConfirm.message')}
+        primaryAction={{
+          label: t('logoutConfirm.confirm'),
+          onPress: handleLogoutConfirm,
+          variant: 'danger',
+        }}
+        secondaryAction={{
+          label: t('logoutConfirm.cancel'),
+          onPress: () => setLogoutModalVisible(false),
+        }}
+      />
     </SafeAreaView>
   );
 }
 
 function createStyles(theme: Theme) {
   return StyleSheet.create({
-    safe: { flex: 1, backgroundColor: theme.colors.bg.canvas },
-    center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-    text: { ...theme.typography.heading.md, color: theme.colors.text.secondary },
+    safe: {
+      flex: 1,
+      backgroundColor: theme.colors.bg.canvas,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: theme.spacing[4],
+      paddingVertical: theme.spacing[2],
+      backgroundColor: theme.colors.bg.surface,
+    },
+    headerSide: {
+      width: 40,
+      alignItems: 'flex-end',
+    },
+    scroll: {
+      paddingHorizontal: theme.spacing[4],
+      paddingVertical: theme.spacing[4],
+      gap: theme.spacing[4],
+    },
+    avatarSection: {
+      alignItems: 'center',
+      gap: theme.spacing[3],
+      paddingVertical: theme.spacing[2],
+    },
+    fullName: {
+      ...theme.typography.heading.lg,
+      color: theme.colors.text.primary,
+      textAlign: 'center',
+    },
+    card: {
+      backgroundColor: theme.colors.bg.surface,
+      borderRadius: theme.radii.lg,
+      padding: theme.spacing[4],
+      gap: theme.spacing[3],
+      borderWidth: 1,
+      borderColor: theme.colors.border.default,
+    },
+    cardWithSideBorder: {
+      borderLeftWidth: 4,
+      borderLeftColor: theme.colors.bg.brand,
+    },
+    cardHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing[2],
+    },
+    cardHeaderIcon: {
+      width: 32,
+      height: 32,
+      borderRadius: theme.radii.md,
+      backgroundColor: theme.colors.bg.brand,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    cardHeaderTitle: {
+      ...theme.typographyVariants.bodyMdSemibold,
+      color: theme.colors.text.brand,
+      letterSpacing: 0.5,
+    },
+    cardHeaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing[2],
+    },
+    cardHeaderTitleDark: {
+      ...theme.typographyVariants.bodyMdSemibold,
+      color: theme.colors.text.primary,
+      letterSpacing: 0.5,
+    },
+    cardField: {
+      gap: theme.spacing[1],
+    },
+    cardFieldLabel: {
+      ...theme.typography.label.sm,
+      color: theme.colors.text.secondary,
+      letterSpacing: 0.5,
+    },
+    cardFieldValue: {
+      ...theme.typography.body.md,
+      color: theme.colors.text.primary,
+    },
+    statsRow: {
+      flexDirection: 'row',
+      gap: theme.spacing[3],
+    },
+    statCard: {
+      flex: 1,
+      backgroundColor: theme.colors.bg.surface,
+      borderRadius: theme.radii.lg,
+      padding: theme.spacing[4],
+      alignItems: 'center',
+      gap: theme.spacing[1],
+      borderWidth: 1,
+      borderColor: theme.colors.border.default,
+    },
+    statValue: {
+      ...theme.typography.heading.lg,
+      color: theme.colors.text.brand,
+    },
+    statLabel: {
+      ...theme.typography.label.sm,
+      color: theme.colors.text.secondary,
+      letterSpacing: 0.5,
+      textAlign: 'center',
+    },
+    menuCard: {
+      backgroundColor: theme.colors.bg.surface,
+      borderRadius: theme.radii.lg,
+      borderWidth: 1,
+      borderColor: theme.colors.border.default,
+      overflow: 'hidden',
+    },
   });
 }
