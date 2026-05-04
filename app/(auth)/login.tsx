@@ -1,36 +1,41 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowRight, Lock, Mail } from 'lucide-react-native';
+import { ArrowRight, Lock, User } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { z } from 'zod';
 
 import { ApiError } from '@/api/error';
 import { PasswordField } from '@/components/forms/PasswordField';
 import { TextField } from '@/components/forms/TextField';
+import { FacebookIcon, GoogleIcon } from '@/components/ui/icons';
+import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
-import { useTheme } from '@/hooks/ui/useTheme';
 import { useLogin } from '@/queries/auth.queries';
+import { lightTheme } from '@/theme';
 
 import type { Theme } from '@/theme';
 import type { LoginInput } from '@/validators/auth.schema';
 
-// Form values mirror LoginInputSchema exactly. We keep the type linked to
-// the validator so a server-side field addition surfaces as a TS error
-// in the mutation site, not a silent drift.
 type LoginForm = LoginInput;
 
 export default function LoginScreen() {
-  const theme = useTheme();
+  // Login is forced to light theme (Figma reference; dark variant TBD).
+  const theme = lightTheme;
   const styles = createStyles(theme);
   const { t } = useTranslation();
   const login = useLogin();
 
-  // Schema is built inside the component so the Zod messages flow through
-  // i18n. `t` is a stable reference from i18next, so the memo only rebuilds
-  // when the language actually changes.
   const resolver = useMemo(() => {
     const schema = z.object({
       email: z.email({ message: t('login.email.error', { ns: 'auth' }) }),
@@ -53,12 +58,12 @@ export default function LoginScreen() {
     login.mutate(data);
   };
 
-  // RHF's handleSubmit returns a Promise. Wrap it in a void-returning
-  // callback so it can be passed to event props (onPress, onSubmitEditing)
-  // without tripping @typescript-eslint/no-misused-promises.
   const handleSubmitPress = () => {
     void handleSubmit(onSubmit)();
   };
+
+  // Placeholder handlers — visual only until corresponding flows are built.
+  const noOp = () => {};
 
   const serverErrorMessage =
     login.error instanceof ApiError
@@ -74,12 +79,15 @@ export default function LoginScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          {/* HEADER — logo + tagline */}
           <View style={styles.header}>
-            <Text style={styles.brand}>{t('brand.name')}</Text>
-            <Text style={styles.tagline}>{t('brand.tagline')}</Text>
+            <MoltechLogo />
+            <Text style={styles.tagline}>{t('login.tagline', { ns: 'auth' })}</Text>
           </View>
 
+          {/* CARD — form */}
           <View style={styles.card}>
+            {/* Email field */}
             <Controller
               control={control}
               name="email"
@@ -94,21 +102,28 @@ export default function LoginScreen() {
                   error={errors.email?.message}
                   autoCapitalize="none"
                   autoCorrect={false}
+                  autoComplete="email"
                   keyboardType="email-address"
-                  textContentType="emailAddress"
-                  returnKeyType="next"
-                  leftIcon={<Mail size={theme.iconSize.md} color={theme.colors.icon.default} />}
+                  leftIcon={<User size={theme.iconSize.md} color={theme.colors.icon.default} />}
                 />
               )}
             />
 
+            {/* Password label row with forgot link */}
+            <View style={styles.passwordLabelRow}>
+              <Text style={styles.passwordLabel}>{t('login.password.label', { ns: 'auth' })}</Text>
+              <Pressable onPress={noOp} accessibilityRole="link">
+                <Text style={styles.forgotLink}>{t('login.password.forgot', { ns: 'auth' })}</Text>
+              </Pressable>
+            </View>
+
+            {/* Password field — label rendered manually above to fit forgot link */}
             <Controller
               control={control}
               name="password"
               render={({ field: { onChange, onBlur, value, ref } }) => (
                 <PasswordField
                   ref={ref}
-                  label={t('login.password.label', { ns: 'auth' })}
                   placeholder={t('login.password.placeholder', { ns: 'auth' })}
                   value={value}
                   onChangeText={onChange}
@@ -122,9 +137,7 @@ export default function LoginScreen() {
             />
 
             {serverErrorMessage ? (
-              <View style={styles.serverError}>
-                <Text style={styles.serverErrorText}>{serverErrorMessage}</Text>
-              </View>
+              <Text style={styles.serverError}>{serverErrorMessage}</Text>
             ) : null}
 
             <PrimaryButton
@@ -133,6 +146,44 @@ export default function LoginScreen() {
               loading={login.isPending}
               rightIcon={<ArrowRight size={theme.iconSize.md} color={theme.colors.text.inverse} />}
             />
+          </View>
+
+          {/* REGISTER LINK */}
+          <View style={styles.registerRow}>
+            <Text style={styles.registerText}>{t('login.noAccount', { ns: 'auth' })} </Text>
+            <Pressable onPress={noOp} accessibilityRole="link">
+              <Text style={styles.registerLink}>{t('login.registerLink', { ns: 'auth' })}</Text>
+            </Pressable>
+          </View>
+
+          {/* DIVIDER */}
+          <View style={styles.divider}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>{t('login.continueWith', { ns: 'auth' })}</Text>
+            <View style={styles.dividerLine} />
+          </View>
+
+          {/* SOCIAL BUTTONS */}
+          <View style={styles.socialRow}>
+            <Pressable
+              onPress={noOp}
+              accessibilityRole="button"
+              accessibilityLabel={t('login.google', { ns: 'auth' })}
+              style={styles.googleButton}
+            >
+              <GoogleIcon size={theme.iconSize.md} />
+              <Text style={styles.googleText}>{t('login.google', { ns: 'auth' })}</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={noOp}
+              accessibilityRole="button"
+              accessibilityLabel={t('login.facebook', { ns: 'auth' })}
+              style={styles.facebookButton}
+            >
+              <FacebookIcon size={theme.iconSize.md} />
+              <Text style={styles.facebookText}>{t('login.facebook', { ns: 'auth' })}</Text>
+            </Pressable>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -146,43 +197,120 @@ function createStyles(theme: Theme) {
       flex: 1,
       backgroundColor: theme.colors.bg.canvas,
     },
-    flex: {
-      flex: 1,
-    },
+    flex: { flex: 1 },
     scroll: {
       flexGrow: 1,
-      padding: theme.spacing[5],
-      gap: theme.spacing[8],
-      justifyContent: 'center',
+      paddingHorizontal: theme.spacing[5],
+      paddingVertical: theme.spacing[6],
+      gap: theme.spacing[5],
     },
     header: {
       alignItems: 'center',
-      gap: theme.spacing[2],
-    },
-    brand: {
-      ...theme.typography.display.md,
-      color: theme.colors.text.brand,
+      gap: theme.spacing[3],
+      marginTop: theme.spacing[4],
     },
     tagline: {
-      ...theme.typography.body.md,
+      ...theme.typography.body.lg,
       color: theme.colors.text.secondary,
+      textAlign: 'center',
     },
     card: {
       backgroundColor: theme.colors.bg.surface,
-      borderRadius: theme.radii.xl,
+      borderRadius: theme.radii.lg,
       padding: theme.spacing[5],
       gap: theme.spacing[4],
       borderWidth: 1,
+      // border.subtle does not exist in the theme; using border.default
+      // (#EEEEEE) as the closest equivalent for the thin neutral border
+      // shown in the Figma design.
       borderColor: theme.colors.border.default,
     },
-    serverError: {
-      backgroundColor: theme.colors.status.errorTint,
-      borderRadius: theme.radii.md,
-      padding: theme.spacing[3],
+    passwordLabelRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: -theme.spacing[2], // tightens spacing toward password field below
     },
-    serverErrorText: {
+    passwordLabel: {
+      ...theme.typographyVariants.bodyMdSemibold,
+      color: theme.colors.text.primary,
+    },
+    forgotLink: {
       ...theme.typography.body.sm,
-      color: theme.colors.text.error,
+      color: theme.colors.text.brand,
+    },
+    serverError: {
+      ...theme.typography.body.sm,
+      color: theme.colors.status.error,
+      backgroundColor: theme.colors.bg.canvas,
+      padding: theme.spacing[3],
+      borderRadius: theme.radii.md,
+    },
+    registerRow: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    registerText: {
+      ...theme.typography.body.md,
+      color: theme.colors.text.secondary,
+    },
+    registerLink: {
+      ...theme.typographyVariants.bodyMdSemibold,
+      color: theme.colors.text.primary,
+      textDecorationLine: 'underline',
+    },
+    divider: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing[3],
+    },
+    dividerLine: {
+      flex: 1,
+      height: 1,
+      backgroundColor: theme.colors.border.default,
+    },
+    dividerText: {
+      ...theme.typography.label.sm,
+      color: theme.colors.text.secondary,
+      letterSpacing: 1,
+    },
+    socialRow: {
+      flexDirection: 'row',
+      gap: theme.spacing[3],
+    },
+    googleButton: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: theme.spacing[2],
+      paddingVertical: theme.spacing[3],
+      backgroundColor: theme.colors.bg.surface,
+      borderRadius: theme.radii.md,
+      borderWidth: 1,
+      borderColor: theme.colors.border.default,
+    },
+    googleText: {
+      ...theme.typographyVariants.bodyMdSemibold,
+      color: theme.colors.text.primary,
+    },
+    facebookButton: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: theme.spacing[2],
+      paddingVertical: theme.spacing[3],
+      // Hardcoded brand color (Facebook). Not a theme token because it
+      // is a third-party brand requirement, not part of the MOLTECH palette.
+      backgroundColor: '#1877F2',
+      borderRadius: theme.radii.md,
+    },
+    facebookText: {
+      ...theme.typographyVariants.bodyMdSemibold,
+      // Hardcoded brand color (Facebook white). Same rationale as above.
+      color: '#FFFFFF',
     },
   });
 }

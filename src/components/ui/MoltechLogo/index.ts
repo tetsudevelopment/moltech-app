@@ -1,0 +1,1 @@
+export { MoltechLogo } from './MoltechLogo';
