@@ -16,8 +16,6 @@ import { queryClient } from '@/queries/query-client';
 import '@/i18n';
 import '@/i18n/types';
 
-import type { Href } from 'expo-router';
-
 // Bootstrap MSW only in development. The require() pattern (instead of
 // top-level import) ensures the entire mocks module + dependencies are
 // excluded from production bundles via Metro tree-shaking.
@@ -145,6 +143,31 @@ if (__DEV__) {
     (globalThis as any).XMLHttpRequestUpload = XMLHttpRequestUploadStub;
   }
 
+  // Patch XMLHttpRequest.prototype.getAllResponseHeaders for MSW compat.
+  //
+  // The web spec for getAllResponseHeaders() guarantees a string return:
+  // empty string ("") when there are no headers, never null. React Native's
+  // XMLHttpRequest implementation (Libraries/Network/XMLHttpRequest.js:472)
+  // returns null when this.responseHeaders is unset, with an incorrect
+  // comment claiming the spec requires null. This breaks MSW's
+  // @mswjs/interceptors, which calls split() on the returned string and
+  // crashes with "Cannot read property 'split' of null".
+  //
+  // We patch the prototype so the method always returns a string, matching
+  // the real spec. The patch lives on the prototype, so every XHR instance
+  // (Axios, MSW, anything else) inherits it automatically.
+  //
+  // Dev-only (inside __DEV__).
+  const xhrPrototype = (globalThis as { XMLHttpRequest?: { prototype: XMLHttpRequest } })
+    .XMLHttpRequest?.prototype;
+  if (xhrPrototype && typeof xhrPrototype.getAllResponseHeaders === 'function') {
+    const originalGetAllResponseHeaders = xhrPrototype.getAllResponseHeaders;
+    xhrPrototype.getAllResponseHeaders = function patchedGetAllResponseHeaders() {
+      const result = originalGetAllResponseHeaders.call(this);
+      return result ?? '';
+    };
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   require('@/mocks/init');
 }
@@ -204,17 +227,11 @@ function RootNavigator() {
     // the user. Subsequent refetches are non-blocking.
     if (session.isLoading) return;
 
-    // Casts justification: Expo Router generates strict route literal types
-    // from the file system at Metro bundle time. New routes (here: the
-    // `(auth)` group) only appear in `.expo/types/router.d.ts` after Metro
-    // bundles them. Static `tsc` runs without Metro, so these literals are
-    // not yet known to TypeScript. The casts are removable once the route
-    // tree is stable and types are committed.
-    const inAuthGroup = (segments as string[])[0] === '(auth)';
+    const inAuthGroup = segments[0] === '(auth)';
     const hasSession = Boolean(session.data);
 
     if (!hasSession && !inAuthGroup) {
-      router.replace('/(auth)/login' as Href);
+      router.replace('/(auth)/login');
     } else if (hasSession && inAuthGroup) {
       router.replace('/');
     }
