@@ -1,3 +1,5 @@
+import * as Crypto from 'expo-crypto';
+
 import { authApi } from '@/api/endpoints/auth.api';
 import { ApiError } from '@/api/error';
 import { secureStorage } from '@/storage/secure.storage';
@@ -8,6 +10,7 @@ import type {
   RegisterInput,
   SocialAuthSession,
   SocialLoginInput,
+  User,
 } from '@/validators/auth.schema';
 
 /**
@@ -21,8 +24,61 @@ import type {
  * - Read stored tokens (for session restoration on app boot).
  */
 
+/**
+ * TEMPORARY: mock-based login while MSW + RN body transfer bug is being
+ * investigated.
+ *
+ * Bug context: @mswjs/interceptors v0.42 + React Native + Hermes results
+ * in MSW handlers receiving requests but the response body arriving
+ * empty at Axios's transformResponse (length: 0, even though
+ * Content-Length header reports the correct byte count).
+ *
+ * Affected: ALL endpoints that pass through MSW. Real backend (when
+ * available) will work normally — Axios + transformResponse handle real
+ * server responses fine.
+ *
+ * Strategy: short-circuit the auth methods to skip the API call entirely,
+ * generating a local mock session. This unblocks UI development while
+ * the MSW bug is parked.
+ *
+ * To restore real flow: delete USE_LOCAL_MOCK and the mock branches in
+ * each method below. Everything else (apiClient, interceptors, schemas)
+ * is intact.
+ */
+const USE_LOCAL_MOCK = true;
+
+const MOCK_USER: User = {
+  id: 'mock-user-id-brayan',
+  nombres: 'Brayan',
+  apellidos: 'Marin',
+  email: 'brayan@moltech.test',
+  telefono: null,
+  emailVerificado: true,
+  telefonoVerificado: false,
+  estado: 'activo',
+  authProvider: 'email',
+  fechaRegistro: new Date().toISOString(),
+};
+
+function makeMockTokens() {
+  return {
+    accessToken: `local_mock_access_${Crypto.randomUUID()}`,
+    refreshToken: `local_mock_refresh_${Crypto.randomUUID()}`,
+  };
+}
+
 export const authRepository = {
   async login(input: LoginInput): Promise<AuthSession> {
+    if (USE_LOCAL_MOCK) {
+      // TEMPORARY: skip API, return mock session
+      const tokens = makeMockTokens();
+      const session: AuthSession = {
+        user: MOCK_USER,
+        ...tokens,
+      };
+      await secureStorage.setTokens(tokens);
+      return session;
+    }
     const session = await authApi.login(input);
     await secureStorage.setTokens({
       accessToken: session.accessToken,
@@ -32,6 +88,16 @@ export const authRepository = {
   },
 
   async register(input: RegisterInput): Promise<AuthSession> {
+    if (USE_LOCAL_MOCK) {
+      // TEMPORARY: skip API, return mock session
+      const tokens = makeMockTokens();
+      const session: AuthSession = {
+        user: MOCK_USER,
+        ...tokens,
+      };
+      await secureStorage.setTokens(tokens);
+      return session;
+    }
     const session = await authApi.register(input);
     await secureStorage.setTokens({
       accessToken: session.accessToken,
@@ -41,6 +107,17 @@ export const authRepository = {
   },
 
   async socialLogin(input: SocialLoginInput): Promise<SocialAuthSession> {
+    if (USE_LOCAL_MOCK) {
+      // TEMPORARY: skip API, return mock social session
+      const tokens = makeMockTokens();
+      const session: SocialAuthSession = {
+        user: MOCK_USER,
+        ...tokens,
+        isNewUser: false,
+      };
+      await secureStorage.setTokens(tokens);
+      return session;
+    }
     const session = await authApi.socialLogin(input);
     await secureStorage.setTokens({
       accessToken: session.accessToken,
@@ -56,6 +133,11 @@ export const authRepository = {
    * for its TTL but the client doesn't use it anymore.
    */
   async logout(): Promise<void> {
+    if (USE_LOCAL_MOCK) {
+      // TEMPORARY: skip API call, just clear local tokens
+      await secureStorage.clearTokens();
+      return;
+    }
     try {
       await authApi.logout();
     } catch (error) {
