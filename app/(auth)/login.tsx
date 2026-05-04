@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'expo-router';
 import { ArrowRight, Lock, User } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -34,6 +35,7 @@ export default function LoginScreen() {
   const theme = lightTheme;
   const styles = createStyles(theme);
   const { t } = useTranslation();
+  const router = useRouter();
   const login = useLogin();
 
   const resolver = useMemo(() => {
@@ -64,6 +66,10 @@ export default function LoginScreen() {
 
   // Placeholder handlers — visual only until corresponding flows are built.
   const noOp = () => {};
+
+  const navigateToRegister = () => {
+    router.push('/(auth)/register');
+  };
 
   const serverErrorMessage =
     login.error instanceof ApiError
@@ -154,7 +160,7 @@ export default function LoginScreen() {
           {/* REGISTER LINK */}
           <View style={styles.registerRow}>
             <Text style={styles.registerText}>{t('login.noAccount', { ns: 'auth' })} </Text>
-            <Pressable onPress={noOp} accessibilityRole="link">
+            <Pressable onPress={navigateToRegister} accessibilityRole="link">
               <Text style={styles.registerLink}>{t('login.registerLink', { ns: 'auth' })}</Text>
             </Pressable>
           </View>
