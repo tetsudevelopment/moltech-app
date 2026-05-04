@@ -11,6 +11,7 @@ interface PrimaryButtonProps extends Omit<PressableProps, 'style' | 'children' |
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
+  leftIcon?: ReactNode;
   rightIcon?: ReactNode;
   // Optional theme override. When provided, the button renders with
   // this theme instead of the one returned by useTheme(). Used by
@@ -24,6 +25,7 @@ export function PrimaryButton({
   onPress,
   loading = false,
   disabled = false,
+  leftIcon,
   rightIcon,
   theme: themeOverride,
   ...rest
@@ -50,8 +52,9 @@ export function PrimaryButton({
         <ActivityIndicator color={theme.colors.text.inverse} />
       ) : (
         <View style={styles.content}>
+          {leftIcon ? <View style={styles.iconLeft}>{leftIcon}</View> : null}
           <Text style={styles.label}>{label}</Text>
-          {rightIcon ? <View style={styles.icon}>{rightIcon}</View> : null}
+          {rightIcon ? <View style={styles.iconRight}>{rightIcon}</View> : null}
         </View>
       )}
     </Pressable>
@@ -84,7 +87,10 @@ function createStyles(theme: Theme) {
       ...theme.typographyVariants.bodyLgSemibold,
       color: theme.colors.text.inverse,
     },
-    icon: {
+    iconLeft: {
+      marginRight: theme.spacing[1],
+    },
+    iconRight: {
       marginLeft: theme.spacing[1],
     },
   });
