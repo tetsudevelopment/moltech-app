@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import {
@@ -23,6 +23,7 @@ import { PhoneField } from '@/components/forms/PhoneField';
 import { TextField } from '@/components/forms/TextField';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
+import { SuccessModal } from '@/components/ui/SuccessModal';
 import { useLogout, useRegister } from '@/queries/auth.queries';
 import { lightTheme } from '@/theme';
 
@@ -46,6 +47,7 @@ export default function RegisterScreen() {
   const router = useRouter();
   const register = useRegister();
   const logout = useLogout();
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   const resolver = useMemo(() => {
     const schema = z.object({
@@ -115,17 +117,22 @@ export default function RegisterScreen() {
           // this logout call becomes unnecessary.
           logout.mutate(undefined, {
             onSuccess: () => {
-              router.replace('/(auth)/register-success');
+              setShowSuccessModal(true);
             },
             onError: () => {
               // Even if logout fails (it shouldn't with the mock),
-              // navigate anyway. The user can still login.
-              router.replace('/(auth)/register-success');
+              // show the modal anyway. The user can still login.
+              setShowSuccessModal(true);
             },
           });
         },
       },
     );
+  };
+
+  const handleSuccessModalClose = () => {
+    setShowSuccessModal(false);
+    router.replace('/(auth)/login');
   };
 
   const handleSubmitPress = () => {
@@ -346,6 +353,15 @@ export default function RegisterScreen() {
           <Text style={styles.footer}>{t('register.footer', { ns: 'auth' })}</Text>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <SuccessModal
+        theme={theme}
+        visible={showSuccessModal}
+        title={t('registerSuccess.title', { ns: 'auth' })}
+        message={t('registerSuccess.message', { ns: 'auth' })}
+        buttonLabel={t('registerSuccess.loginButton', { ns: 'auth' })}
+        onClose={handleSuccessModalClose}
+      />
     </SafeAreaView>
   );
 }
