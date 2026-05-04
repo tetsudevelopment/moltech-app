@@ -12,13 +12,19 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   error?: string | undefined;
   leftIcon?: ReactNode | undefined;
   rightIcon?: ReactNode | undefined;
+  // Optional theme override. When provided, the component renders with
+  // this theme instead of the one returned by useTheme(). Used by
+  // screens that pin themselves to a specific mode (e.g. Login is
+  // forced to lightTheme regardless of system preference).
+  theme?: Theme | undefined;
 }
 
 export const TextField = forwardRef<TextInput, TextFieldProps>(function TextField(
-  { label, error, leftIcon, rightIcon, ...inputProps },
+  { label, error, leftIcon, rightIcon, theme: themeOverride, ...inputProps },
   ref,
 ) {
-  const theme = useTheme();
+  const themeFromHook = useTheme();
+  const theme = themeOverride ?? themeFromHook;
   const styles = createStyles(theme);
   const hasError = Boolean(error);
 

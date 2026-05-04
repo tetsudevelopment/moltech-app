@@ -12,6 +12,11 @@ interface PrimaryButtonProps extends Omit<PressableProps, 'style' | 'children' |
   loading?: boolean;
   disabled?: boolean;
   rightIcon?: ReactNode;
+  // Optional theme override. When provided, the button renders with
+  // this theme instead of the one returned by useTheme(). Used by
+  // screens that pin themselves to a specific mode (e.g. Login is
+  // forced to lightTheme regardless of system preference).
+  theme?: Theme | undefined;
 }
 
 export function PrimaryButton({
@@ -20,9 +25,11 @@ export function PrimaryButton({
   loading = false,
   disabled = false,
   rightIcon,
+  theme: themeOverride,
   ...rest
 }: PrimaryButtonProps) {
-  const theme = useTheme();
+  const themeFromHook = useTheme();
+  const theme = themeOverride ?? themeFromHook;
   const styles = createStyles(theme);
   const isDisabled = disabled || loading;
 

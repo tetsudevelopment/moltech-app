@@ -15,7 +15,12 @@ const TOGGLE_HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
 
 export const PasswordField = forwardRef<TextInput, PasswordFieldProps>(
   function PasswordField(props, ref) {
-    const theme = useTheme();
+    const themeFromHook = useTheme();
+    // Honor the optional theme override inherited from TextFieldProps,
+    // so callers (e.g. Login) can pin a specific mode. The full props
+    // (including theme) are spread to the inner TextField, so the
+    // override propagates without extra wiring.
+    const theme = props.theme ?? themeFromHook;
     const { t } = useTranslation();
     const [isVisible, setIsVisible] = useState(false);
 

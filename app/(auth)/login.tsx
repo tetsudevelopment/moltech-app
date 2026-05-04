@@ -93,6 +93,7 @@ export default function LoginScreen() {
               name="email"
               render={({ field: { onChange, onBlur, value, ref } }) => (
                 <TextField
+                  theme={theme}
                   ref={ref}
                   label={t('login.email.label', { ns: 'auth' })}
                   placeholder={t('login.email.placeholder', { ns: 'auth' })}
@@ -123,6 +124,7 @@ export default function LoginScreen() {
               name="password"
               render={({ field: { onChange, onBlur, value, ref } }) => (
                 <PasswordField
+                  theme={theme}
                   ref={ref}
                   placeholder={t('login.password.placeholder', { ns: 'auth' })}
                   value={value}
@@ -141,6 +143,7 @@ export default function LoginScreen() {
             ) : null}
 
             <PrimaryButton
+              theme={theme}
               label={t('login.submit', { ns: 'auth' })}
               onPress={handleSubmitPress}
               loading={login.isPending}
