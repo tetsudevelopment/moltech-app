@@ -3,6 +3,7 @@ import 'i18next';
 import type authEsCO from './locales/es-CO/auth.json';
 import type commonEsCO from './locales/es-CO/common.json';
 import type escanearEsCO from './locales/es-CO/escanear.json';
+import type homeEsCO from './locales/es-CO/home.json';
 import type perfilEsCO from './locales/es-CO/perfil.json';
 
 /**
@@ -23,6 +24,7 @@ declare module 'i18next' {
       auth: typeof authEsCO;
       escanear: typeof escanearEsCO;
       perfil: typeof perfilEsCO;
+      home: typeof homeEsCO;
     };
   }
 }

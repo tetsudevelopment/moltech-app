@@ -1,29 +1,166 @@
+import { useRouter } from 'expo-router';
+import { Bell, CreditCard, History, MapPin, QrCode } from 'lucide-react-native';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ActionCard } from '@/components/feature/ActionCard';
+import { HowItWorksSection } from '@/components/feature/HowItWorksSection';
+import { PromoBanner } from '@/components/feature/PromoBanner';
+import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { useStoredSession } from '@/queries/auth.queries';
 
 import type { Theme } from '@/theme';
+
+const ICON_SIZE_LARGE = 32;
+const ICON_SIZE_SMALL = 24;
+
+const noOp = (): void => {
+  // intentional no-op for placeholder actions
+};
 
 export default function HomeScreen() {
   const theme = useTheme();
   const styles = createStyles(theme);
-  const { t } = useTranslation('escanear');
+  const { t } = useTranslation('home');
+  const router = useRouter();
+
+  const session = useStoredSession();
+  const [bannerVisible, setBannerVisible] = useState(true);
+
+  const userName = session.data?.user?.nombres ?? 'Usuario';
+
+  const navigateToEscanear = () => {
+    router.push('/(tabs)/escanear');
+  };
+
+  const navigateToPagos = () => {
+    router.push('/(tabs)/pagos');
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.center}>
-        <Text style={styles.text}>{t('placeholder')}</Text>
+      <View style={styles.header}>
+        <View style={styles.headerSide} />
+        <MoltechLogo width={150} height={50} />
+        <View style={styles.headerSide}>
+          <Pressable
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={t('header.notifications')}
+          >
+            <Bell size={24} color={theme.colors.icon.default} />
+          </Pressable>
+        </View>
       </View>
+
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.greetingSection}>
+          <Text style={styles.greeting}>{t('greeting', { name: userName })}</Text>
+          <Text style={styles.subtitle}>{t('subtitle')}</Text>
+        </View>
+
+        <View style={styles.actionsSection}>
+          <Text style={styles.sectionTitle}>{t('quickActions.title')}</Text>
+
+          <View style={styles.row}>
+            <ActionCard
+              variant="large"
+              icon={
+                <QrCode size={ICON_SIZE_LARGE} color={theme.colors.text.inverse} strokeWidth={2} />
+              }
+              label={t('quickActions.scan')}
+              onPress={navigateToEscanear}
+            />
+            <ActionCard
+              variant="large"
+              icon={
+                <MapPin size={ICON_SIZE_LARGE} color={theme.colors.text.inverse} strokeWidth={2} />
+              }
+              label={t('quickActions.stations')}
+              onPress={navigateToEscanear}
+            />
+          </View>
+
+          <View style={styles.row}>
+            <ActionCard
+              variant="small"
+              icon={
+                <History size={ICON_SIZE_SMALL} color={theme.colors.text.inverse} strokeWidth={2} />
+              }
+              label={t('quickActions.history')}
+              onPress={noOp}
+            />
+            <ActionCard
+              variant="small"
+              icon={
+                <CreditCard
+                  size={ICON_SIZE_SMALL}
+                  color={theme.colors.text.inverse}
+                  strokeWidth={2}
+                />
+              }
+              label={t('quickActions.payments')}
+              onPress={navigateToPagos}
+            />
+          </View>
+        </View>
+
+        <HowItWorksSection />
+
+        <PromoBanner visible={bannerVisible} onClose={() => setBannerVisible(false)} />
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 function createStyles(theme: Theme) {
   return StyleSheet.create({
-    safe: { flex: 1, backgroundColor: theme.colors.bg.canvas },
-    center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-    text: { ...theme.typography.heading.md, color: theme.colors.text.secondary },
+    safe: {
+      flex: 1,
+      backgroundColor: theme.colors.bg.canvas,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: theme.spacing[4],
+      paddingVertical: theme.spacing[2],
+      backgroundColor: theme.colors.bg.surface,
+    },
+    headerSide: {
+      width: 40,
+      alignItems: 'flex-end',
+    },
+    scroll: {
+      paddingHorizontal: theme.spacing[4],
+      paddingVertical: theme.spacing[4],
+      gap: theme.spacing[5],
+    },
+    greetingSection: {
+      gap: theme.spacing[1],
+    },
+    greeting: {
+      ...theme.typography.heading.lg,
+      color: theme.colors.text.primary,
+    },
+    subtitle: {
+      ...theme.typography.body.md,
+      color: theme.colors.text.secondary,
+    },
+    actionsSection: {
+      gap: theme.spacing[3],
+    },
+    sectionTitle: {
+      ...theme.typographyVariants.bodyMdSemibold,
+      color: theme.colors.text.primary,
+      letterSpacing: 0.5,
+    },
+    row: {
+      flexDirection: 'row',
+      gap: theme.spacing[3],
+    },
   });
 }

@@ -1,0 +1,23 @@
+{
+  "header": {
+    "notifications": "Notificaciones"
+  },
+  "greeting": "¡Hola, {{name}}! 👋",
+  "subtitle": "¿Listo para alquilar tu powerbank hoy?",
+  "quickActions": {
+    "title": "ACCIONES RÁPIDAS",
+    "scan": "Escanear QR",
+    "stations": "Estaciones cercanas",
+    "history": "Historial",
+    "payments": "Pagos"
+  },
+  "howItWorks": {
+    "title": "¿CÓMO FUNCIONA?",
+    "steps": {
+      "1": "Encuentra una estación MOLTECH cercana",
+      "2": "Escanea el código QR del powerbank",
+      "3": "Usa tu powerbank donde lo necesites",
+      "4": "Devuélvelo en cualquier estación MOLTECH"
+    }
+  }
+}

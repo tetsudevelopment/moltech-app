@@ -1,0 +1,23 @@
+{
+  "header": {
+    "notifications": "Notifications"
+  },
+  "greeting": "Hi, {{name}}! 👋",
+  "subtitle": "Ready to rent your power bank today?",
+  "quickActions": {
+    "title": "QUICK ACTIONS",
+    "scan": "Scan QR",
+    "stations": "Nearby stations",
+    "history": "History",
+    "payments": "Payments"
+  },
+  "howItWorks": {
+    "title": "HOW IT WORKS",
+    "steps": {
+      "1": "Find a nearby MOLTECH station",
+      "2": "Scan the power bank QR code",
+      "3": "Use your power bank wherever you need",
+      "4": "Return it at any MOLTECH station"
+    }
+  }
+}
