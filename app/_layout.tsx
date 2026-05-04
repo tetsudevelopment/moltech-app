@@ -233,7 +233,7 @@ function RootNavigator() {
     if (!hasSession && !inAuthGroup) {
       router.replace('/(auth)/login');
     } else if (hasSession && inAuthGroup) {
-      router.replace('/');
+      router.replace('/(tabs)/escanear');
     }
   }, [session.data, session.isLoading, segments, router]);
 
