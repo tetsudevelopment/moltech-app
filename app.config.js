@@ -34,7 +34,7 @@ const config = ({ config: existingConfig }) => {
     extra: {
       ...(existingConfig?.extra ?? {}),
       eas: {
-        projectId: existingConfig?.extra?.eas?.projectId,
+        projectId: existingConfig?.extra?.eas?.projectId ?? '5d072359-5506-48b4-bc70-1bdc9c1a9484',
       },
     },
   };
