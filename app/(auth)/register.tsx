@@ -23,7 +23,7 @@ import { PhoneField } from '@/components/forms/PhoneField';
 import { TextField } from '@/components/forms/TextField';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
-import { useRegister } from '@/queries/auth.queries';
+import { useLogout, useRegister } from '@/queries/auth.queries';
 import { lightTheme } from '@/theme';
 
 import type { Theme } from '@/theme';
@@ -45,6 +45,7 @@ export default function RegisterScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const register = useRegister();
+  const logout = useLogout();
 
   const resolver = useMemo(() => {
     const schema = z.object({
@@ -107,7 +108,21 @@ export default function RegisterScreen() {
       },
       {
         onSuccess: () => {
-          router.replace('/(auth)/register-success');
+          // Mock saves tokens since it simulates backend response shape.
+          // We clear them explicitly to force user through login screen
+          // (UX decision per Bloque 13 spec). When real backend wires:
+          // it will return 'verification_pending' without tokens, and
+          // this logout call becomes unnecessary.
+          logout.mutate(undefined, {
+            onSuccess: () => {
+              router.replace('/(auth)/register-success');
+            },
+            onError: () => {
+              // Even if logout fails (it shouldn't with the mock),
+              // navigate anyway. The user can still login.
+              router.replace('/(auth)/register-success');
+            },
+          });
         },
       },
     );
