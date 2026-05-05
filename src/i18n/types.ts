@@ -6,6 +6,7 @@ import type escanearEsCO from './locales/es-CO/escanear.json';
 import type homeEsCO from './locales/es-CO/home.json';
 import type pagosEsCO from './locales/es-CO/pagos.json';
 import type perfilEsCO from './locales/es-CO/perfil.json';
+import type scanCardEsCO from './locales/es-CO/scanCard.json';
 
 /**
  * i18next module augmentation: feeds the resource shape from the
@@ -27,6 +28,7 @@ declare module 'i18next' {
       perfil: typeof perfilEsCO;
       home: typeof homeEsCO;
       pagos: typeof pagosEsCO;
+      scanCard: typeof scanCardEsCO;
     };
   }
 }
