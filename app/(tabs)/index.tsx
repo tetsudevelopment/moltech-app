@@ -10,7 +10,7 @@ import { HowItWorksSection } from '@/components/feature/HowItWorksSection';
 import { PromoBanner } from '@/components/feature/PromoBanner';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { useTheme } from '@/hooks/ui/useTheme';
-import { useStoredSession } from '@/queries/auth.queries';
+import { useCurrentUser } from '@/queries/auth.queries';
 
 import type { Theme } from '@/theme';
 
@@ -27,10 +27,10 @@ export default function HomeScreen() {
   const { t } = useTranslation('home');
   const router = useRouter();
 
-  const session = useStoredSession();
+  const user = useCurrentUser();
   const [bannerVisible, setBannerVisible] = useState(true);
 
-  const userName = session.data?.user?.nombres ?? 'Usuario';
+  const userName = user?.nombres ?? 'Usuario';
 
   const navigateToEscanear = () => {
     router.push('/(tabs)/escanear');

@@ -19,7 +19,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Modal } from '@/components/ui/Modal';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { useTheme } from '@/hooks/ui/useTheme';
-import { useLogout, useStoredSession } from '@/queries/auth.queries';
+import { useCurrentUser, useLogout } from '@/queries/auth.queries';
 
 import type { Theme } from '@/theme';
 
@@ -48,12 +48,11 @@ export default function PerfilScreen() {
   const { t } = useTranslation('perfil');
 
   const router = useRouter();
-  const session = useStoredSession();
+  const user = useCurrentUser();
   const logout = useLogout();
 
   const [logoutModalVisible, setLogoutModalVisible] = useState(false);
 
-  const user = session.data?.user;
   const fullName = user ? `${user.nombres} ${user.apellidos}` : 'Usuario';
   const initials = user ? getInitials(user.nombres, user.apellidos) : '??';
   const email = user?.email ?? '';

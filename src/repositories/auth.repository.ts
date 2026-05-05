@@ -2,6 +2,7 @@ import * as Crypto from 'expo-crypto';
 
 import { authApi } from '@/api/endpoints/auth.api';
 import { ApiError } from '@/api/error';
+import { MOCK_USER } from '@/mocks/user';
 import { secureStorage } from '@/storage/secure.storage';
 
 import type {
@@ -10,7 +11,6 @@ import type {
   RegisterInput,
   SocialAuthSession,
   SocialLoginInput,
-  User,
 } from '@/validators/auth.schema';
 
 /**
@@ -46,19 +46,6 @@ import type {
  * is intact.
  */
 const USE_LOCAL_MOCK = true;
-
-const MOCK_USER: User = {
-  id: 'mock-user-id-brayan',
-  nombres: 'Brayan',
-  apellidos: 'Marin',
-  email: 'brayan@moltech.test',
-  telefono: null,
-  emailVerificado: true,
-  telefonoVerificado: false,
-  estado: 'activo',
-  authProvider: 'email',
-  fechaRegistro: new Date().toISOString(),
-};
 
 function makeMockTokens() {
   return {

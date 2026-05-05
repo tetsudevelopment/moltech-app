@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { MOCK_USER } from '@/mocks/user';
 import { queryKeys } from '@/queries/query-keys';
 import { authRepository } from '@/repositories/auth.repository';
 
@@ -9,6 +10,7 @@ import type {
   RegisterInput,
   SocialAuthSession,
   SocialLoginInput,
+  User,
 } from '@/validators/auth.schema';
 
 /**
@@ -73,4 +75,16 @@ export function useLogout() {
       void qc.invalidateQueries({ queryKey: queryKeys.auth.all });
     },
   });
+}
+
+/**
+ * Returns the current logged-in user, or null if no session.
+ *
+ * Currently returns MOCK_USER while USE_LOCAL_MOCK is true. When real
+ * backend lands, replace body with useQuery(['me'], () => /me API)
+ * keyed off the access token, or persist user in MMKV during login.
+ */
+export function useCurrentUser(): User | null {
+  const session = useStoredSession();
+  return session.data ? MOCK_USER : null;
 }
