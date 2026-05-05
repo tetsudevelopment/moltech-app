@@ -57,10 +57,5 @@
     "title": "¡Tarjeta agregada!",
     "message": "Tu nueva tarjeta {{brand}} terminada en {{last4}} ha sido guardada correctamente.",
     "ok": "Aceptar"
-  },
-  "scanComingSoon": {
-    "title": "Próximamente",
-    "message": "El escaneo de tarjetas estará disponible muy pronto. Por ahora, ingresa los datos manualmente.",
-    "ok": "Entendido"
   }
 }

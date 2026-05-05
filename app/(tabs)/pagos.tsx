@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Bell, ShieldCheck, Star, Trash2, X } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import {
@@ -24,7 +25,13 @@ import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { MOCK_PAYMENT_METHODS } from '@/data/payment-methods';
 import { useTheme } from '@/hooks/ui/useTheme';
-import { detectCardBrand, isValidExpiry, isValidLuhn } from '@/utils/card-validation';
+import {
+  detectCardBrand,
+  formatCardNumber,
+  formatExpiry,
+  isValidExpiry,
+  isValidLuhn,
+} from '@/utils/card-validation';
 
 import type { CardBrand, PaymentMethod } from '@/data/payment-methods';
 import type { Theme } from '@/theme';
@@ -49,9 +56,15 @@ export default function PagosScreen() {
   const styles = createStyles(theme);
   const { t } = useTranslation('pagos');
 
+  const router = useRouter();
+  const params = useLocalSearchParams<{
+    scannedTitular?: string;
+    scannedNumero?: string;
+    scannedExpiry?: string;
+  }>();
+
   const [cards, setCards] = useState<PaymentMethod[]>(MOCK_PAYMENT_METHODS);
 
-  const [scanModalVisible, setScanModalVisible] = useState(false);
   const [actionsModalVisible, setActionsModalVisible] = useState(false);
   const [selectedCard, setSelectedCard] = useState<PaymentMethod | null>(null);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
@@ -93,6 +106,28 @@ export default function PagosScreen() {
     defaultValues: { titular: '', numero: '', expiry: '', cvv: '' },
     mode: 'onBlur',
   });
+
+  useEffect(() => {
+    if (
+      params.scannedTitular === undefined &&
+      params.scannedNumero === undefined &&
+      params.scannedExpiry === undefined
+    ) {
+      return;
+    }
+    reset({
+      titular: params.scannedTitular ?? '',
+      numero: params.scannedNumero ? formatCardNumber(params.scannedNumero) : '',
+      expiry: params.scannedExpiry ? formatExpiry(params.scannedExpiry) : '',
+      cvv: '',
+    });
+    // Clear params from URL so the effect doesn't re-fire on next render.
+    router.setParams({
+      scannedTitular: undefined,
+      scannedNumero: undefined,
+      scannedExpiry: undefined,
+    });
+  }, [params.scannedNumero, params.scannedTitular, params.scannedExpiry, reset, router]);
 
   const defaultCard = cards.find((c) => c.esPredeterminada) ?? cards[0] ?? null;
   const otherCards = cards.filter((c) => c.id !== defaultCard?.id);
@@ -230,7 +265,7 @@ export default function PagosScreen() {
                   onChangeText={onChange}
                   onBlur={onBlur}
                   error={errors.numero?.message}
-                  onScanPress={() => setScanModalVisible(true)}
+                  onScanPress={() => router.push('/scan-card')}
                 />
               )}
             />
@@ -287,17 +322,6 @@ export default function PagosScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-
-      <Modal
-        visible={scanModalVisible}
-        onClose={() => setScanModalVisible(false)}
-        title={t('scanComingSoon.title')}
-        message={t('scanComingSoon.message')}
-        primaryAction={{
-          label: t('scanComingSoon.ok'),
-          onPress: () => setScanModalVisible(false),
-        }}
-      />
 
       <Modal
         visible={actionsModalVisible}

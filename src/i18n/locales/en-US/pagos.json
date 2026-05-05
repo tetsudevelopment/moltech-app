@@ -57,10 +57,5 @@
     "title": "Card added!",
     "message": "Your new {{brand}} card ending in {{last4}} has been saved successfully.",
     "ok": "OK"
-  },
-  "scanComingSoon": {
-    "title": "Coming soon",
-    "message": "Card scanning will be available very soon. For now, enter the details manually.",
-    "ok": "Got it"
   }
 }
