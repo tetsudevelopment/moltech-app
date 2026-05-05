@@ -21,12 +21,22 @@ const config = ({ config: existingConfig }) => {
           apiKey: process.env.GOOGLE_MAPS_ANDROID_API_KEY ?? 'MISSING_API_KEY',
         },
       },
-      permissions: ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION'],
+      permissions: ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'CAMERA'],
     },
     web: {
       output: 'static',
     },
-    plugins: ['expo-router', 'expo-secure-store', '@sentry/react-native'],
+    plugins: [
+      'expo-router',
+      'expo-secure-store',
+      '@sentry/react-native',
+      [
+        'expo-camera',
+        {
+          cameraPermission: 'MOLTECH necesita acceso a tu cámara para escanear tarjetas.',
+        },
+      ],
+    ],
     experiments: {
       typedRoutes: true,
       reactCompiler: true,
