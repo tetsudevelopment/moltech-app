@@ -1,0 +1,66 @@
+{
+  "header": {
+    "notifications": "Notifications"
+  },
+  "title": "My Cards",
+  "subtitle": "Manage your payment methods for rentals without interruptions.",
+  "default": "DEFAULT",
+  "expires": "Expires",
+  "edit": "Edit",
+  "addCard": {
+    "title": "Add New Card",
+    "fields": {
+      "titular": {
+        "label": "Cardholder Name",
+        "placeholder": "e.g. Alex Johnson",
+        "errorRequired": "Enter the cardholder name.",
+        "errorMinLength": "Minimum 3 characters."
+      },
+      "numero": {
+        "label": "Card Number",
+        "placeholder": "0000 0000 0000 0000",
+        "errorRequired": "Enter the card number.",
+        "errorInvalid": "Invalid card number.",
+        "errorLuhn": "Card number is not valid."
+      },
+      "expiry": {
+        "label": "Expiration Date",
+        "placeholder": "MM/YY",
+        "errorRequired": "Enter the date.",
+        "errorFormat": "Invalid format (MM/YY).",
+        "errorExpired": "The card is expired."
+      },
+      "cvv": {
+        "label": "CVV",
+        "placeholder": "***",
+        "errorRequired": "Enter the CVV.",
+        "errorFormat": "CVV must be 3 or 4 digits."
+      }
+    },
+    "submit": "Save Card",
+    "scanCard": "Scan card"
+  },
+  "footer": "SECURE PAYMENT WITH PCI-DSS CERTIFICATION",
+  "cardActions": {
+    "title": "Card options",
+    "setDefault": "Set as default",
+    "delete": "Delete card",
+    "cancel": "Cancel"
+  },
+  "deleteConfirm": {
+    "title": "Delete card?",
+    "message": "This action cannot be undone. The card {{last4}} will be removed from your payment methods.",
+    "confirm": "Delete",
+    "cancel": "Cancel"
+  },
+  "addedSuccess": {
+    "title": "Card added!",
+    "message": "Your new {{brand}} card ending in {{last4}} has been saved successfully.",
+    "ok": "OK"
+  },
+  "scanComingSoon": {
+    "title": "Coming soon",
+    "message": "Card scanning will be available very soon. For now, enter the details manually.",
+    "ok": "Got it"
+  }
+}

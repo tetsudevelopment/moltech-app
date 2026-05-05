@@ -5,11 +5,13 @@ import authEnUS from './locales/en-US/auth.json';
 import commonEnUS from './locales/en-US/common.json';
 import escanearEnUS from './locales/en-US/escanear.json';
 import homeEnUS from './locales/en-US/home.json';
+import pagosEnUS from './locales/en-US/pagos.json';
 import perfilEnUS from './locales/en-US/perfil.json';
 import authEsCO from './locales/es-CO/auth.json';
 import commonEsCO from './locales/es-CO/common.json';
 import escanearEsCO from './locales/es-CO/escanear.json';
 import homeEsCO from './locales/es-CO/home.json';
+import pagosEsCO from './locales/es-CO/pagos.json';
 import perfilEsCO from './locales/es-CO/perfil.json';
 
 export const DEFAULT_LANGUAGE = 'es-CO';
@@ -23,6 +25,7 @@ export const resources = {
     escanear: escanearEsCO,
     perfil: perfilEsCO,
     home: homeEsCO,
+    pagos: pagosEsCO,
   },
   'en-US': {
     common: commonEnUS,
@@ -30,6 +33,7 @@ export const resources = {
     escanear: escanearEnUS,
     perfil: perfilEnUS,
     home: homeEnUS,
+    pagos: pagosEnUS,
   },
 } as const;
 
@@ -38,7 +42,7 @@ void i18n.use(initReactI18next).init({
   lng: DEFAULT_LANGUAGE,
   fallbackLng: FALLBACK_LANGUAGE,
   defaultNS: DEFAULT_NAMESPACE,
-  ns: ['common', 'auth', 'escanear', 'perfil', 'home'],
+  ns: ['common', 'auth', 'escanear', 'perfil', 'home', 'pagos'],
   // RN does not need HTML escaping (we never inject t() into innerHTML).
   interpolation: { escapeValue: false },
   // react-i18next v17 + i18next v26 are JSON-v4 by default; setting

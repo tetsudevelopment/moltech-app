@@ -1,0 +1,66 @@
+{
+  "header": {
+    "notifications": "Notificaciones"
+  },
+  "title": "Mis Tarjetas",
+  "subtitle": "Administra tus métodos de pago para alquileres sin interrupciones.",
+  "default": "PREDETERMINADA",
+  "expires": "Vence",
+  "edit": "Editar",
+  "addCard": {
+    "title": "Agregar Nueva Tarjeta",
+    "fields": {
+      "titular": {
+        "label": "Nombre del Titular",
+        "placeholder": "ej. Alex Johnson",
+        "errorRequired": "Ingresa el nombre del titular.",
+        "errorMinLength": "Mínimo 3 caracteres."
+      },
+      "numero": {
+        "label": "Número de Tarjeta",
+        "placeholder": "0000 0000 0000 0000",
+        "errorRequired": "Ingresa el número de tarjeta.",
+        "errorInvalid": "Número de tarjeta inválido.",
+        "errorLuhn": "El número de tarjeta no es válido."
+      },
+      "expiry": {
+        "label": "Fecha de Vencimiento",
+        "placeholder": "MM/AA",
+        "errorRequired": "Ingresa la fecha.",
+        "errorFormat": "Formato inválido (MM/AA).",
+        "errorExpired": "La tarjeta está vencida."
+      },
+      "cvv": {
+        "label": "CVV",
+        "placeholder": "***",
+        "errorRequired": "Ingresa el CVV.",
+        "errorFormat": "El CVV debe tener 3 o 4 dígitos."
+      }
+    },
+    "submit": "Guardar Tarjeta",
+    "scanCard": "Escanear tarjeta"
+  },
+  "footer": "PAGO SEGURO CON CERTIFICACIÓN PCI-DSS",
+  "cardActions": {
+    "title": "Opciones de tarjeta",
+    "setDefault": "Establecer como predeterminada",
+    "delete": "Eliminar tarjeta",
+    "cancel": "Cancelar"
+  },
+  "deleteConfirm": {
+    "title": "¿Eliminar tarjeta?",
+    "message": "Esta acción no se puede deshacer. La tarjeta {{last4}} será eliminada de tus métodos de pago.",
+    "confirm": "Eliminar",
+    "cancel": "Cancelar"
+  },
+  "addedSuccess": {
+    "title": "¡Tarjeta agregada!",
+    "message": "Tu nueva tarjeta {{brand}} terminada en {{last4}} ha sido guardada correctamente.",
+    "ok": "Aceptar"
+  },
+  "scanComingSoon": {
+    "title": "Próximamente",
+    "message": "El escaneo de tarjetas estará disponible muy pronto. Por ahora, ingresa los datos manualmente.",
+    "ok": "Entendido"
+  }
+}
