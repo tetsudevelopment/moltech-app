@@ -62,8 +62,6 @@ function createStyles(theme: Theme) {
       backgroundColor: theme.colors.bg.surface,
       borderRadius: theme.radii.lg,
       padding: theme.spacing[3],
-      marginHorizontal: theme.spacing[4],
-      marginTop: theme.spacing[3],
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,

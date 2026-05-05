@@ -56,6 +56,10 @@ export default function HomeScreen() {
         </View>
       </View>
 
+      <View style={styles.bannerWrapper}>
+        <PromoBanner visible={bannerVisible} onClose={() => setBannerVisible(false)} />
+      </View>
+
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.greetingSection}>
           <Text style={styles.greeting}>{t('greeting', { name: userName })}</Text>
@@ -109,8 +113,6 @@ export default function HomeScreen() {
         </View>
 
         <HowItWorksSection />
-
-        <PromoBanner visible={bannerVisible} onClose={() => setBannerVisible(false)} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -133,6 +135,10 @@ function createStyles(theme: Theme) {
     headerSide: {
       width: 40,
       alignItems: 'flex-end',
+    },
+    bannerWrapper: {
+      paddingHorizontal: theme.spacing[4],
+      paddingTop: theme.spacing[3],
     },
     scroll: {
       paddingHorizontal: theme.spacing[4],

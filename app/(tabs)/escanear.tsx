@@ -106,6 +106,8 @@ function createStyles(theme: Theme) {
     },
     bannerWrapper: {
       zIndex: 10,
+      paddingHorizontal: theme.spacing[4],
+      paddingTop: theme.spacing[3],
     },
     mapContainer: {
       flex: 1,
