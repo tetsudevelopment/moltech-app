@@ -12,8 +12,8 @@ interface CreditCardFieldProps extends Omit<
   TextInputProps,
   'style' | 'value' | 'onChangeText' | 'maxLength'
 > {
-  label?: string;
-  error?: string;
+  label?: string | undefined;
+  error?: string | undefined;
   value: string;
   onChangeText: (value: string) => void;
   onScanPress?: () => void;
