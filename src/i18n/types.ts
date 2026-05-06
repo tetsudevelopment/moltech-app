@@ -9,6 +9,7 @@ import type pagosEsCO from './locales/es-CO/pagos.json';
 import type perfilEsCO from './locales/es-CO/perfil.json';
 import type rentalHistoryEsCO from './locales/es-CO/rentalHistory.json';
 import type scanCardEsCO from './locales/es-CO/scanCard.json';
+import type scanQrPowerbankEsCO from './locales/es-CO/scanQrPowerbank.json';
 
 /**
  * i18next module augmentation: feeds the resource shape from the
@@ -33,6 +34,7 @@ declare module 'i18next' {
       scanCard: typeof scanCardEsCO;
       rentalHistory: typeof rentalHistoryEsCO;
       configurarAlquiler: typeof configurarAlquilerEsCO;
+      scanQrPowerbank: typeof scanQrPowerbankEsCO;
     };
   }
 }

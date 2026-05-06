@@ -1,0 +1,31 @@
+{
+  "header": {
+    "notifications": "Notificaciones"
+  },
+  "camera": {
+    "instruction": "Alinee el código QR",
+    "scanning": "Escaneando automáticamente...",
+    "detected": "Código QR detectado",
+    "permissionLoading": "Solicitando permiso de cámara...",
+    "permissionDenied": {
+      "title": "Cámara no disponible",
+      "message": "Necesitamos permiso para usar la cámara y escanear el código QR del powerbank.",
+      "back": "Volver al Mapa"
+    }
+  },
+  "station": {
+    "online": "EN LÍNEA",
+    "offline": "FUERA DE LÍNEA",
+    "available_one": "{{count}} Batería",
+    "available_other": "{{count}} Baterías",
+    "availableLabel": "Disponibles",
+    "rateLabel": "Tarifa",
+    "rateSuffix": "/ hora",
+    "infoTitle": "Información de la Estación"
+  },
+  "actions": {
+    "rentNow": "Alquilar Ahora",
+    "rentNowDisabled": "Esperando QR...",
+    "backToMap": "Volver al Mapa"
+  }
+}

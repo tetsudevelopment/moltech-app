@@ -8,7 +8,12 @@ export interface Station {
   precioPorHora: number;
   estado: 'listo' | 'mantenimiento' | 'lleno';
   abierto: boolean;
+  zona?: string;
+  descripcion?: string;
 }
+
+const DEFAULT_DESCRIPTION =
+  'Unidades Moltech X-10 de carga rápida. Compatibles con USB-C, Lightning y Micro-USB.';
 
 export const MOCK_STATIONS: Station[] = [
   {
@@ -17,10 +22,12 @@ export const MOCK_STATIONS: Station[] = [
     latitude: 4.666,
     longitude: -74.054,
     distanciaMetros: 300,
-    disponibles: 5,
+    disponibles: 8,
     precioPorHora: 5000,
     estado: 'listo',
     abierto: true,
+    zona: 'Zona Norte',
+    descripcion: DEFAULT_DESCRIPTION,
   },
   {
     id: 'centro-mayor',
@@ -28,10 +35,12 @@ export const MOCK_STATIONS: Station[] = [
     latitude: 4.5786,
     longitude: -74.1004,
     distanciaMetros: 850,
-    disponibles: 3,
+    disponibles: 12,
     precioPorHora: 5000,
     estado: 'listo',
     abierto: true,
+    zona: 'Sur de Bogotá',
+    descripcion: DEFAULT_DESCRIPTION,
   },
   {
     id: 'santafe',
@@ -39,10 +48,12 @@ export const MOCK_STATIONS: Station[] = [
     latitude: 4.761,
     longitude: -74.0454,
     distanciaMetros: 1200,
-    disponibles: 8,
+    disponibles: 15,
     precioPorHora: 4500,
     estado: 'listo',
     abierto: true,
+    zona: 'Zona Norte',
+    descripcion: DEFAULT_DESCRIPTION,
   },
   {
     id: 'unicentro',
@@ -50,10 +61,12 @@ export const MOCK_STATIONS: Station[] = [
     latitude: 4.7026,
     longitude: -74.0411,
     distanciaMetros: 1500,
-    disponibles: 2,
+    disponibles: 10,
     precioPorHora: 5500,
     estado: 'listo',
     abierto: false,
+    zona: 'Chapinero',
+    descripcion: DEFAULT_DESCRIPTION,
   },
   {
     id: 'sabana',
@@ -65,6 +78,8 @@ export const MOCK_STATIONS: Station[] = [
     precioPorHora: 4000,
     estado: 'listo',
     abierto: true,
+    zona: 'Centro',
+    descripcion: DEFAULT_DESCRIPTION,
   },
 ];
 
