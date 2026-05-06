@@ -1,6 +1,6 @@
 import axios, { type AxiosError, type AxiosInstance, type AxiosResponse } from 'axios';
 
-import { authApi } from '@/api/endpoints/auth.api';
+import { refreshAuthToken } from '@/api/endpoints/refresh.api';
 import { ApiError } from '@/api/error';
 import '@/api/types/internal'; // module augmentation for _retryAttempted
 import { secureStorage } from '@/storage/secure.storage';
@@ -42,7 +42,7 @@ async function performRefresh(): Promise<string> {
       httpStatus: 0,
     });
   }
-  const newTokens = await authApi.refresh(tokens.refreshToken);
+  const newTokens = await refreshAuthToken(tokens.refreshToken);
   await secureStorage.setTokens(newTokens);
   return newTokens.accessToken;
 }
