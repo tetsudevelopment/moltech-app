@@ -36,6 +36,13 @@ const config = ({ config: existingConfig }) => {
           cameraPermission: 'MOLTECH necesita acceso a tu cámara para escanear tarjetas.',
         },
       ],
+      [
+        'expo-location',
+        {
+          locationAlwaysAndWhenInUsePermission:
+            'MOLTECH necesita tu ubicación para mostrarte estaciones cercanas.',
+        },
+      ],
     ],
     experiments: {
       typedRoutes: true,
