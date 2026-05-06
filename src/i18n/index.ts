@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next';
 
 import authEnUS from './locales/en-US/auth.json';
 import commonEnUS from './locales/en-US/common.json';
+import configurarAlquilerEnUS from './locales/en-US/configurarAlquiler.json';
 import escanearEnUS from './locales/en-US/escanear.json';
 import homeEnUS from './locales/en-US/home.json';
 import pagosEnUS from './locales/en-US/pagos.json';
@@ -11,6 +12,7 @@ import rentalHistoryEnUS from './locales/en-US/rentalHistory.json';
 import scanCardEnUS from './locales/en-US/scanCard.json';
 import authEsCO from './locales/es-CO/auth.json';
 import commonEsCO from './locales/es-CO/common.json';
+import configurarAlquilerEsCO from './locales/es-CO/configurarAlquiler.json';
 import escanearEsCO from './locales/es-CO/escanear.json';
 import homeEsCO from './locales/es-CO/home.json';
 import pagosEsCO from './locales/es-CO/pagos.json';
@@ -32,6 +34,7 @@ export const resources = {
     pagos: pagosEsCO,
     scanCard: scanCardEsCO,
     rentalHistory: rentalHistoryEsCO,
+    configurarAlquiler: configurarAlquilerEsCO,
   },
   'en-US': {
     common: commonEnUS,
@@ -42,6 +45,7 @@ export const resources = {
     pagos: pagosEnUS,
     scanCard: scanCardEnUS,
     rentalHistory: rentalHistoryEnUS,
+    configurarAlquiler: configurarAlquilerEnUS,
   },
 } as const;
 
@@ -50,7 +54,17 @@ void i18n.use(initReactI18next).init({
   lng: DEFAULT_LANGUAGE,
   fallbackLng: FALLBACK_LANGUAGE,
   defaultNS: DEFAULT_NAMESPACE,
-  ns: ['common', 'auth', 'escanear', 'perfil', 'home', 'pagos', 'scanCard', 'rentalHistory'],
+  ns: [
+    'common',
+    'auth',
+    'escanear',
+    'perfil',
+    'home',
+    'pagos',
+    'scanCard',
+    'rentalHistory',
+    'configurarAlquiler',
+  ],
   // RN does not need HTML escaping (we never inject t() into innerHTML).
   interpolation: { escapeValue: false },
   // react-i18next v17 + i18next v26 are JSON-v4 by default; setting

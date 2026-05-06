@@ -1,0 +1,38 @@
+{
+  "header": {
+    "back": "Back",
+    "notifications": "Notifications"
+  },
+  "title": "Configure your Rental",
+  "stationLabel": "Station",
+  "duration": {
+    "label": "Choose duration (Hours)",
+    "hourSuffix": "h"
+  },
+  "coupon": {
+    "label": "Enter coupon",
+    "placeholder": "Discount code",
+    "apply": "Apply"
+  },
+  "totalCost": {
+    "label": "ESTIMATED TOTAL",
+    "currency": "COP",
+    "selectedHours_one": "{{count}} Hour Selected",
+    "selectedHours_other": "{{count}} Hours Selected"
+  },
+  "baseRate": "Base rate per hour",
+  "noteWarning": {
+    "title": "Important note:",
+    "message": "If the powerbank is not returned within 24 hours, the full amount of"
+  },
+  "paymentMethod": {
+    "title": "Payment method",
+    "noCard": "No default card"
+  },
+  "submit": "Confirm and Pay",
+  "processing": {
+    "title": "Validating payment...",
+    "message": "We're processing your payment securely. This may take a few seconds."
+  },
+  "errorNoStation": "No station selected. Go back to Escanear to choose one."
+}

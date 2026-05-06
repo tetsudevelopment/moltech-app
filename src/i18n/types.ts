@@ -2,6 +2,7 @@ import 'i18next';
 
 import type authEsCO from './locales/es-CO/auth.json';
 import type commonEsCO from './locales/es-CO/common.json';
+import type configurarAlquilerEsCO from './locales/es-CO/configurarAlquiler.json';
 import type escanearEsCO from './locales/es-CO/escanear.json';
 import type homeEsCO from './locales/es-CO/home.json';
 import type pagosEsCO from './locales/es-CO/pagos.json';
@@ -31,6 +32,7 @@ declare module 'i18next' {
       pagos: typeof pagosEsCO;
       scanCard: typeof scanCardEsCO;
       rentalHistory: typeof rentalHistoryEsCO;
+      configurarAlquiler: typeof configurarAlquilerEsCO;
     };
   }
 }

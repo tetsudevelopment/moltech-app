@@ -1,0 +1,38 @@
+{
+  "header": {
+    "back": "Volver",
+    "notifications": "Notificaciones"
+  },
+  "title": "Configura tu Alquiler",
+  "stationLabel": "Estación",
+  "duration": {
+    "label": "Selecciona la duración (Horas)",
+    "hourSuffix": "h"
+  },
+  "coupon": {
+    "label": "Ingresar cupón",
+    "placeholder": "Código de descuento",
+    "apply": "Aplicar"
+  },
+  "totalCost": {
+    "label": "COSTO TOTAL ESTIMADO",
+    "currency": "COP",
+    "selectedHours_one": "{{count}} Hora Seleccionada",
+    "selectedHours_other": "{{count}} Horas Seleccionadas"
+  },
+  "baseRate": "Tarifa base por hora",
+  "noteWarning": {
+    "title": "Nota importante:",
+    "message": "Pasadas 24 horas, si no se entrega el powerbank, se cobrará el valor total de"
+  },
+  "paymentMethod": {
+    "title": "Método de pago",
+    "noCard": "Sin tarjeta predeterminada"
+  },
+  "submit": "Confirmar y Pagar",
+  "processing": {
+    "title": "Validando cobro...",
+    "message": "Estamos procesando tu pago de forma segura. Esto puede tomar unos segundos."
+  },
+  "errorNoStation": "No se seleccionó ninguna estación. Vuelve a Escanear para elegir una."
+}
