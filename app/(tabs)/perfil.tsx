@@ -130,7 +130,7 @@ export default function PerfilScreen() {
           <ProfileMenuItem
             icon={<History size={20} color={theme.colors.icon.default} />}
             label={t('menu.rentalHistory')}
-            onPress={noOp}
+            onPress={() => router.push('/(tabs)/rental-history')}
           />
           <ProfileMenuItem
             icon={<CreditCard size={20} color={theme.colors.icon.default} />}

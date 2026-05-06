@@ -55,6 +55,13 @@ export default function TabsLayout() {
           tabBarIcon: ({ color }) => <User size={TAB_ICON_SIZE} color={color} />,
         }}
       />
+      <Tabs.Screen
+        name="rental-history"
+        options={{
+          // Sub-screen reachable from Perfil; not surfaced in the tab bar.
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }
