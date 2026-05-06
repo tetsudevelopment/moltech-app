@@ -1,0 +1,21 @@
+{
+  "header": {
+    "back": "Back",
+    "notifications": "Notifications"
+  },
+  "title": "Rental History",
+  "subtitle": "Review your recent rentals and spending.",
+  "totalConsumed": "TOTAL SPENT",
+  "currency": "COP",
+  "loadMore": "Load more activity",
+  "status": {
+    "activo": "ACTIVE",
+    "finalizado": "FINISHED",
+    "cancelado": "CANCELLED",
+    "penalizado": "PENALIZED"
+  },
+  "empty": {
+    "title": "No rentals yet",
+    "message": "When you rent your first powerbank, it will show up here."
+  }
+}

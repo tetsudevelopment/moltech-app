@@ -1,0 +1,21 @@
+{
+  "header": {
+    "back": "Volver",
+    "notifications": "Notificaciones"
+  },
+  "title": "Historial de Alquiler",
+  "subtitle": "Revisa tus movimientos y consumos recientes.",
+  "totalConsumed": "TOTAL CONSUMIDO",
+  "currency": "COP",
+  "loadMore": "Cargar más movimientos",
+  "status": {
+    "activo": "EN CURSO",
+    "finalizado": "FINALIZADO",
+    "cancelado": "CANCELADO",
+    "penalizado": "PENALIZADO"
+  },
+  "empty": {
+    "title": "Sin alquileres aún",
+    "message": "Cuando alquiles tu primer powerbank, aparecerá aquí."
+  }
+}

@@ -1,0 +1,1 @@
+export { TotalConsumedCard } from './TotalConsumedCard';
