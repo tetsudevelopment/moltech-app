@@ -23,18 +23,23 @@ const INITIAL_REGION = {
   longitudeDelta: 0.15,
 };
 
-// Adaptive auto-fit thresholds.
-// - If the nearest station is closer than NEAR_THRESHOLD_KM, fit camera to
-//   user + every station within NEAR_RADIUS_KM (cluster view).
-// - Otherwise, fit camera to user + nearest station only (long-distance view).
-const NEAR_THRESHOLD_KM = 5;
-const NEAR_RADIUS_KM = 10;
-// Delay before applying the fit so the MapView finishes its initial layout —
-// without this, fitToCoordinates can run on a 0×0 viewport and miss.
-const FIT_INITIAL_DELAY_MS = 500;
-// Edge padding tuned so pins don't sit under header (top), bottom sheet +
-// WhatsApp button + tab bar (bottom), or screen edges (left/right).
-const FIT_EDGE_PADDING = { top: 100, right: 50, bottom: 250, left: 50 };
+// Delay before applying the camera animation so the MapView finishes its
+// initial layout — without this, animateToRegion can run on a 0×0 viewport
+// and the animation gets dropped.
+const FIT_INITIAL_DELAY_MS = 300;
+const FIT_ANIMATION_MS = 500;
+
+/**
+ * Compute map zoom delta based on distance to nearest station.
+ * Smaller delta = closer zoom. Always keeps user in center with the
+ * nearest station visible.
+ */
+function computeMapDelta(nearestKm: number): number {
+  if (nearestKm < 1) return 0.02; // very close: tight zoom (~1.5 km square)
+  if (nearestKm < 3) return 0.05; // close: medium zoom (~5 km square)
+  if (nearestKm < 5) return 0.1; // medium: wider zoom (~11 km square)
+  return 0.2; // far: wide enough to show nearest
+}
 
 export default function EscanearScreen() {
   const theme = useTheme();
@@ -42,17 +47,25 @@ export default function EscanearScreen() {
   const userLocation = useUserLocation();
 
   const mapRef = useRef<MapView>(null);
-  const hasAutoSelectedRef = useRef(false);
+  // True once the user manually selects a station. Until then, auto-select
+  // keeps refreshing to the nearest as GPS refines (e.g. lastKnown → current).
+  const hasUserTappedRef = useRef(false);
 
   const [bannerVisible, setBannerVisible] = useState(true);
   const [selectedStation, setSelectedStation] = useState<Station | null>(MOCK_STATIONS[0] ?? null);
 
   // Stations with computed distance from user, sorted nearest-first.
-  // When GPS is real, distanciaMetros is overridden with the live value so
-  // the bottom sheet shows the actual distance. On fallback we keep the
-  // hardcoded value (otherwise every station's distance to "Bogotá downtown"
-  // would replace the curated mock distances).
+  // In fallback mode we don't compute real distance: FALLBACK_LOCATION
+  // coincides with one of the mock stations (Estación de la Sabana), which
+  // would make that one always nearest with distance 0 and skew the sort.
+  // Instead we keep the array unsorted with the curated mock distanciaMetros.
   const stationsWithDistance = useMemo(() => {
+    if (userLocation.isFallback) {
+      return MOCK_STATIONS.map((station) => ({
+        ...station,
+        distanceKm: Number.POSITIVE_INFINITY,
+      }));
+    }
     const withDistance = MOCK_STATIONS.map((station) => {
       const distanceKm = getDistanceKm(
         userLocation.latitude,
@@ -62,51 +75,42 @@ export default function EscanearScreen() {
       );
       return {
         ...station,
-        distanciaMetros: userLocation.isFallback
-          ? station.distanciaMetros
-          : Math.round(distanceKm * 1000),
+        distanciaMetros: Math.round(distanceKm * 1000),
         distanceKm,
       };
     });
     return withDistance.sort((a, b) => a.distanceKm - b.distanceKm);
-  }, [userLocation.latitude, userLocation.longitude, userLocation.isFallback]);
+  }, [userLocation.isFallback, userLocation.latitude, userLocation.longitude]);
 
-  // Auto-select the nearest station once, the first time real GPS resolves.
-  // After that the user's manual taps are preserved.
+  // Auto-select the nearest station whenever GPS coords change. Stops as
+  // soon as the user manually taps a different station.
   useEffect(() => {
-    if (hasAutoSelectedRef.current) return;
+    if (hasUserTappedRef.current) return;
     if (userLocation.isFallback) return;
     const nearest = stationsWithDistance[0];
     if (nearest === undefined) return;
     setSelectedStation(nearest);
-    hasAutoSelectedRef.current = true;
   }, [stationsWithDistance, userLocation.isFallback]);
 
-  // Adaptive camera fit based on user proximity to stations.
+  // Camera always centers on the user; zoom is adaptive based on distance to
+  // the nearest station.
   useEffect(() => {
     if (userLocation.isFallback) return undefined;
-    if (stationsWithDistance.length === 0) return undefined;
-
     const nearest = stationsWithDistance[0];
     if (nearest === undefined) return undefined;
 
-    const coordsToFit = [{ latitude: userLocation.latitude, longitude: userLocation.longitude }];
-
-    if (nearest.distanceKm < NEAR_THRESHOLD_KM) {
-      stationsWithDistance
-        .filter((s) => s.distanceKm <= NEAR_RADIUS_KM)
-        .forEach((s) => {
-          coordsToFit.push({ latitude: s.latitude, longitude: s.longitude });
-        });
-    } else {
-      coordsToFit.push({ latitude: nearest.latitude, longitude: nearest.longitude });
-    }
+    const delta = computeMapDelta(nearest.distanceKm);
 
     const timer = setTimeout(() => {
-      mapRef.current?.fitToCoordinates(coordsToFit, {
-        edgePadding: FIT_EDGE_PADDING,
-        animated: true,
-      });
+      mapRef.current?.animateToRegion(
+        {
+          latitude: userLocation.latitude,
+          longitude: userLocation.longitude,
+          latitudeDelta: delta,
+          longitudeDelta: delta,
+        },
+        FIT_ANIMATION_MS,
+      );
     }, FIT_INITIAL_DELAY_MS);
 
     return () => clearTimeout(timer);
@@ -119,6 +123,7 @@ export default function EscanearScreen() {
 
   const handleStationPress = (station: Station) => {
     setSelectedStation(station);
+    hasUserTappedRef.current = true;
   };
 
   const handleUnlock = () => {
