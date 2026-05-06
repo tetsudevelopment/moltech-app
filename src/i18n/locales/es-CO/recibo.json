@@ -1,0 +1,27 @@
+{
+  "header": {
+    "notifications": "Notificaciones"
+  },
+  "title": "¡Alquiler Iniciado!",
+  "subtitle": "Tu powerbank ha sido desbloqueado. ¡Disfruta de tu carga!",
+  "serviceState": {
+    "label": "ESTADO DEL SERVICIO",
+    "active": "ACTIVO"
+  },
+  "details": {
+    "powerbankId": "ID de Powerbank",
+    "startTime": "Hora de Inicio",
+    "rate": "Tarifa",
+    "rateSuffix": "/ h"
+  },
+  "actions": {
+    "viewStatus": "Ver estado del alquiler",
+    "backToMap": "Volver al Mapa"
+  },
+  "footer": "SERVICIO DISPONIBLE EN BOGOTÁ, COLOMBIA",
+  "comingSoon": {
+    "title": "Próximamente",
+    "message": "La pantalla de estado del alquiler estará disponible pronto. Por ahora, revisa el progreso desde el inicio.",
+    "ok": "Entendido"
+  }
+}

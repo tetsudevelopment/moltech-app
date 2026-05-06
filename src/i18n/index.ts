@@ -8,6 +8,7 @@ import escanearEnUS from './locales/en-US/escanear.json';
 import homeEnUS from './locales/en-US/home.json';
 import pagosEnUS from './locales/en-US/pagos.json';
 import perfilEnUS from './locales/en-US/perfil.json';
+import reciboEnUS from './locales/en-US/recibo.json';
 import rentalHistoryEnUS from './locales/en-US/rentalHistory.json';
 import scanCardEnUS from './locales/en-US/scanCard.json';
 import scanQrPowerbankEnUS from './locales/en-US/scanQrPowerbank.json';
@@ -18,6 +19,7 @@ import escanearEsCO from './locales/es-CO/escanear.json';
 import homeEsCO from './locales/es-CO/home.json';
 import pagosEsCO from './locales/es-CO/pagos.json';
 import perfilEsCO from './locales/es-CO/perfil.json';
+import reciboEsCO from './locales/es-CO/recibo.json';
 import rentalHistoryEsCO from './locales/es-CO/rentalHistory.json';
 import scanCardEsCO from './locales/es-CO/scanCard.json';
 import scanQrPowerbankEsCO from './locales/es-CO/scanQrPowerbank.json';
@@ -38,6 +40,7 @@ export const resources = {
     rentalHistory: rentalHistoryEsCO,
     configurarAlquiler: configurarAlquilerEsCO,
     scanQrPowerbank: scanQrPowerbankEsCO,
+    recibo: reciboEsCO,
   },
   'en-US': {
     common: commonEnUS,
@@ -50,6 +53,7 @@ export const resources = {
     rentalHistory: rentalHistoryEnUS,
     configurarAlquiler: configurarAlquilerEnUS,
     scanQrPowerbank: scanQrPowerbankEnUS,
+    recibo: reciboEnUS,
   },
 } as const;
 
@@ -69,6 +73,7 @@ void i18n.use(initReactI18next).init({
     'rentalHistory',
     'configurarAlquiler',
     'scanQrPowerbank',
+    'recibo',
   ],
   // RN does not need HTML escaping (we never inject t() into innerHTML).
   interpolation: { escapeValue: false },

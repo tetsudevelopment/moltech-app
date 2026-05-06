@@ -1,0 +1,27 @@
+{
+  "header": {
+    "notifications": "Notifications"
+  },
+  "title": "Rental Started!",
+  "subtitle": "Your powerbank has been unlocked. Enjoy your charge!",
+  "serviceState": {
+    "label": "SERVICE STATUS",
+    "active": "ACTIVE"
+  },
+  "details": {
+    "powerbankId": "Powerbank ID",
+    "startTime": "Start Time",
+    "rate": "Rate",
+    "rateSuffix": "/ h"
+  },
+  "actions": {
+    "viewStatus": "View rental status",
+    "backToMap": "Back to Map"
+  },
+  "footer": "SERVICE AVAILABLE IN BOGOTÁ, COLOMBIA",
+  "comingSoon": {
+    "title": "Coming soon",
+    "message": "The rental status screen will be available soon. For now, check progress from the home screen.",
+    "ok": "Got it"
+  }
+}
