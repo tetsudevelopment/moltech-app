@@ -12,6 +12,7 @@ import { Modal } from '@/components/ui/Modal';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { MOCK_PAYMENT_METHODS } from '@/data/payment-methods';
+import { SIMULATED_POWERBANK } from '@/data/scan-qr-powerbank';
 import { MOCK_STATIONS } from '@/data/stations';
 import { useTheme } from '@/hooks/ui/useTheme';
 
@@ -49,10 +50,23 @@ export default function ConfigurarAlquilerScreen() {
   };
 
   const handleSubmit = () => {
+    if (station === null) return;
+    // Capture before the timeout so TS keeps the non-null narrowing across
+    // the async closure boundary.
+    const stationId = station.id;
     setProcessingVisible(true);
     setTimeout(() => {
       setProcessingVisible(false);
-      router.push('/(tabs)/recibo');
+      router.push({
+        pathname: '/(tabs)/recibo',
+        params: {
+          stationId,
+          powerbankId: SIMULATED_POWERBANK.codigo,
+          hours: String(selectedHours),
+          totalCost: String(totalCost),
+          tarifaPorHora: String(tarifaPorHora),
+        },
+      });
     }, PROCESSING_DURATION_MS);
   };
 

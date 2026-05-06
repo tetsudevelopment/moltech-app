@@ -5,7 +5,7 @@
  */
 export const SIMULATED_POWERBANK = {
   id: 'pb-001',
-  codigo: 'PB-A4F2',
+  codigo: 'MT-8842',
   nivelBateria: 87,
 } as const;
 
