@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { Bell } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -44,6 +45,7 @@ function computeMapDelta(nearestKm: number): number {
 export default function EscanearScreen() {
   const theme = useTheme();
   const styles = createStyles(theme);
+  const router = useRouter();
   const userLocation = useUserLocation();
 
   const mapRef = useRef<MapView>(null);
@@ -127,7 +129,11 @@ export default function EscanearScreen() {
   };
 
   const handleUnlock = () => {
-    // TODO(14-D): navigate to the QR scanner screen with selectedStation context.
+    if (selectedStation === null) return;
+    router.push({
+      pathname: '/(tabs)/configurar-alquiler',
+      params: { stationId: selectedStation.id },
+    });
   };
 
   return (

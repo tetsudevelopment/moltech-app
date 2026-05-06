@@ -22,6 +22,11 @@ export default function TabsLayout() {
   // we leave the global active/inactive colors alone and only "lie"
   // about Perfil's color when the current segment is rental-history.
   const isOnPerfilSubscreen = segments.includes('rental-history');
+  // Same pattern for Escanear: the rental-checkout flow (configurar-alquiler →
+  // recibo) is reached from a marker tap inside Escanear, so the Escanear tab
+  // stays visually active throughout the flow.
+  const isOnEscanearSubscreen =
+    segments.includes('configurar-alquiler') || segments.includes('recibo');
 
   return (
     <Tabs
@@ -51,7 +56,22 @@ export default function TabsLayout() {
         name="escanear"
         options={{
           title: t('tabs.escanear'),
-          tabBarIcon: ({ color }) => <QrCode size={TAB_ICON_SIZE} color={color} />,
+          tabBarIcon: ({ focused, color }) => (
+            <QrCode
+              size={TAB_ICON_SIZE}
+              color={focused || isOnEscanearSubscreen ? theme.colors.text.brand : color}
+            />
+          ),
+          tabBarLabel: ({ focused, color, children }) => (
+            <Text
+              style={{
+                ...theme.typography.label.sm,
+                color: focused || isOnEscanearSubscreen ? theme.colors.text.brand : color,
+              }}
+            >
+              {children}
+            </Text>
+          ),
         }}
       />
       <Tabs.Screen
@@ -87,6 +107,20 @@ export default function TabsLayout() {
         name="rental-history"
         options={{
           // Sub-screen reachable from Perfil; not surfaced in the tab bar.
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="configurar-alquiler"
+        options={{
+          // Sub-screen reachable from Escanear → bottom sheet "DESBLOQUEAR".
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="recibo"
+        options={{
+          // Sub-screen reached after the payment loader resolves.
           href: null,
         }}
       />
