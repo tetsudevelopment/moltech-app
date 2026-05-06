@@ -54,10 +54,8 @@ function createStyles(theme: Theme) {
       paddingHorizontal: theme.spacing[4],
       paddingVertical: theme.spacing[3],
       borderRadius: theme.radii.full,
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
+      ...theme.shadows.md,
       shadowOpacity: 0.2,
-      shadowRadius: 4,
       elevation: 4,
     },
     buttonPressed: {

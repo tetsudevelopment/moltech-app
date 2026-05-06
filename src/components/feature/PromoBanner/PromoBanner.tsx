@@ -62,11 +62,8 @@ function createStyles(theme: Theme) {
       backgroundColor: theme.colors.bg.surface,
       borderRadius: theme.radii.lg,
       padding: theme.spacing[3],
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.08,
+      ...theme.shadows.md,
       shadowRadius: 8,
-      elevation: 3,
     },
     iconContainer: {
       width: ICON_BG_SIZE,
