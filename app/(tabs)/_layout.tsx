@@ -26,7 +26,9 @@ export default function TabsLayout() {
   // recibo) is reached from a marker tap inside Escanear, so the Escanear tab
   // stays visually active throughout the flow.
   const isOnEscanearSubscreen =
-    segments.includes('configurar-alquiler') || segments.includes('recibo');
+    segments.includes('configurar-alquiler') ||
+    segments.includes('recibo') ||
+    segments.includes('scan-qr-powerbank');
 
   return (
     <Tabs
@@ -121,6 +123,13 @@ export default function TabsLayout() {
         name="recibo"
         options={{
           // Sub-screen reached after the payment loader resolves.
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="scan-qr-powerbank"
+        options={{
+          // Sub-screen reached from Escanear bottom sheet "DESBLOQUEAR".
           href: null,
         }}
       />

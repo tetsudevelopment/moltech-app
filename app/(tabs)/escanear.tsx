@@ -131,7 +131,7 @@ export default function EscanearScreen() {
   const handleUnlock = () => {
     if (selectedStation === null) return;
     router.push({
-      pathname: '/(tabs)/configurar-alquiler',
+      pathname: '/(tabs)/scan-qr-powerbank',
       params: { stationId: selectedStation.id },
     });
   };
