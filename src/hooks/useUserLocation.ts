@@ -55,9 +55,18 @@ export function useUserLocation(): UserLocation {
       }
 
       try {
-        const permission = await Location.requestForegroundPermissionsAsync();
+        // Check current permission first (instant, no native dialog).
+        // Only call request when we actually need to prompt — some Android
+        // builds hang on requestForegroundPermissionsAsync when permission
+        // is already granted, blocking the rest of the hook indefinitely.
+        let permission = await Location.getForegroundPermissionsAsync();
 
         if (cancelled) return;
+
+        if (!permission.granted && permission.canAskAgain) {
+          permission = await Location.requestForegroundPermissionsAsync();
+          if (cancelled) return;
+        }
 
         if (!permission.granted) {
           setLocation({
