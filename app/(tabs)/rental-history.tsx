@@ -28,7 +28,10 @@ export default function RentalHistoryScreen() {
   };
 
   const handleBack = () => {
-    router.back();
+    // Explicit return to Perfil — router.back() jumps to Inicio because
+    // rental-history was reached from a tab navigation (no real history
+    // entry on the stack to pop).
+    router.push('/(tabs)/perfil');
   };
 
   if (MOCK_RENTAL_HISTORY.length === 0) {
