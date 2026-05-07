@@ -76,14 +76,19 @@ export const authRepository = {
 
   async register(input: RegisterInput): Promise<AuthSession> {
     if (USE_LOCAL_MOCK) {
-      // TEMPORARY: skip API, return mock session
+      // TEMPORARY: skip API, return a mock session WITHOUT persisting
+      // tokens. This simulates the verification-pending behaviour the
+      // real backend will have: account is created and the response
+      // shape is the same, but the client does not gain an active
+      // session — the user must complete OTP verification and log in
+      // explicitly. Persisting tokens here would race with the
+      // RootNavigator (it sees hasSession=true and redirects to /(tabs)
+      // before the post-register flow can run).
       const tokens = makeMockTokens();
-      const session: AuthSession = {
+      return {
         user: MOCK_USER,
         ...tokens,
       };
-      await secureStorage.setTokens(tokens);
-      return session;
     }
     const session = await authApi.register(input);
     await secureStorage.setTokens({
