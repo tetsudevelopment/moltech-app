@@ -1,0 +1,52 @@
+{
+  "header": {
+    "notifications": "Notifications"
+  },
+  "title": "Active rental",
+  "stationLabel": "Station",
+  "phase": {
+    "normal": {
+      "label": "TIME REMAINING",
+      "endsAt": "Your {{hours}}h rental ends at {{time}}"
+    },
+    "grace": {
+      "label": "GRACE PERIOD",
+      "subtitle": "Return the powerbank soon to avoid extra charges"
+    },
+    "overdue": {
+      "label": "TIME EXCEEDED",
+      "subtitle": "Extra charges accumulating"
+    }
+  },
+  "cost": {
+    "fixedLabel": "Paid upfront",
+    "extraLabel": "Extra charge accumulated",
+    "totalLabel": "Total accumulated",
+    "currency": "COP"
+  },
+  "details": {
+    "title": "RENTAL DETAILS",
+    "powerbank": "Powerbank",
+    "startTime": "Start time",
+    "rate": "Rate",
+    "rateSuffix": "/h",
+    "duration": "Duration",
+    "durationValue_one": "{{count}} hour",
+    "durationValue_other": "{{count}} hours"
+  },
+  "warning": "Remember to return within 24h to avoid the full $200,000 COP charge.",
+  "actions": {
+    "return": "Return Powerbank",
+    "backHome": "Back to home"
+  },
+  "comingSoon": {
+    "title": "Coming soon",
+    "message": "Return will be available very soon. For now, keep your powerbank charging.",
+    "ok": "Got it"
+  },
+  "empty": {
+    "title": "No active rentals",
+    "message": "You don't have any powerbank rented at the moment.",
+    "cta": "Find a station"
+  }
+}

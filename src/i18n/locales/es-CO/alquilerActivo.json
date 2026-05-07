@@ -1,0 +1,52 @@
+{
+  "header": {
+    "notifications": "Notificaciones"
+  },
+  "title": "Alquiler en curso",
+  "stationLabel": "Estación",
+  "phase": {
+    "normal": {
+      "label": "TIEMPO RESTANTE",
+      "endsAt": "Tu alquiler de {{hours}}h finaliza a las {{time}}"
+    },
+    "grace": {
+      "label": "PERÍODO DE GRACIA",
+      "subtitle": "Devuelve el powerbank pronto para evitar cargos extra"
+    },
+    "overdue": {
+      "label": "TIEMPO EXCEDIDO",
+      "subtitle": "Cargos extra acumulándose"
+    }
+  },
+  "cost": {
+    "fixedLabel": "Pagado al inicio",
+    "extraLabel": "Cargo extra acumulado",
+    "totalLabel": "Total acumulado",
+    "currency": "COP"
+  },
+  "details": {
+    "title": "DETALLES DEL ALQUILER",
+    "powerbank": "Powerbank",
+    "startTime": "Hora de inicio",
+    "rate": "Tarifa",
+    "rateSuffix": "/h",
+    "duration": "Duración",
+    "durationValue_one": "{{count}} hora",
+    "durationValue_other": "{{count}} horas"
+  },
+  "warning": "Recuerda devolver antes de las 24h para evitar el cargo completo de $200.000 COP.",
+  "actions": {
+    "return": "Devolver Powerbank",
+    "backHome": "Volver al inicio"
+  },
+  "comingSoon": {
+    "title": "Próximamente",
+    "message": "La devolución estará disponible muy pronto. Por ahora, mantén tu powerbank cargando.",
+    "ok": "Entendido"
+  },
+  "empty": {
+    "title": "Sin alquileres activos",
+    "message": "No tienes ningún powerbank alquilado en este momento.",
+    "cta": "Buscar estación"
+  }
+}

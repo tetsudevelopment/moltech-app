@@ -28,7 +28,8 @@ export default function TabsLayout() {
   const isOnEscanearSubscreen =
     segments.includes('configurar-alquiler') ||
     segments.includes('recibo') ||
-    segments.includes('scan-qr-powerbank');
+    segments.includes('scan-qr-powerbank') ||
+    segments.includes('alquiler-activo');
 
   return (
     <Tabs
@@ -130,6 +131,14 @@ export default function TabsLayout() {
         name="scan-qr-powerbank"
         options={{
           // Sub-screen reached from Escanear bottom sheet "DESBLOQUEAR".
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="alquiler-activo"
+        options={{
+          // Sub-screen reached from recibo "Ver estado del alquiler" (or
+          // any other entry point once we surface the active rental).
           href: null,
         }}
       />

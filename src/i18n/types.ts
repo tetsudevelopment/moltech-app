@@ -1,5 +1,6 @@
 import 'i18next';
 
+import type alquilerActivoEsCO from './locales/es-CO/alquilerActivo.json';
 import type authEsCO from './locales/es-CO/auth.json';
 import type commonEsCO from './locales/es-CO/common.json';
 import type configurarAlquilerEsCO from './locales/es-CO/configurarAlquiler.json';
@@ -37,6 +38,7 @@ declare module 'i18next' {
       configurarAlquiler: typeof configurarAlquilerEsCO;
       scanQrPowerbank: typeof scanQrPowerbankEsCO;
       recibo: typeof reciboEsCO;
+      alquilerActivo: typeof alquilerActivoEsCO;
     };
   }
 }

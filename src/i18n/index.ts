@@ -1,6 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
+import alquilerActivoEnUS from './locales/en-US/alquilerActivo.json';
 import authEnUS from './locales/en-US/auth.json';
 import commonEnUS from './locales/en-US/common.json';
 import configurarAlquilerEnUS from './locales/en-US/configurarAlquiler.json';
@@ -12,6 +13,7 @@ import reciboEnUS from './locales/en-US/recibo.json';
 import rentalHistoryEnUS from './locales/en-US/rentalHistory.json';
 import scanCardEnUS from './locales/en-US/scanCard.json';
 import scanQrPowerbankEnUS from './locales/en-US/scanQrPowerbank.json';
+import alquilerActivoEsCO from './locales/es-CO/alquilerActivo.json';
 import authEsCO from './locales/es-CO/auth.json';
 import commonEsCO from './locales/es-CO/common.json';
 import configurarAlquilerEsCO from './locales/es-CO/configurarAlquiler.json';
@@ -41,6 +43,7 @@ export const resources = {
     configurarAlquiler: configurarAlquilerEsCO,
     scanQrPowerbank: scanQrPowerbankEsCO,
     recibo: reciboEsCO,
+    alquilerActivo: alquilerActivoEsCO,
   },
   'en-US': {
     common: commonEnUS,
@@ -54,6 +57,7 @@ export const resources = {
     configurarAlquiler: configurarAlquilerEnUS,
     scanQrPowerbank: scanQrPowerbankEnUS,
     recibo: reciboEnUS,
+    alquilerActivo: alquilerActivoEnUS,
   },
 } as const;
 
@@ -74,6 +78,7 @@ void i18n.use(initReactI18next).init({
     'configurarAlquiler',
     'scanQrPowerbank',
     'recibo',
+    'alquilerActivo',
   ],
   // RN does not need HTML escaping (we never inject t() into innerHTML).
   interpolation: { escapeValue: false },
