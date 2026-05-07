@@ -1,0 +1,1 @@
+export { CameraPermissionDenied } from './CameraPermissionDenied';

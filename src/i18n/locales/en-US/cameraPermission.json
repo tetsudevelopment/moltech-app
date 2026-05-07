@@ -1,0 +1,17 @@
+{
+  "title": "Camera unavailable",
+  "icon": {
+    "label": "Disabled camera icon"
+  },
+  "instructions": {
+    "title": "How to enable it",
+    "step1": "Tap \"Open settings\".",
+    "step2": "Select \"Permissions\" → \"Camera\".",
+    "step3": "Enable the permission for MOLTECH."
+  },
+  "actions": {
+    "grant": "Grant camera permission",
+    "openSettings": "Open settings",
+    "back": "Back"
+  }
+}

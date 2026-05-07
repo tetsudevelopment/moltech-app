@@ -1,0 +1,17 @@
+{
+  "title": "Cámara no disponible",
+  "icon": {
+    "label": "Ícono de cámara desactivada"
+  },
+  "instructions": {
+    "title": "¿Cómo activarlo?",
+    "step1": "Toca \"Abrir ajustes\".",
+    "step2": "Selecciona \"Permisos\" → \"Cámara\".",
+    "step3": "Activa el permiso para MOLTECH."
+  },
+  "actions": {
+    "grant": "Otorgar permiso de cámara",
+    "openSettings": "Abrir ajustes",
+    "back": "Volver"
+  }
+}

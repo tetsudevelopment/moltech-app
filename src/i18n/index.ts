@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next';
 
 import alquilerActivoEnUS from './locales/en-US/alquilerActivo.json';
 import authEnUS from './locales/en-US/auth.json';
+import cameraPermissionEnUS from './locales/en-US/cameraPermission.json';
 import commonEnUS from './locales/en-US/common.json';
 import configurarAlquilerEnUS from './locales/en-US/configurarAlquiler.json';
 import escanearEnUS from './locales/en-US/escanear.json';
@@ -15,6 +16,7 @@ import scanCardEnUS from './locales/en-US/scanCard.json';
 import scanQrPowerbankEnUS from './locales/en-US/scanQrPowerbank.json';
 import alquilerActivoEsCO from './locales/es-CO/alquilerActivo.json';
 import authEsCO from './locales/es-CO/auth.json';
+import cameraPermissionEsCO from './locales/es-CO/cameraPermission.json';
 import commonEsCO from './locales/es-CO/common.json';
 import configurarAlquilerEsCO from './locales/es-CO/configurarAlquiler.json';
 import escanearEsCO from './locales/es-CO/escanear.json';
@@ -44,6 +46,7 @@ export const resources = {
     scanQrPowerbank: scanQrPowerbankEsCO,
     recibo: reciboEsCO,
     alquilerActivo: alquilerActivoEsCO,
+    cameraPermission: cameraPermissionEsCO,
   },
   'en-US': {
     common: commonEnUS,
@@ -58,6 +61,7 @@ export const resources = {
     scanQrPowerbank: scanQrPowerbankEnUS,
     recibo: reciboEnUS,
     alquilerActivo: alquilerActivoEnUS,
+    cameraPermission: cameraPermissionEnUS,
   },
 } as const;
 
@@ -79,6 +83,7 @@ void i18n.use(initReactI18next).init({
     'scanQrPowerbank',
     'recibo',
     'alquilerActivo',
+    'cameraPermission',
   ],
   // RN does not need HTML escaping (we never inject t() into innerHTML).
   interpolation: { escapeValue: false },
