@@ -11,6 +11,7 @@ import homeEnUS from './locales/en-US/home.json';
 import pagosEnUS from './locales/en-US/pagos.json';
 import perfilEnUS from './locales/en-US/perfil.json';
 import reciboEnUS from './locales/en-US/recibo.json';
+import registerVerificationEnUS from './locales/en-US/registerVerification.json';
 import rentalHistoryEnUS from './locales/en-US/rentalHistory.json';
 import scanCardEnUS from './locales/en-US/scanCard.json';
 import scanQrPowerbankEnUS from './locales/en-US/scanQrPowerbank.json';
@@ -24,6 +25,7 @@ import homeEsCO from './locales/es-CO/home.json';
 import pagosEsCO from './locales/es-CO/pagos.json';
 import perfilEsCO from './locales/es-CO/perfil.json';
 import reciboEsCO from './locales/es-CO/recibo.json';
+import registerVerificationEsCO from './locales/es-CO/registerVerification.json';
 import rentalHistoryEsCO from './locales/es-CO/rentalHistory.json';
 import scanCardEsCO from './locales/es-CO/scanCard.json';
 import scanQrPowerbankEsCO from './locales/es-CO/scanQrPowerbank.json';
@@ -47,6 +49,7 @@ export const resources = {
     recibo: reciboEsCO,
     alquilerActivo: alquilerActivoEsCO,
     cameraPermission: cameraPermissionEsCO,
+    registerVerification: registerVerificationEsCO,
   },
   'en-US': {
     common: commonEnUS,
@@ -62,6 +65,7 @@ export const resources = {
     recibo: reciboEnUS,
     alquilerActivo: alquilerActivoEnUS,
     cameraPermission: cameraPermissionEnUS,
+    registerVerification: registerVerificationEnUS,
   },
 } as const;
 
@@ -84,6 +88,7 @@ void i18n.use(initReactI18next).init({
     'recibo',
     'alquilerActivo',
     'cameraPermission',
+    'registerVerification',
   ],
   // RN does not need HTML escaping (we never inject t() into innerHTML).
   interpolation: { escapeValue: false },

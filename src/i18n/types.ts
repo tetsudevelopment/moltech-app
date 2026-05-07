@@ -10,6 +10,7 @@ import type homeEsCO from './locales/es-CO/home.json';
 import type pagosEsCO from './locales/es-CO/pagos.json';
 import type perfilEsCO from './locales/es-CO/perfil.json';
 import type reciboEsCO from './locales/es-CO/recibo.json';
+import type registerVerificationEsCO from './locales/es-CO/registerVerification.json';
 import type rentalHistoryEsCO from './locales/es-CO/rentalHistory.json';
 import type scanCardEsCO from './locales/es-CO/scanCard.json';
 import type scanQrPowerbankEsCO from './locales/es-CO/scanQrPowerbank.json';
@@ -41,6 +42,7 @@ declare module 'i18next' {
       recibo: typeof reciboEsCO;
       alquilerActivo: typeof alquilerActivoEsCO;
       cameraPermission: typeof cameraPermissionEsCO;
+      registerVerification: typeof registerVerificationEsCO;
     };
   }
 }

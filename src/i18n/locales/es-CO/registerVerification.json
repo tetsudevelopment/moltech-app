@@ -1,0 +1,34 @@
+{
+  "header": {
+    "notifications": "Notificaciones"
+  },
+  "success": {
+    "title": "¡Registro casi completado!",
+    "message": "Hemos enviado un código de verificación a tu correo electrónico y a tu WhatsApp. Por favor, revísalo para habilitar tu cuenta y empezar a alquilar.",
+    "primaryAction": "Entendido",
+    "secondaryAction": "No recibí el mensaje",
+    "footer": "SEGURIDAD MOLTECH"
+  },
+  "resentModal": {
+    "title": "Mensaje reenviado",
+    "message": "Hemos reenviado el código de verificación a tu correo y WhatsApp. Si aún no lo recibes, contacta a soporte.",
+    "ok": "Entendido"
+  },
+  "verifyCode": {
+    "title": "Verificación de cuenta",
+    "subtitle": "Ingresa el código de 6 dígitos que enviamos a tu correo y WhatsApp.",
+    "noCode": "¿No recibiste el código?",
+    "resend": "Reenviar",
+    "resendCooldown": "Reenviar en {{seconds}}s",
+    "resentToast": "Código reenviado",
+    "verify": "Verificar",
+    "back": "Volver",
+    "errorIncomplete": "Ingresa los 6 dígitos del código."
+  },
+  "verifiedModal": {
+    "title": "¡Cuenta verificada!",
+    "message": "Tu cuenta ha sido verificada correctamente. Ya puedes iniciar sesión y empezar a alquilar.",
+    "ok": "Iniciar sesión"
+  },
+  "footer": "© 2024 MOLTECH TECHNOLOGY SOLUTIONS."
+}
