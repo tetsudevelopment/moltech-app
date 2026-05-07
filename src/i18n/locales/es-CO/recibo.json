@@ -18,10 +18,5 @@
     "viewStatus": "Ver estado del alquiler",
     "backToMap": "Volver al Mapa"
   },
-  "footer": "SERVICIO DISPONIBLE EN BOGOTÁ, COLOMBIA",
-  "comingSoon": {
-    "title": "Próximamente",
-    "message": "La pantalla de estado del alquiler estará disponible pronto. Por ahora, revisa el progreso desde el inicio.",
-    "ok": "Entendido"
-  }
+  "footer": "SERVICIO DISPONIBLE EN BOGOTÁ, COLOMBIA"
 }

@@ -18,10 +18,5 @@
     "viewStatus": "View rental status",
     "backToMap": "Back to Map"
   },
-  "footer": "SERVICE AVAILABLE IN BOGOTÁ, COLOMBIA",
-  "comingSoon": {
-    "title": "Coming soon",
-    "message": "The rental status screen will be available soon. For now, check progress from the home screen.",
-    "ok": "Got it"
-  }
+  "footer": "SERVICE AVAILABLE IN BOGOTÁ, COLOMBIA"
 }

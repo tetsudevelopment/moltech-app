@@ -8,19 +8,23 @@ import {
   TrendingUp,
   Wallet,
 } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Modal } from '@/components/ui/Modal';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
+import { MOCK_STATIONS } from '@/data/stations';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { useActiveRentalStore } from '@/stores/active-rental.store';
 
 import type { Theme } from '@/theme';
 
 const DEFAULT_POWERBANK_CODE = 'MT-8842';
+const DEFAULT_POWERBANK_ID = 'pb-001';
 const DEFAULT_RATE_COP = 5000;
+const DEFAULT_HOURS = 2;
+const DEFAULT_TOTAL_COST = 10000;
 
 export default function ReciboScreen() {
   const theme = useTheme();
@@ -45,13 +49,32 @@ export default function ReciboScreen() {
     return `${hh}:${mm}`;
   }, []);
 
-  const [comingSoonVisible, setComingSoonVisible] = useState(false);
+  const startRental = useActiveRentalStore((s) => s.startRental);
 
   const powerbankCode = params.powerbankId ?? DEFAULT_POWERBANK_CODE;
   const tarifaPorHoraNum = Number(params.tarifaPorHora ?? String(DEFAULT_RATE_COP));
 
+  // Create the active rental record on mount. The receipt is reached only
+  // once per checkout (the modal "Validando cobro..." resolves and then
+  // pushes here), so we don't need a guard against double-create.
+  useEffect(() => {
+    if (params.stationId === undefined) return;
+    const station = MOCK_STATIONS.find((s) => s.id === params.stationId);
+    startRental({
+      stationId: params.stationId,
+      stationName: station?.nombre ?? 'Estación',
+      powerbankId: DEFAULT_POWERBANK_ID,
+      powerbankCode,
+      contractedHours: Number(params.hours ?? String(DEFAULT_HOURS)),
+      tarifaPorHora: tarifaPorHoraNum,
+      fixedCost: Number(params.totalCost ?? String(DEFAULT_TOTAL_COST)),
+    });
+    // Run once on mount; subsequent renders shouldn't re-create the rental.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleViewStatus = () => {
-    setComingSoonVisible(true);
+    router.push('/(tabs)/alquiler-activo');
   };
 
   const handleBackToMap = () => {
@@ -163,17 +186,6 @@ export default function ReciboScreen() {
           <Text style={styles.footerText}>{t('footer')}</Text>
         </View>
       </ScrollView>
-
-      <Modal
-        visible={comingSoonVisible}
-        onClose={() => setComingSoonVisible(false)}
-        title={t('comingSoon.title')}
-        message={t('comingSoon.message')}
-        primaryAction={{
-          label: t('comingSoon.ok'),
-          onPress: () => setComingSoonVisible(false),
-        }}
-      />
     </SafeAreaView>
   );
 }
