@@ -6,12 +6,7 @@
     "instruction": "Align the QR code",
     "scanning": "Scanning automatically...",
     "detected": "QR code detected",
-    "permissionLoading": "Requesting camera permission...",
-    "permissionDenied": {
-      "title": "Camera unavailable",
-      "message": "We need permission to use the camera to scan the powerbank QR code.",
-      "back": "Back to Map"
-    }
+    "permissionLoading": "Requesting camera permission..."
   },
   "station": {
     "online": "ONLINE",

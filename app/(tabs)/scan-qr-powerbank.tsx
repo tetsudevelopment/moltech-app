@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CameraPermissionDenied } from '@/components/feature/CameraPermissionDenied';
+import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import {
   CAMERA_INIT_DELAY_MS,
   SCAN_DURATION_MS,
@@ -104,21 +106,21 @@ export default function ScanQrPowerbankScreen() {
   if (!permission.granted) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <View style={styles.permissionDeniedContainer}>
-          <Text style={styles.deniedTitle}>{t('camera.permissionDenied.title')}</Text>
-          <Text style={styles.deniedMessage}>{t('camera.permissionDenied.message')}</Text>
-          <Pressable
-            onPress={handleClose}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.actionButton,
-              styles.primaryAction,
-              pressed && styles.btnPressed,
-            ]}
-          >
-            <Text style={styles.primaryActionText}>{t('camera.permissionDenied.back')}</Text>
-          </Pressable>
+        <View style={styles.header}>
+          <View style={styles.headerSide} />
+          <View style={styles.logoBox}>
+            <MoltechLogo width={120} height={36} />
+          </View>
+          <View style={styles.headerSide} />
         </View>
+        <CameraPermissionDenied
+          message="Necesitamos acceso a tu cámara para escanear el código QR del powerbank y desbloquearlo."
+          canAskAgain={permission.canAskAgain}
+          onRequestPermission={() => {
+            void requestPermission();
+          }}
+          onBack={handleClose}
+        />
       </SafeAreaView>
     );
   }
@@ -278,13 +280,16 @@ function createStyles(theme: Theme) {
       ...theme.typography.body.md,
       color: theme.colors.text.secondary,
     },
-    permissionDeniedContainer: {
-      flex: 1,
+    header: {
+      flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'center',
-      paddingHorizontal: theme.spacing[5],
-      gap: theme.spacing[3],
+      justifyContent: 'space-between',
+      paddingHorizontal: theme.spacing[4],
+      paddingVertical: theme.spacing[2],
+      backgroundColor: theme.colors.bg.surface,
     },
+    headerSide: { width: 40 },
+    logoBox: { flex: 1, alignItems: 'center' },
     errorContainer: {
       flex: 1,
       alignItems: 'center',
@@ -294,16 +299,6 @@ function createStyles(theme: Theme) {
     },
     errorText: {
       ...theme.typography.body.lg,
-      color: theme.colors.text.secondary,
-      textAlign: 'center',
-    },
-    deniedTitle: {
-      ...theme.typography.heading.md,
-      color: theme.colors.text.primary,
-      textAlign: 'center',
-    },
-    deniedMessage: {
-      ...theme.typography.body.md,
       color: theme.colors.text.secondary,
       textAlign: 'center',
     },

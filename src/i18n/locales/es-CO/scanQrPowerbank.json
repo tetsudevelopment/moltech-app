@@ -6,12 +6,7 @@
     "instruction": "Alinee el código QR",
     "scanning": "Escaneando automáticamente...",
     "detected": "Código QR detectado",
-    "permissionLoading": "Solicitando permiso de cámara...",
-    "permissionDenied": {
-      "title": "Cámara no disponible",
-      "message": "Necesitamos permiso para usar la cámara y escanear el código QR del powerbank.",
-      "back": "Volver al Mapa"
-    }
+    "permissionLoading": "Solicitando permiso de cámara..."
   },
   "station": {
     "online": "EN LÍNEA",

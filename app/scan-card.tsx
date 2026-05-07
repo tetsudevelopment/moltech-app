@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CameraPermissionDenied } from '@/components/feature/CameraPermissionDenied';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { useTheme } from '@/hooks/ui/useTheme';
 import { useCurrentUser } from '@/queries/auth.queries';
@@ -99,26 +100,14 @@ export default function ScanCardScreen() {
   if (!permission.granted) {
     return (
       <SafeAreaView style={styles.safeDenied} edges={['top', 'bottom']}>
-        <View style={styles.deniedContent}>
-          <Text style={styles.deniedTitle}>{t('permissionDenied.title')}</Text>
-          <Text style={styles.deniedMessage}>{t('permissionDenied.message')}</Text>
-        </View>
-        <View style={styles.deniedActions}>
-          <Pressable
-            onPress={handleManualEntry}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.primaryActionBtn, pressed && styles.btnPressed]}
-          >
-            <Text style={styles.primaryActionText}>{t('permissionDenied.manualEntry')}</Text>
-          </Pressable>
-          <Pressable
-            onPress={handleCancel}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.secondaryActionBtn, pressed && styles.btnPressed]}
-          >
-            <Text style={styles.secondaryActionText}>{t('permissionDenied.cancel')}</Text>
-          </Pressable>
-        </View>
+        <CameraPermissionDenied
+          message="Necesitamos acceso a tu cámara para escanear los datos de tu tarjeta de forma segura."
+          canAskAgain={permission.canAskAgain}
+          onRequestPermission={() => {
+            void requestPermission();
+          }}
+          onBack={handleCancel}
+        />
       </SafeAreaView>
     );
   }
@@ -228,50 +217,6 @@ function createStyles(theme: Theme) {
     safeDenied: {
       flex: 1,
       backgroundColor: theme.colors.bg.canvas,
-      paddingHorizontal: theme.spacing[5],
-      paddingVertical: theme.spacing[6],
-      justifyContent: 'space-between',
-    },
-    deniedContent: {
-      flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: theme.spacing[3],
-    },
-    deniedTitle: {
-      ...theme.typography.heading.lg,
-      color: theme.colors.text.primary,
-      textAlign: 'center',
-    },
-    deniedMessage: {
-      ...theme.typography.body.md,
-      color: theme.colors.text.secondary,
-      textAlign: 'center',
-    },
-    deniedActions: {
-      gap: theme.spacing[3],
-    },
-    primaryActionBtn: {
-      backgroundColor: theme.colors.bg.brand,
-      paddingVertical: theme.spacing[3],
-      borderRadius: theme.radii.md,
-      alignItems: 'center',
-    },
-    primaryActionText: {
-      ...theme.typographyVariants.bodyMdSemibold,
-      color: theme.colors.text.inverse,
-    },
-    secondaryActionBtn: {
-      backgroundColor: theme.colors.bg.surface,
-      paddingVertical: theme.spacing[3],
-      borderRadius: theme.radii.md,
-      alignItems: 'center',
-      borderWidth: 1,
-      borderColor: theme.colors.border.default,
-    },
-    secondaryActionText: {
-      ...theme.typographyVariants.bodyMdSemibold,
-      color: theme.colors.text.primary,
     },
     topBarSafe: {
       backgroundColor: theme.colors.bg.surface,

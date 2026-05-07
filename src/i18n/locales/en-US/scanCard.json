@@ -8,11 +8,5 @@
   "scanning": "Scanning...",
   "manualEntry": "Enter details manually",
   "cancel": "Cancel",
-  "permissionDenied": {
-    "title": "Camera unavailable",
-    "message": "We need permission to use the camera. You can enter the details manually.",
-    "manualEntry": "Enter manually",
-    "cancel": "Cancel"
-  },
   "permissionLoading": "Requesting camera permission..."
 }
