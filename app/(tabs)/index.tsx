@@ -6,6 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActionCard } from '@/components/feature/ActionCard';
+import { ActiveRentalBanner } from '@/components/feature/ActiveRentalBanner';
 import { HowItWorksSection } from '@/components/feature/HowItWorksSection';
 import { PromoBanner } from '@/components/feature/PromoBanner';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
@@ -65,6 +66,8 @@ export default function HomeScreen() {
           <Text style={styles.greeting}>{t('greeting', { name: userName })}</Text>
           <Text style={styles.subtitle}>{t('subtitle')}</Text>
         </View>
+
+        <ActiveRentalBanner />
 
         <View style={styles.actionsSection}>
           <Text style={styles.sectionTitle}>{t('quickActions.title')}</Text>

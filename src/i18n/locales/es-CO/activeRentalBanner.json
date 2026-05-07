@@ -1,0 +1,11 @@
+{
+  "label": {
+    "normal": "ALQUILER EN CURSO",
+    "grace": "PERÍODO DE GRACIA",
+    "overdue": "TIEMPO EXCEDIDO"
+  },
+  "stationLabel": "Estación",
+  "remaining": "Restante",
+  "overtime": "Tiempo extra",
+  "viewDetails": "Ver detalles"
+}

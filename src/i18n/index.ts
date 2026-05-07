@@ -1,6 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
+import activeRentalBannerEnUS from './locales/en-US/activeRentalBanner.json';
 import alquilerActivoEnUS from './locales/en-US/alquilerActivo.json';
 import authEnUS from './locales/en-US/auth.json';
 import cameraPermissionEnUS from './locales/en-US/cameraPermission.json';
@@ -15,6 +16,7 @@ import registerVerificationEnUS from './locales/en-US/registerVerification.json'
 import rentalHistoryEnUS from './locales/en-US/rentalHistory.json';
 import scanCardEnUS from './locales/en-US/scanCard.json';
 import scanQrPowerbankEnUS from './locales/en-US/scanQrPowerbank.json';
+import activeRentalBannerEsCO from './locales/es-CO/activeRentalBanner.json';
 import alquilerActivoEsCO from './locales/es-CO/alquilerActivo.json';
 import authEsCO from './locales/es-CO/auth.json';
 import cameraPermissionEsCO from './locales/es-CO/cameraPermission.json';
@@ -50,6 +52,7 @@ export const resources = {
     alquilerActivo: alquilerActivoEsCO,
     cameraPermission: cameraPermissionEsCO,
     registerVerification: registerVerificationEsCO,
+    activeRentalBanner: activeRentalBannerEsCO,
   },
   'en-US': {
     common: commonEnUS,
@@ -66,6 +69,7 @@ export const resources = {
     alquilerActivo: alquilerActivoEnUS,
     cameraPermission: cameraPermissionEnUS,
     registerVerification: registerVerificationEnUS,
+    activeRentalBanner: activeRentalBannerEnUS,
   },
 } as const;
 
@@ -89,6 +93,7 @@ void i18n.use(initReactI18next).init({
     'alquilerActivo',
     'cameraPermission',
     'registerVerification',
+    'activeRentalBanner',
   ],
   // RN does not need HTML escaping (we never inject t() into innerHTML).
   interpolation: { escapeValue: false },

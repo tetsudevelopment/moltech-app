@@ -1,5 +1,6 @@
 import 'i18next';
 
+import type activeRentalBannerEsCO from './locales/es-CO/activeRentalBanner.json';
 import type alquilerActivoEsCO from './locales/es-CO/alquilerActivo.json';
 import type authEsCO from './locales/es-CO/auth.json';
 import type cameraPermissionEsCO from './locales/es-CO/cameraPermission.json';
@@ -43,6 +44,7 @@ declare module 'i18next' {
       alquilerActivo: typeof alquilerActivoEsCO;
       cameraPermission: typeof cameraPermissionEsCO;
       registerVerification: typeof registerVerificationEsCO;
+      activeRentalBanner: typeof activeRentalBannerEsCO;
     };
   }
 }

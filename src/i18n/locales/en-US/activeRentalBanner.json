@@ -1,0 +1,11 @@
+{
+  "label": {
+    "normal": "ACTIVE RENTAL",
+    "grace": "GRACE PERIOD",
+    "overdue": "TIME EXCEEDED"
+  },
+  "stationLabel": "Station",
+  "remaining": "Remaining",
+  "overtime": "Overtime",
+  "viewDetails": "View details"
+}
