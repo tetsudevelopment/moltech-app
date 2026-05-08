@@ -79,7 +79,12 @@ export default function PerfilScreen() {
 
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.avatarSection}>
-          <Avatar initials={initials} size={100} showEditButton onEditPress={noOp} />
+          <Avatar
+            initials={initials}
+            size={100}
+            showEditButton
+            onEditPress={() => router.push('/(tabs)/editar-perfil')}
+          />
           <Text style={styles.fullName}>{fullName}</Text>
         </View>
 

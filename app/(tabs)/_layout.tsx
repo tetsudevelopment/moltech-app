@@ -21,7 +21,8 @@ export default function TabsLayout() {
   // and tabBarLabel for the Perfil entry is the least invasive way:
   // we leave the global active/inactive colors alone and only "lie"
   // about Perfil's color when the current segment is rental-history.
-  const isOnPerfilSubscreen = segments.includes('rental-history');
+  const isOnPerfilSubscreen =
+    segments.includes('rental-history') || segments.includes('editar-perfil');
   // Same pattern for Escanear: the rental-checkout flow (configurar-alquiler →
   // recibo) is reached from a marker tap inside Escanear, so the Escanear tab
   // stays visually active throughout the flow.
@@ -112,6 +113,13 @@ export default function TabsLayout() {
         name="rental-history"
         options={{
           // Sub-screen reachable from Perfil; not surfaced in the tab bar.
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="editar-perfil"
+        options={{
+          // Sub-screen reachable from Perfil avatar edit button.
           href: null,
         }}
       />
