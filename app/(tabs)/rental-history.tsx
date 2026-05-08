@@ -7,8 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { RentalListItem } from '@/components/feature/RentalListItem';
 import { TotalConsumedCard } from '@/components/feature/TotalConsumedCard';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
-import { MOCK_RENTAL_HISTORY } from '@/data/rental-history';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { useRentalHistoryStore } from '@/stores/rental-history.store';
 
 import type { Theme } from '@/theme';
 
@@ -18,10 +18,11 @@ export default function RentalHistoryScreen() {
   const { t } = useTranslation('rentalHistory');
   const router = useRouter();
 
-  const totalConsumed = MOCK_RENTAL_HISTORY.filter((r) => r.estado === 'finalizado').reduce(
-    (sum, r) => sum + r.costoFinal,
-    0,
-  );
+  const rentals = useRentalHistoryStore((s) => s.rentals);
+
+  const totalConsumed = rentals
+    .filter((r) => r.estado === 'finalizado')
+    .reduce((sum, r) => sum + r.costoFinal, 0);
 
   const noOp = (): void => {
     /* placeholder until corresponding flow is built */
@@ -34,7 +35,7 @@ export default function RentalHistoryScreen() {
     router.push('/(tabs)/perfil');
   };
 
-  if (MOCK_RENTAL_HISTORY.length === 0) {
+  if (rentals.length === 0) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.header}>
@@ -94,7 +95,7 @@ export default function RentalHistoryScreen() {
         <TotalConsumedCard total={totalConsumed} onIconPress={noOp} />
 
         <View style={styles.list}>
-          {MOCK_RENTAL_HISTORY.map((rental) => (
+          {rentals.map((rental) => (
             <RentalListItem key={rental.id} rental={rental} onPress={noOp} />
           ))}
         </View>
