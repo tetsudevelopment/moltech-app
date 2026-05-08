@@ -1,0 +1,49 @@
+{
+  "header": {
+    "title": "Technical Support",
+    "back": "Back",
+    "notifications": "Notifications"
+  },
+  "title": "Technical Support",
+  "subtitle": "We're here to help",
+  "faqSectionTitle": "FREQUENTLY ASKED QUESTIONS",
+  "needMoreHelpTitle": "Can't find your answer?",
+  "needMoreHelpDescription": "Contact us on WhatsApp and we'll help you in minutes.",
+  "whatsappButton": "Contact us on WhatsApp",
+  "whatsappFallbackMessage": "Hi, I need help with MOLTECH.",
+  "whatsappMessageTemplate": "Hi, I'm {{name}} ({{email}}). I need help with MOLTECH.",
+  "faqs": {
+    "rent": {
+      "question": "How do I rent a power bank?",
+      "answer": "Scan the QR code at any MOLTECH station from the Scan tab, authorize the rental with your default payment method, and pick up the power bank from the slot that unlocks automatically."
+    },
+    "price": {
+      "question": "How much does the rental cost?",
+      "answer": "Rentals are charged per hour. The first hour has a fixed price and every additional hour is added to the total. You'll see the exact cost before confirming the rental."
+    },
+    "return": {
+      "question": "Where can I return the power bank?",
+      "answer": "You must return the power bank at the same station where you rented it. Insert the power bank into any free slot and the station will register the return and close the rental automatically."
+    },
+    "overdue": {
+      "question": "What happens if I don't return the power bank on time?",
+      "answer": "The rental keeps accruing hourly cost until you return it. After 48 hours without a return, an additional replacement fee is applied."
+    },
+    "payment": {
+      "question": "What payment methods do you accept?",
+      "answer": "We accept Visa, Mastercard and American Express credit and debit cards. You can save multiple payment methods and choose the default from the Payments tab."
+    },
+    "notCharging": {
+      "question": "The power bank isn't charging my phone, what do I do?",
+      "answer": "Check that the power bank cable is properly connected to your phone. If the problem continues, return the power bank at the station and report the faulty unit on WhatsApp so you don't get charged."
+    },
+    "cancel": {
+      "question": "How do I cancel an active rental?",
+      "answer": "To cancel an active rental, simply return the power bank at the same station. The charge is calculated based on actual usage time. There is no way to cancel without returning the unit."
+    },
+    "damaged": {
+      "question": "How do I report a damaged power bank?",
+      "answer": "Return the power bank at the station and contact us immediately on WhatsApp with your rental number. Our team will review the case and adjust the charge if applicable."
+    }
+  }
+}

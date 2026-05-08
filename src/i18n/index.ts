@@ -18,6 +18,7 @@ import registerVerificationEnUS from './locales/en-US/registerVerification.json'
 import rentalHistoryEnUS from './locales/en-US/rentalHistory.json';
 import scanCardEnUS from './locales/en-US/scanCard.json';
 import scanQrPowerbankEnUS from './locales/en-US/scanQrPowerbank.json';
+import soporteTecnicoEnUS from './locales/en-US/soporteTecnico.json';
 import activeRentalBannerEsCO from './locales/es-CO/activeRentalBanner.json';
 import alquilerActivoEsCO from './locales/es-CO/alquilerActivo.json';
 import authEsCO from './locales/es-CO/auth.json';
@@ -35,6 +36,7 @@ import registerVerificationEsCO from './locales/es-CO/registerVerification.json'
 import rentalHistoryEsCO from './locales/es-CO/rentalHistory.json';
 import scanCardEsCO from './locales/es-CO/scanCard.json';
 import scanQrPowerbankEsCO from './locales/es-CO/scanQrPowerbank.json';
+import soporteTecnicoEsCO from './locales/es-CO/soporteTecnico.json';
 
 export const DEFAULT_LANGUAGE = 'es-CO';
 export const FALLBACK_LANGUAGE = 'es-CO';
@@ -59,6 +61,7 @@ export const resources = {
     activeRentalBanner: activeRentalBannerEsCO,
     devolverPowerbank: devolverPowerbankEsCO,
     editarPerfil: editarPerfilEsCO,
+    soporteTecnico: soporteTecnicoEsCO,
   },
   'en-US': {
     common: commonEnUS,
@@ -78,6 +81,7 @@ export const resources = {
     activeRentalBanner: activeRentalBannerEnUS,
     devolverPowerbank: devolverPowerbankEnUS,
     editarPerfil: editarPerfilEnUS,
+    soporteTecnico: soporteTecnicoEnUS,
   },
 } as const;
 
@@ -104,6 +108,7 @@ void i18n.use(initReactI18next).init({
     'activeRentalBanner',
     'devolverPowerbank',
     'editarPerfil',
+    'soporteTecnico',
   ],
   // RN does not need HTML escaping (we never inject t() into innerHTML).
   interpolation: { escapeValue: false },

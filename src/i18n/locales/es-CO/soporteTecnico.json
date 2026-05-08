@@ -1,0 +1,49 @@
+{
+  "header": {
+    "title": "Soporte Técnico",
+    "back": "Volver",
+    "notifications": "Notificaciones"
+  },
+  "title": "Soporte Técnico",
+  "subtitle": "Estamos aquí para ayudarte",
+  "faqSectionTitle": "PREGUNTAS FRECUENTES",
+  "needMoreHelpTitle": "¿No encuentras tu respuesta?",
+  "needMoreHelpDescription": "Contáctanos por WhatsApp y te ayudamos en minutos.",
+  "whatsappButton": "Contactar por WhatsApp",
+  "whatsappFallbackMessage": "Hola, necesito ayuda con MOLTECH.",
+  "whatsappMessageTemplate": "Hola, soy {{name}} ({{email}}). Necesito ayuda con MOLTECH.",
+  "faqs": {
+    "rent": {
+      "question": "¿Cómo alquilo un power bank?",
+      "answer": "Escanea el código QR de cualquier estación MOLTECH desde el tab Escanear, autoriza el alquiler con tu método de pago predeterminado y retira el power bank del slot que se desbloquea automáticamente."
+    },
+    "price": {
+      "question": "¿Cuánto cuesta el alquiler?",
+      "answer": "El alquiler se cobra por hora. La primera hora tiene un valor fijo y cada hora adicional se suma al total. Verás el costo exacto antes de confirmar el alquiler."
+    },
+    "return": {
+      "question": "¿Dónde puedo devolver el power bank?",
+      "answer": "Debes devolver el power bank en la misma estación donde lo alquilaste. Inserta el power bank en cualquier slot libre y la estación lo registrará automáticamente cerrando el alquiler."
+    },
+    "overdue": {
+      "question": "¿Qué pasa si no devuelvo el power bank a tiempo?",
+      "answer": "El alquiler sigue acumulando costo por hora hasta que lo devuelvas. Después de 48 horas sin devolución se aplica un cargo adicional por reposición del equipo."
+    },
+    "payment": {
+      "question": "¿Qué métodos de pago aceptan?",
+      "answer": "Aceptamos tarjetas de crédito y débito Visa, Mastercard y American Express. Puedes guardar varios métodos de pago y elegir el predeterminado desde el tab Pagos."
+    },
+    "notCharging": {
+      "question": "El power bank no carga mi celular, ¿qué hago?",
+      "answer": "Verifica que el cable del power bank esté bien conectado a tu celular. Si el problema continúa, devuelve el power bank en la estación y reporta el equipo defectuoso por WhatsApp para no generar cargo."
+    },
+    "cancel": {
+      "question": "¿Cómo cancelo un alquiler activo?",
+      "answer": "Para cancelar un alquiler activo simplemente devuelve el power bank en la misma estación. El cobro se calcula por el tiempo de uso real. No hay forma de cancelar sin devolver el equipo."
+    },
+    "damaged": {
+      "question": "¿Cómo reporto un power bank dañado?",
+      "answer": "Devuelve el power bank en la estación y contáctanos inmediatamente por WhatsApp con el número de tu alquiler. Nuestro equipo revisará el caso y ajustará el cobro si corresponde."
+    }
+  }
+}

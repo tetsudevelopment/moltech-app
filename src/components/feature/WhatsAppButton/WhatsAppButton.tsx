@@ -1,12 +1,13 @@
 import { MessageCircle } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
+import { MOLTECH_WHATSAPP_NUMBER } from '@/constants/business/support';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { openWhatsApp } from '@/utils/whatsapp';
 
 import type { Theme } from '@/theme';
 
-const WHATSAPP_NUMBER = '+573000000000';
 const WHATSAPP_MESSAGE = 'Hola, necesito ayuda con MOLTECH';
 
 export function WhatsAppButton() {
@@ -14,26 +15,13 @@ export function WhatsAppButton() {
   const styles = createStyles(theme);
   const { t } = useTranslation('escanear');
 
-  const handlePress = async () => {
-    const url = `whatsapp://send?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
-    try {
-      const canOpen = await Linking.canOpenURL(url);
-      if (canOpen) {
-        await Linking.openURL(url);
-      } else {
-        const fallbackUrl = `https://wa.me/${WHATSAPP_NUMBER.replace('+', '')}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
-        await Linking.openURL(fallbackUrl);
-      }
-    } catch (error) {
-      console.warn('WhatsAppButton: failed to open', error);
-    }
+  const handlePress = () => {
+    void openWhatsApp(MOLTECH_WHATSAPP_NUMBER, WHATSAPP_MESSAGE);
   };
 
   return (
     <Pressable
-      onPress={() => {
-        void handlePress();
-      }}
+      onPress={handlePress}
       accessibilityRole="button"
       accessibilityLabel={t('whatsapp')}
       style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}

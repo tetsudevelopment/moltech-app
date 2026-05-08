@@ -17,6 +17,7 @@ import type registerVerificationEsCO from './locales/es-CO/registerVerification.
 import type rentalHistoryEsCO from './locales/es-CO/rentalHistory.json';
 import type scanCardEsCO from './locales/es-CO/scanCard.json';
 import type scanQrPowerbankEsCO from './locales/es-CO/scanQrPowerbank.json';
+import type soporteTecnicoEsCO from './locales/es-CO/soporteTecnico.json';
 
 /**
  * i18next module augmentation: feeds the resource shape from the
@@ -49,6 +50,7 @@ declare module 'i18next' {
       activeRentalBanner: typeof activeRentalBannerEsCO;
       devolverPowerbank: typeof devolverPowerbankEsCO;
       editarPerfil: typeof editarPerfilEsCO;
+      soporteTecnico: typeof soporteTecnicoEsCO;
     };
   }
 }

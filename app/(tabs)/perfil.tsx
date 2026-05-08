@@ -145,7 +145,7 @@ export default function PerfilScreen() {
           <ProfileMenuItem
             icon={<HelpCircle size={20} color={theme.colors.icon.default} />}
             label={t('menu.support')}
-            onPress={noOp}
+            onPress={() => router.push('/(tabs)/soporte-tecnico')}
           />
           <ProfileMenuItem
             icon={<LogOut size={20} color={theme.colors.text.brand} />}
