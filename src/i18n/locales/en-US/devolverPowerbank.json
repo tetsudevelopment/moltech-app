@@ -1,0 +1,40 @@
+{
+  "scan": {
+    "title": "Powerbank Return",
+    "instruction": "Scan the kiosk code at {{stationName}}",
+    "scanning": "Scanning automatically...",
+    "detected": "Kiosk detected successfully",
+    "validation": "You can only return at {{stationName}}, where you picked up the powerbank.",
+    "confirm": "Confirm Return",
+    "confirmDisabled": "Waiting for QR...",
+    "cancel": "Cancel"
+  },
+  "processing": {
+    "title": "Processing return...",
+    "message": "We're finalizing your rental. This may take a few seconds."
+  },
+  "charging": {
+    "title": "Charging extra fee",
+    "message": "Charging ${{amount}} COP for overtime. This may take a few seconds."
+  },
+  "receipt": {
+    "title": "Return successful!",
+    "subtitle": "Thanks for using MOLTECH. We hope to see you again soon.",
+    "summary": "RENTAL SUMMARY",
+    "station": "Station",
+    "powerbank": "Powerbank",
+    "startTime": "Start time",
+    "endTime": "Return time",
+    "totalDuration": "Total duration",
+    "rate": "Rate",
+    "rateSuffix": "/h",
+    "costBreakdown": "COST BREAKDOWN",
+    "fixedCost": "Paid upfront",
+    "graceTime": "Grace time",
+    "graceFree": "No charge",
+    "extraCost": "Extra charge",
+    "totalFinal": "FINAL TOTAL",
+    "currency": "COP",
+    "backToHome": "Back to home"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "scan": {
+    "title": "Devolución de Powerbank",
+    "instruction": "Escanea el código del kiosko {{stationName}}",
+    "scanning": "Escaneando automáticamente...",
+    "detected": "Kiosko detectado correctamente",
+    "validation": "Solo puedes devolver en {{stationName}}, donde retiraste el powerbank.",
+    "confirm": "Confirmar Devolución",
+    "confirmDisabled": "Esperando QR...",
+    "cancel": "Cancelar"
+  },
+  "processing": {
+    "title": "Procesando devolución...",
+    "message": "Estamos finalizando tu alquiler. Esto puede tomar unos segundos."
+  },
+  "charging": {
+    "title": "Cobrando cargo extra",
+    "message": "Cobrando ${{amount}} COP por tiempo excedido. Esto puede tomar unos segundos."
+  },
+  "receipt": {
+    "title": "¡Devolución exitosa!",
+    "subtitle": "Gracias por usar MOLTECH. Esperamos verte pronto.",
+    "summary": "RESUMEN DEL ALQUILER",
+    "station": "Estación",
+    "powerbank": "Powerbank",
+    "startTime": "Hora de inicio",
+    "endTime": "Hora de devolución",
+    "totalDuration": "Duración total",
+    "rate": "Tarifa",
+    "rateSuffix": "/h",
+    "costBreakdown": "DESGLOSE DEL COSTO",
+    "fixedCost": "Pagado al inicio",
+    "graceTime": "Tiempo en gracia",
+    "graceFree": "Sin cargo",
+    "extraCost": "Cargo extra",
+    "totalFinal": "TOTAL FINAL",
+    "currency": "COP",
+    "backToHome": "Volver al inicio"
+  }
+}

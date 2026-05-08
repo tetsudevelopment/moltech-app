@@ -6,6 +6,7 @@ import type authEsCO from './locales/es-CO/auth.json';
 import type cameraPermissionEsCO from './locales/es-CO/cameraPermission.json';
 import type commonEsCO from './locales/es-CO/common.json';
 import type configurarAlquilerEsCO from './locales/es-CO/configurarAlquiler.json';
+import type devolverPowerbankEsCO from './locales/es-CO/devolverPowerbank.json';
 import type escanearEsCO from './locales/es-CO/escanear.json';
 import type homeEsCO from './locales/es-CO/home.json';
 import type pagosEsCO from './locales/es-CO/pagos.json';
@@ -45,6 +46,7 @@ declare module 'i18next' {
       cameraPermission: typeof cameraPermissionEsCO;
       registerVerification: typeof registerVerificationEsCO;
       activeRentalBanner: typeof activeRentalBannerEsCO;
+      devolverPowerbank: typeof devolverPowerbankEsCO;
     };
   }
 }

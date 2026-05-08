@@ -7,6 +7,7 @@ import authEnUS from './locales/en-US/auth.json';
 import cameraPermissionEnUS from './locales/en-US/cameraPermission.json';
 import commonEnUS from './locales/en-US/common.json';
 import configurarAlquilerEnUS from './locales/en-US/configurarAlquiler.json';
+import devolverPowerbankEnUS from './locales/en-US/devolverPowerbank.json';
 import escanearEnUS from './locales/en-US/escanear.json';
 import homeEnUS from './locales/en-US/home.json';
 import pagosEnUS from './locales/en-US/pagos.json';
@@ -22,6 +23,7 @@ import authEsCO from './locales/es-CO/auth.json';
 import cameraPermissionEsCO from './locales/es-CO/cameraPermission.json';
 import commonEsCO from './locales/es-CO/common.json';
 import configurarAlquilerEsCO from './locales/es-CO/configurarAlquiler.json';
+import devolverPowerbankEsCO from './locales/es-CO/devolverPowerbank.json';
 import escanearEsCO from './locales/es-CO/escanear.json';
 import homeEsCO from './locales/es-CO/home.json';
 import pagosEsCO from './locales/es-CO/pagos.json';
@@ -53,6 +55,7 @@ export const resources = {
     cameraPermission: cameraPermissionEsCO,
     registerVerification: registerVerificationEsCO,
     activeRentalBanner: activeRentalBannerEsCO,
+    devolverPowerbank: devolverPowerbankEsCO,
   },
   'en-US': {
     common: commonEnUS,
@@ -70,6 +73,7 @@ export const resources = {
     cameraPermission: cameraPermissionEnUS,
     registerVerification: registerVerificationEnUS,
     activeRentalBanner: activeRentalBannerEnUS,
+    devolverPowerbank: devolverPowerbankEnUS,
   },
 } as const;
 
@@ -94,6 +98,7 @@ void i18n.use(initReactI18next).init({
     'cameraPermission',
     'registerVerification',
     'activeRentalBanner',
+    'devolverPowerbank',
   ],
   // RN does not need HTML escaping (we never inject t() into innerHTML).
   interpolation: { escapeValue: false },
