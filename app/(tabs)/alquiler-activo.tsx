@@ -13,7 +13,6 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Modal } from '@/components/ui/Modal';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { useTheme } from '@/hooks/ui/useTheme';
@@ -43,7 +42,6 @@ export default function AlquilerActivoScreen() {
 
   const rental = useActiveRentalStore((s) => s.rental);
   const [now, setNow] = useState(Date.now());
-  const [comingSoonVisible, setComingSoonVisible] = useState(false);
 
   // Tick every second to refresh the countdown / extra-cost.
   useEffect(() => {
@@ -60,7 +58,7 @@ export default function AlquilerActivoScreen() {
   }, [rental, now]);
 
   const handleReturn = () => {
-    setComingSoonVisible(true);
+    router.push('/(tabs)/scan-qr-return');
   };
 
   const handleBackHome = () => {
@@ -264,17 +262,6 @@ export default function AlquilerActivoScreen() {
           <Text style={styles.secondaryButtonText}>{t('actions.backHome')}</Text>
         </Pressable>
       </ScrollView>
-
-      <Modal
-        visible={comingSoonVisible}
-        onClose={() => setComingSoonVisible(false)}
-        title={t('comingSoon.title')}
-        message={t('comingSoon.message')}
-        primaryAction={{
-          label: t('comingSoon.ok'),
-          onPress: () => setComingSoonVisible(false),
-        }}
-      />
     </SafeAreaView>
   );
 }

@@ -29,7 +29,9 @@ export default function TabsLayout() {
     segments.includes('configurar-alquiler') ||
     segments.includes('recibo') ||
     segments.includes('scan-qr-powerbank') ||
-    segments.includes('alquiler-activo');
+    segments.includes('alquiler-activo') ||
+    segments.includes('scan-qr-return') ||
+    segments.includes('recibo-final');
 
   return (
     <Tabs
@@ -139,6 +141,20 @@ export default function TabsLayout() {
         options={{
           // Sub-screen reached from recibo "Ver estado del alquiler" (or
           // any other entry point once we surface the active rental).
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="scan-qr-return"
+        options={{
+          // Sub-screen reached from alquiler-activo "Devolver Powerbank".
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="recibo-final"
+        options={{
+          // Sub-screen reached after the return scan completes.
           href: null,
         }}
       />
