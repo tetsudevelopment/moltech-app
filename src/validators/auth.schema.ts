@@ -23,6 +23,8 @@ export const UserStatusSchema = z.enum(['activo', 'suspendido', 'inactivo']);
  * Minimal user shape returned in auth responses.
  * z.looseObject allows extra unknown fields without failing parse.
  */
+export const GeneroSchema = z.enum(['masculino', 'femenino', 'otro', 'prefiero_no_decir']);
+
 export const UserSchema = z.looseObject({
   id: UuidSchema,
   nombres: z.string().min(1).max(100),
@@ -34,6 +36,12 @@ export const UserSchema = z.looseObject({
   estado: UserStatusSchema,
   authProvider: AuthProviderSchema,
   fechaRegistro: IsoDateSchema,
+  // Optional profile fields used by the Editar Perfil screen. The backend
+  // surfaces them when known; missing values fall back to safe defaults
+  // in the form.
+  fechaNacimiento: z.string().nullable().optional(),
+  genero: GeneroSchema.nullable().optional(),
+  documentoNumero: z.string().max(50).nullable().optional(),
 });
 
 /** Tokens returned by login/register/refresh. */

@@ -1,0 +1,49 @@
+{
+  "header": {
+    "back": "Back",
+    "notifications": "Notifications"
+  },
+  "title": "Edit Profile",
+  "subtitle": "Update your personal information",
+  "avatar": {
+    "changeButton": "Change photo"
+  },
+  "fields": {
+    "nombres": "First name",
+    "apellidos": "Last name",
+    "telefono": "Phone",
+    "fechaNacimiento": "Date of birth",
+    "fechaPlaceholder": "YYYY-MM-DD",
+    "genero": "Gender",
+    "email": "Email",
+    "emailLockedHint": "To change your email, contact support.",
+    "documento": "ID number",
+    "documentoLockedHint": "ID number is legal information and cannot be edited."
+  },
+  "genero": {
+    "masculino": "Male",
+    "femenino": "Female",
+    "otro": "Other",
+    "prefiero_no_decir": "Prefer not to say"
+  },
+  "actions": {
+    "save": "Save changes",
+    "cancel": "Cancel"
+  },
+  "discardModal": {
+    "title": "Discard changes?",
+    "message": "You have unsaved changes. If you leave now, they will be lost.",
+    "discard": "Discard",
+    "keepEditing": "Keep editing"
+  },
+  "savedModal": {
+    "title": "Changes saved!",
+    "message": "Your personal information has been updated successfully.",
+    "ok": "Got it"
+  },
+  "comingSoonAvatar": {
+    "title": "Coming soon",
+    "message": "Changing the profile photo will be available very soon.",
+    "ok": "Got it"
+  }
+}

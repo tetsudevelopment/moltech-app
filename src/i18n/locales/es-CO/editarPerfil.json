@@ -1,0 +1,49 @@
+{
+  "header": {
+    "back": "Volver",
+    "notifications": "Notificaciones"
+  },
+  "title": "Editar Perfil",
+  "subtitle": "Actualiza tu información personal",
+  "avatar": {
+    "changeButton": "Cambiar foto"
+  },
+  "fields": {
+    "nombres": "Nombres",
+    "apellidos": "Apellidos",
+    "telefono": "Teléfono",
+    "fechaNacimiento": "Fecha de nacimiento",
+    "fechaPlaceholder": "YYYY-MM-DD",
+    "genero": "Género",
+    "email": "Correo electrónico",
+    "emailLockedHint": "Para cambiar tu correo, contacta a soporte.",
+    "documento": "Documento de identidad",
+    "documentoLockedHint": "El documento es información legal y no se puede editar."
+  },
+  "genero": {
+    "masculino": "Masculino",
+    "femenino": "Femenino",
+    "otro": "Otro",
+    "prefiero_no_decir": "Prefiero no decir"
+  },
+  "actions": {
+    "save": "Guardar cambios",
+    "cancel": "Cancelar"
+  },
+  "discardModal": {
+    "title": "¿Descartar cambios?",
+    "message": "Tienes cambios sin guardar. Si sales ahora, se perderán.",
+    "discard": "Descartar",
+    "keepEditing": "Seguir editando"
+  },
+  "savedModal": {
+    "title": "¡Cambios guardados!",
+    "message": "Tu información personal ha sido actualizada correctamente.",
+    "ok": "Entendido"
+  },
+  "comingSoonAvatar": {
+    "title": "Próximamente",
+    "message": "El cambio de foto de perfil estará disponible muy pronto.",
+    "ok": "Entendido"
+  }
+}
