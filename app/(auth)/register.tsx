@@ -25,6 +25,7 @@ import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { useRegister } from '@/queries/auth.queries';
 import { lightTheme } from '@/theme';
+import { passwordSchema } from '@/validators/auth.schema';
 
 import type { Theme } from '@/theme';
 
@@ -66,7 +67,28 @@ export default function RegisterScreen() {
       password: z
         .string()
         .min(1, t('register.fields.password.errorRequired', { ns: 'auth' }))
-        .min(8, t('register.fields.password.errorMinLength', { ns: 'auth' })),
+        .superRefine((value, ctx) => {
+          // Delegate the policy (min 8 + uppercase + digit) to the central
+          // passwordSchema so Register stays in lockstep with Cambiar
+          // Contraseña. Map Zod's failure codes back to Register's i18n
+          // keys to preserve the localized inline error UX.
+          const result = passwordSchema.safeParse(value);
+          if (result.success) return;
+          const codes = new Set(result.error.issues.map((issue) => issue.code));
+          if (codes.has('too_small')) {
+            ctx.addIssue({
+              code: 'custom',
+              message: t('register.fields.password.errorMinLength', { ns: 'auth' }),
+            });
+            return;
+          }
+          if (codes.has('invalid_format')) {
+            ctx.addIssue({
+              code: 'custom',
+              message: t('register.fields.password.errorPolicy', { ns: 'auth' }),
+            });
+          }
+        }),
       aceptaPolitica: z.boolean().refine((val) => val === true, {
         message: t('register.policy.errorRequired', { ns: 'auth' }),
       }),

@@ -4,6 +4,7 @@ import { initReactI18next } from 'react-i18next';
 import activeRentalBannerEnUS from './locales/en-US/activeRentalBanner.json';
 import alquilerActivoEnUS from './locales/en-US/alquilerActivo.json';
 import authEnUS from './locales/en-US/auth.json';
+import cambiarContrasenaEnUS from './locales/en-US/cambiarContrasena.json';
 import cameraPermissionEnUS from './locales/en-US/cameraPermission.json';
 import commonEnUS from './locales/en-US/common.json';
 import configurarAlquilerEnUS from './locales/en-US/configurarAlquiler.json';
@@ -22,6 +23,7 @@ import soporteTecnicoEnUS from './locales/en-US/soporteTecnico.json';
 import activeRentalBannerEsCO from './locales/es-CO/activeRentalBanner.json';
 import alquilerActivoEsCO from './locales/es-CO/alquilerActivo.json';
 import authEsCO from './locales/es-CO/auth.json';
+import cambiarContrasenaEsCO from './locales/es-CO/cambiarContrasena.json';
 import cameraPermissionEsCO from './locales/es-CO/cameraPermission.json';
 import commonEsCO from './locales/es-CO/common.json';
 import configurarAlquilerEsCO from './locales/es-CO/configurarAlquiler.json';
@@ -62,6 +64,7 @@ export const resources = {
     devolverPowerbank: devolverPowerbankEsCO,
     editarPerfil: editarPerfilEsCO,
     soporteTecnico: soporteTecnicoEsCO,
+    cambiarContrasena: cambiarContrasenaEsCO,
   },
   'en-US': {
     common: commonEnUS,
@@ -82,6 +85,7 @@ export const resources = {
     devolverPowerbank: devolverPowerbankEnUS,
     editarPerfil: editarPerfilEnUS,
     soporteTecnico: soporteTecnicoEnUS,
+    cambiarContrasena: cambiarContrasenaEnUS,
   },
 } as const;
 
@@ -109,6 +113,7 @@ void i18n.use(initReactI18next).init({
     'devolverPowerbank',
     'editarPerfil',
     'soporteTecnico',
+    'cambiarContrasena',
   ],
   // RN does not need HTML escaping (we never inject t() into innerHTML).
   interpolation: { escapeValue: false },

@@ -67,6 +67,23 @@ export const RefreshResponseSchema = TokenPairSchema;
 
 // ===== Input schemas (client-side validation before sending) =====
 
+/**
+ * Strong password policy: min 8 chars, at least one uppercase letter,
+ * at least one digit. Used by Register signup and Change Password.
+ *
+ * The matching live-checks shown in the UI (PasswordStrengthChecks)
+ * derive from PASSWORD_RULES below — keep both in sync.
+ */
+export const passwordSchema = z.string().min(8).regex(/[A-Z]/).regex(/\d/);
+
+export const PASSWORD_RULES = [
+  { id: 'minLength', test: (value: string) => value.length >= 8 },
+  { id: 'uppercase', test: (value: string) => /[A-Z]/.test(value) },
+  { id: 'number', test: (value: string) => /\d/.test(value) },
+] as const;
+
+export type PasswordRuleId = (typeof PASSWORD_RULES)[number]['id'];
+
 export const LoginInputSchema = z.object({
   email: z.email(),
   password: z.string().min(1),
@@ -77,7 +94,7 @@ export const RegisterInputSchema = z.object({
   apellidos: z.string().min(1).max(100),
   email: z.email(),
   telefono: z.string().max(20).optional(),
-  password: z.string().min(8),
+  password: passwordSchema,
   aceptaPolitica: z.literal(true), // must be true
 });
 

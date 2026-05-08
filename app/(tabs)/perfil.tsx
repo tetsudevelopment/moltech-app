@@ -38,10 +38,6 @@ function getInitials(nombres: string, apellidos: string): string {
   return `${firstInitial}${lastInitial}`;
 }
 
-const noOp = (): void => {
-  // intentional no-op for placeholder actions
-};
-
 export default function PerfilScreen() {
   const theme = useTheme();
   const styles = createStyles(theme);
@@ -115,7 +111,7 @@ export default function PerfilScreen() {
 
           <PrimaryButton
             label={t('security.changePassword')}
-            onPress={noOp}
+            onPress={() => router.push('/(tabs)/cambiar-contrasena')}
             leftIcon={<RefreshCw size={18} color={theme.colors.text.inverse} strokeWidth={2.5} />}
           />
         </View>

@@ -3,6 +3,7 @@ import 'i18next';
 import type activeRentalBannerEsCO from './locales/es-CO/activeRentalBanner.json';
 import type alquilerActivoEsCO from './locales/es-CO/alquilerActivo.json';
 import type authEsCO from './locales/es-CO/auth.json';
+import type cambiarContrasenaEsCO from './locales/es-CO/cambiarContrasena.json';
 import type cameraPermissionEsCO from './locales/es-CO/cameraPermission.json';
 import type commonEsCO from './locales/es-CO/common.json';
 import type configurarAlquilerEsCO from './locales/es-CO/configurarAlquiler.json';
@@ -51,6 +52,7 @@ declare module 'i18next' {
       devolverPowerbank: typeof devolverPowerbankEsCO;
       editarPerfil: typeof editarPerfilEsCO;
       soporteTecnico: typeof soporteTecnicoEsCO;
+      cambiarContrasena: typeof cambiarContrasenaEsCO;
     };
   }
 }

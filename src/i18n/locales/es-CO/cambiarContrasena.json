@@ -1,0 +1,43 @@
+{
+  "header": {
+    "back": "Volver",
+    "notifications": "Notificaciones"
+  },
+  "title": "Cambiar Contraseña",
+  "subtitle": "Por tu seguridad, ingresa tu contraseña actual y elige una nueva.",
+  "fields": {
+    "current": "Contraseña actual",
+    "currentPlaceholder": "Ingresa tu contraseña actual",
+    "new": "Contraseña nueva",
+    "newPlaceholder": "Ingresa tu nueva contraseña",
+    "confirm": "Confirmar contraseña nueva",
+    "confirmPlaceholder": "Repite tu nueva contraseña"
+  },
+  "checks": {
+    "minLength": "Mínimo 8 caracteres",
+    "uppercase": "Al menos una letra mayúscula",
+    "number": "Al menos un número"
+  },
+  "actions": {
+    "save": "Guardar contraseña"
+  },
+  "errors": {
+    "currentRequired": "Ingresa tu contraseña actual",
+    "currentIncorrect": "Contraseña actual incorrecta",
+    "confirmRequired": "Confirma tu nueva contraseña",
+    "confirmMismatch": "Las contraseñas no coinciden",
+    "sameAsCurrent": "La nueva contraseña debe ser distinta a la actual",
+    "passwordPolicy": "La contraseña no cumple con la política de seguridad"
+  },
+  "discardModal": {
+    "title": "¿Descartar cambios?",
+    "message": "Tienes cambios sin guardar. Si sales ahora, se perderán.",
+    "discard": "Descartar",
+    "keepEditing": "Seguir editando"
+  },
+  "successModal": {
+    "title": "Contraseña actualizada",
+    "message": "Tu contraseña ha sido cambiada exitosamente.",
+    "ok": "Aceptar"
+  }
+}

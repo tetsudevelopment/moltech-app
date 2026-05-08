@@ -1,0 +1,43 @@
+{
+  "header": {
+    "back": "Back",
+    "notifications": "Notifications"
+  },
+  "title": "Change Password",
+  "subtitle": "For your security, enter your current password and choose a new one.",
+  "fields": {
+    "current": "Current password",
+    "currentPlaceholder": "Enter your current password",
+    "new": "New password",
+    "newPlaceholder": "Enter your new password",
+    "confirm": "Confirm new password",
+    "confirmPlaceholder": "Repeat your new password"
+  },
+  "checks": {
+    "minLength": "At least 8 characters",
+    "uppercase": "At least one uppercase letter",
+    "number": "At least one number"
+  },
+  "actions": {
+    "save": "Save password"
+  },
+  "errors": {
+    "currentRequired": "Enter your current password",
+    "currentIncorrect": "Current password is incorrect",
+    "confirmRequired": "Confirm your new password",
+    "confirmMismatch": "Passwords don't match",
+    "sameAsCurrent": "New password must be different from the current one",
+    "passwordPolicy": "Password doesn't meet the security policy"
+  },
+  "discardModal": {
+    "title": "Discard changes?",
+    "message": "You have unsaved changes. If you leave now, they will be lost.",
+    "discard": "Discard",
+    "keepEditing": "Keep editing"
+  },
+  "successModal": {
+    "title": "Password updated",
+    "message": "Your password has been changed successfully.",
+    "ok": "OK"
+  }
+}

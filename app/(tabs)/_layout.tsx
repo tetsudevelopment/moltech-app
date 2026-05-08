@@ -24,7 +24,8 @@ export default function TabsLayout() {
   const isOnPerfilSubscreen =
     segments.includes('rental-history') ||
     segments.includes('editar-perfil') ||
-    segments.includes('soporte-tecnico');
+    segments.includes('soporte-tecnico') ||
+    segments.includes('cambiar-contrasena');
   // Same pattern for Escanear: the rental-checkout flow (configurar-alquiler →
   // recibo) is reached from a marker tap inside Escanear, so the Escanear tab
   // stays visually active throughout the flow.
@@ -129,6 +130,13 @@ export default function TabsLayout() {
         name="soporte-tecnico"
         options={{
           // Sub-screen reachable from Perfil → Soporte Técnico.
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="cambiar-contrasena"
+        options={{
+          // Sub-screen reachable from Perfil → Cambiar Contraseña.
           href: null,
         }}
       />
