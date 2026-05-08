@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { ArrowLeft, Bell, Camera, IdCard, Lock, Mail } from 'lucide-react-native';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import {
@@ -55,6 +55,7 @@ export default function EditarPerfilScreen() {
   const {
     control,
     handleSubmit,
+    reset,
     formState: { isDirty, errors },
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -66,6 +67,18 @@ export default function EditarPerfilScreen() {
       genero: user?.genero ?? 'prefiero_no_decir',
     },
   });
+
+  useFocusEffect(
+    useCallback(() => {
+      reset({
+        nombres: user?.nombres ?? '',
+        apellidos: user?.apellidos ?? '',
+        telefono: user?.telefono ?? '',
+        fechaNacimiento: user?.fechaNacimiento ?? '',
+        genero: user?.genero ?? 'prefiero_no_decir',
+      });
+    }, [user, reset]),
+  );
 
   const handleBack = () => {
     if (isDirty) {
