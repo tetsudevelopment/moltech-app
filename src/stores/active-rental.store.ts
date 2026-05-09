@@ -41,6 +41,14 @@ interface ActiveRental {
   rentalId: string;
   stationId: string;
   stationName: string;
+  // Bloque 31 follow-up: capture full station details so recibo-final
+  // can hand a complete RentalStation snapshot to the history. Older
+  // persisted active rentals predating this change won't have these
+  // fields; consumers should treat them as best-effort optional and
+  // fall back gracefully (empty address, lat/lng=0).
+  stationAddress?: string;
+  stationLatitude?: number;
+  stationLongitude?: number;
   powerbankId: string;
   powerbankCode: string;
   startedAt: number; // epoch ms

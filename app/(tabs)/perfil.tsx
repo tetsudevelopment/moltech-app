@@ -131,7 +131,12 @@ export default function PerfilScreen() {
           <ProfileMenuItem
             icon={<History size={20} color={theme.colors.icon.default} />}
             label={t('menu.rentalHistory')}
-            onPress={() => router.push('/(tabs)/rental-history')}
+            onPress={() =>
+              router.push({
+                pathname: '/(tabs)/rental-history',
+                params: { from: 'perfil' },
+              })
+            }
           />
           <ProfileMenuItem
             icon={<CreditCard size={20} color={theme.colors.icon.default} />}

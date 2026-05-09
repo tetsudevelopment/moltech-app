@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Bell } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -20,12 +20,26 @@ export default function RentalHistoryScreen() {
 
   const rentals = useRentalHistoryStore((s) => s.rentals);
 
+  // 'from' tracks which tab originated the navigation (Inicio or Perfil)
+  // so _layout.tsx can keep the right tab visually active across the
+  // history → detail subtree. Defaults to 'perfil' when absent because
+  // the screen historically lived under the Profile tab.
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const fromValue = from === 'inicio' ? 'inicio' : 'perfil';
+
   const totalConsumed = rentals
-    .filter((r) => r.estado === 'finalizado')
-    .reduce((sum, r) => sum + r.costoFinal, 0);
+    .filter((r) => r.status === 'completed')
+    .reduce((sum, r) => sum + (r.total ?? 0), 0);
 
   const noOp = (): void => {
     /* placeholder until corresponding flow is built */
+  };
+
+  const handleRentalPress = (rentalId: string) => {
+    router.push({
+      pathname: '/(tabs)/rental-detail',
+      params: { id: rentalId, from: fromValue },
+    });
   };
 
   const handleBack = () => {
@@ -96,7 +110,11 @@ export default function RentalHistoryScreen() {
 
         <View style={styles.list}>
           {rentals.map((rental) => (
-            <RentalListItem key={rental.id} rental={rental} onPress={noOp} />
+            <RentalListItem
+              key={rental.id}
+              rental={rental}
+              onPress={() => handleRentalPress(rental.id)}
+            />
           ))}
         </View>
 

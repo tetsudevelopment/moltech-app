@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/ui/useTheme';
-import { formatCOP } from '@/utils/rental-format';
+import { formatCurrency } from '@/utils/rental-format';
 
 import type { Theme } from '@/theme';
 
@@ -15,14 +15,14 @@ interface TotalConsumedCardProps {
 export function TotalConsumedCard({ total, onIconPress }: TotalConsumedCardProps) {
   const theme = useTheme();
   const styles = createStyles(theme);
-  const { t } = useTranslation('rentalHistory');
+  const { t, i18n } = useTranslation('rentalHistory');
 
   return (
     <View style={styles.card}>
       <View style={styles.info}>
         <Text style={styles.label}>{t('totalConsumed')}</Text>
         <Text style={styles.amount}>
-          {formatCOP(total)} {t('currency')}
+          {formatCurrency(total, i18n.language)} {t('currency')}
         </Text>
       </View>
       <Pressable

@@ -84,13 +84,45 @@ export default function ReciboFinalScreen() {
     if (stage !== 'done') return;
     if (frozenRental === null || finalStatus === null) return;
 
+    const startedAtIso = new Date(frozenRental.startedAt).toISOString();
+    const endedAtIso = new Date(
+      frozenRental.startedAt + finalStatus.elapsedSeconds * 1000,
+    ).toISOString();
+
+    // Snapshot the station from the active-rental record (captured at
+    // startRental). returnStation === pickupStation for now (return-
+    // at-different-station flow is not yet implemented; when it lands
+    // this is the line to update).
+    const station = {
+      id: frozenRental.stationId,
+      name: frozenRental.stationName,
+      address: frozenRental.stationAddress ?? '',
+      latitude: frozenRental.stationLatitude ?? 0,
+      longitude: frozenRental.stationLongitude ?? 0,
+    };
+
+    const extraCharges =
+      finalStatus.extraCost > 0
+        ? [{ labelKey: 'overdue' as const, amount: finalStatus.extraCost }]
+        : undefined;
+
     const rentalEntry: Rental = {
       id: frozenRental.rentalId,
-      estacion: frozenRental.stationName,
-      fechaInicio: new Date(frozenRental.startedAt).toISOString(),
-      duracionMinutos: Math.floor(finalStatus.elapsedSeconds / 60),
-      costoFinal: finalStatus.totalCost,
-      estado: 'finalizado',
+      status: 'completed',
+      startedAt: startedAtIso,
+      endedAt: endedAtIso,
+      pickupStation: station,
+      returnStation: station,
+      hourlyRate: frozenRental.tarifaPorHora,
+      hoursCharged: frozenRental.contractedHours,
+      subtotal: frozenRental.fixedCost,
+      ...(extraCharges ? { extraCharges } : {}),
+      total: finalStatus.totalCost,
+      // Payment method is not yet wired through the active-rental flow
+      // (no checkout step persists the card used). For the demo we use
+      // a placeholder; when the real payment flow lands this should
+      // come from the actual transaction.
+      paymentMethod: { brand: 'visa', last4: '4242' },
     };
 
     addRentalToHistory(rentalEntry);

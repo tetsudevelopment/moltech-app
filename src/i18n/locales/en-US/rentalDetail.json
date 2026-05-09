@@ -1,0 +1,66 @@
+{
+  "header": {
+    "title": "Rental #{{id}}",
+    "back": "Back",
+    "notifications": "Notifications"
+  },
+  "status": {
+    "completed": {
+      "label": "Rental completed",
+      "subtitleDate": "{{date}}"
+    },
+    "cancelled": {
+      "label": "Rental cancelled",
+      "subtitleDate": "{{date}} · {{reason}}",
+      "reasons": {
+        "powerBankFaulty": "Faulty power bank",
+        "userCanceled": "Cancelled by user",
+        "other": "Other reason"
+      }
+    }
+  },
+  "activeStatus": {
+    "label": "Rental in progress",
+    "subtitleDate": "Started on {{date}}",
+    "infoText": "The final cost will be calculated when the rental ends."
+  },
+  "stations": {
+    "single": "Pickup and return station",
+    "pickup": "Pickup station",
+    "return": "Return station",
+    "viewOnMap": "View on map"
+  },
+  "timeline": {
+    "started": "Start",
+    "ended": "End",
+    "endedCancelled": "Cancelled",
+    "duration": "Duration",
+    "elapsed": "Elapsed time"
+  },
+  "charges": {
+    "hourlyRate": "Hourly rate",
+    "hoursCharged": "Hours charged",
+    "subtotal": "Subtotal",
+    "extra": {
+      "overdue": "Charge for exceeding 48 hours",
+      "damage": "Equipment damage charge",
+      "earlyCancellation": "Early cancellation charge"
+    },
+    "total": "Total charged",
+    "paymentMethod": "Payment method",
+    "noCharge": "No charge was made"
+  },
+  "actions": {
+    "reportProblem": "Report a problem",
+    "back": "Back to history"
+  },
+  "whatsapp": {
+    "messageTemplate": "Hi, I'm {{name}} ({{email}}). I have a problem with my rental #{{id}} from {{date}}.",
+    "fallbackTemplate": "Hi, I have a problem with my rental #{{id}} from {{date}}."
+  },
+  "notFound": {
+    "title": "Rental not found",
+    "description": "We couldn't find information for this rental.",
+    "back": "Back to history"
+  }
+}

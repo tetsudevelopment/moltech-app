@@ -1,0 +1,66 @@
+{
+  "header": {
+    "title": "Alquiler #{{id}}",
+    "back": "Volver",
+    "notifications": "Notificaciones"
+  },
+  "status": {
+    "completed": {
+      "label": "Alquiler completado",
+      "subtitleDate": "{{date}}"
+    },
+    "cancelled": {
+      "label": "Alquiler cancelado",
+      "subtitleDate": "{{date}} · {{reason}}",
+      "reasons": {
+        "powerBankFaulty": "Power bank defectuoso",
+        "userCanceled": "Cancelado por el usuario",
+        "other": "Otro motivo"
+      }
+    }
+  },
+  "activeStatus": {
+    "label": "Alquiler en curso",
+    "subtitleDate": "Iniciado el {{date}}",
+    "infoText": "El costo final se calculará al finalizar el alquiler."
+  },
+  "stations": {
+    "single": "Estación de retiro y devolución",
+    "pickup": "Estación de retiro",
+    "return": "Estación de devolución",
+    "viewOnMap": "Ver en mapa"
+  },
+  "timeline": {
+    "started": "Inicio",
+    "ended": "Fin",
+    "endedCancelled": "Cancelado",
+    "duration": "Duración",
+    "elapsed": "Tiempo transcurrido"
+  },
+  "charges": {
+    "hourlyRate": "Tarifa por hora",
+    "hoursCharged": "Horas cobradas",
+    "subtotal": "Subtotal",
+    "extra": {
+      "overdue": "Cargo por exceder 48 horas",
+      "damage": "Cargo por daño al equipo",
+      "earlyCancellation": "Cargo por cancelación temprana"
+    },
+    "total": "Total cobrado",
+    "paymentMethod": "Método de pago",
+    "noCharge": "No se realizó ningún cobro"
+  },
+  "actions": {
+    "reportProblem": "Reportar problema",
+    "back": "Volver al historial"
+  },
+  "whatsapp": {
+    "messageTemplate": "Hola, soy {{name}} ({{email}}). Tengo un problema con mi alquiler #{{id}} del {{date}}.",
+    "fallbackTemplate": "Hola, tengo un problema con mi alquiler #{{id}} del {{date}}."
+  },
+  "notFound": {
+    "title": "Alquiler no encontrado",
+    "description": "No pudimos encontrar la información de este alquiler.",
+    "back": "Volver al historial"
+  }
+}

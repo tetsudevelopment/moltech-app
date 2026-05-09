@@ -38,7 +38,10 @@ export default function HomeScreen() {
   };
 
   const navigateToHistory = () => {
-    router.push('/(tabs)/rental-history');
+    router.push({
+      pathname: '/(tabs)/rental-history',
+      params: { from: 'inicio' },
+    });
   };
 
   return (

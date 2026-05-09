@@ -63,6 +63,13 @@ export default function ReciboScreen() {
     startRental({
       stationId: params.stationId,
       stationName: station?.nombre ?? 'Estación',
+      // MOCK_STATIONS doesn't carry a street address — `zona` is the
+      // closest contextual label (e.g. "Chapinero") and reads better
+      // than an empty string in the rental detail. When stations gain
+      // real addresses, swap to station?.address.
+      stationAddress: station?.zona ?? '',
+      stationLatitude: station?.latitude ?? 0,
+      stationLongitude: station?.longitude ?? 0,
       powerbankId: DEFAULT_POWERBANK_ID,
       powerbankCode,
       contractedHours: Number(params.hours ?? String(DEFAULT_HOURS)),

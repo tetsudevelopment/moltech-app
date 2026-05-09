@@ -9,10 +9,9 @@
   "currency": "COP",
   "loadMore": "Cargar más movimientos",
   "status": {
-    "activo": "EN CURSO",
-    "finalizado": "FINALIZADO",
-    "cancelado": "CANCELADO",
-    "penalizado": "PENALIZADO"
+    "active": "EN CURSO",
+    "completed": "FINALIZADO",
+    "cancelled": "CANCELADO"
   },
   "empty": {
     "title": "Sin alquileres aún",

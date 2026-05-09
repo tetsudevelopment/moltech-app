@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/ui/useTheme';
-import { formatCOP, formatRentalDate, formatRentalDuration } from '@/utils/rental-format';
+import { formatCurrency, formatDuration, formatShortDate } from '@/utils/rental-format';
 
 import type { Rental } from '@/data/rental-history';
 import type { Theme } from '@/theme';
@@ -16,36 +16,34 @@ interface RentalListItemProps {
 export function RentalListItem({ rental, onPress }: RentalListItemProps) {
   const theme = useTheme();
   const styles = createStyles(theme);
-  const { t } = useTranslation('rentalHistory');
-
-  const isFinalized = rental.estado === 'finalizado';
+  const { t, i18n } = useTranslation('rentalHistory');
 
   const renderRight = () => {
-    if (rental.estado === 'cancelado') {
+    if (rental.status === 'cancelled') {
       return (
         <View style={styles.statusBadge}>
-          <Text style={styles.statusText}>{t('status.cancelado')}</Text>
+          <Text style={styles.statusText}>{t('status.cancelled')}</Text>
         </View>
       );
     }
-    if (rental.estado === 'activo') {
+    if (rental.status === 'active') {
       return (
         <View style={styles.statusBadge}>
-          <Text style={styles.statusTextActive}>{t('status.activo')}</Text>
+          <Text style={styles.statusTextActive}>{t('status.active')}</Text>
         </View>
       );
     }
     return (
       <View style={styles.priceWrapper}>
-        <Text style={styles.price}>{formatCOP(rental.costoFinal)}</Text>
+        <Text style={styles.price}>{formatCurrency(rental.total ?? 0, i18n.language)}</Text>
         <Text style={styles.currency}>{t('currency')}</Text>
       </View>
     );
   };
 
-  const metaParts = [formatRentalDate(rental.fechaInicio)];
-  if (isFinalized) {
-    metaParts.push(formatRentalDuration(rental.duracionMinutos));
+  const metaParts = [formatShortDate(rental.startedAt, i18n.language)];
+  if (rental.status === 'completed' && rental.endedAt) {
+    metaParts.push(formatDuration(rental.startedAt, rental.endedAt, i18n.language));
   }
 
   return (
@@ -58,7 +56,7 @@ export function RentalListItem({ rental, onPress }: RentalListItemProps) {
         <BatteryCharging size={20} color={theme.colors.icon.default} />
       </View>
       <View style={styles.info}>
-        <Text style={styles.station}>{rental.estacion}</Text>
+        <Text style={styles.station}>{rental.pickupStation.name}</Text>
         <Text style={styles.meta}>{metaParts.join(' • ')}</Text>
       </View>
       {renderRight()}

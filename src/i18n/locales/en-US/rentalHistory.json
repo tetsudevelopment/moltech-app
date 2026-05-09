@@ -9,10 +9,9 @@
   "currency": "COP",
   "loadMore": "Load more activity",
   "status": {
-    "activo": "ACTIVE",
-    "finalizado": "FINISHED",
-    "cancelado": "CANCELLED",
-    "penalizado": "PENALIZED"
+    "active": "ACTIVE",
+    "completed": "FINISHED",
+    "cancelled": "CANCELLED"
   },
   "empty": {
     "title": "No rentals yet",

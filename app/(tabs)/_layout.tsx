@@ -1,4 +1,4 @@
-import { Tabs, useSegments } from 'expo-router';
+import { Tabs, useGlobalSearchParams, useSegments } from 'expo-router';
 import { CreditCard, Home, QrCode, User } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
@@ -15,17 +15,24 @@ export default function TabsLayout() {
   // current group's known routes.
   const segments = useSegments() as string[];
 
-  // rental-history is registered with href: null (invisible in the tab
-  // bar) but UX-wise it is a sub-screen of Perfil, so we keep the Perfil
-  // tab visually active while the user is on it. Overriding tabBarIcon
-  // and tabBarLabel for the Perfil entry is the least invasive way:
-  // we leave the global active/inactive colors alone and only "lie"
-  // about Perfil's color when the current segment is rental-history.
+  // rental-history and rental-detail are reachable from BOTH Tab Inicio
+  // (Home → Historial card) and Tab Perfil (Perfil → Historial → tap
+  // item). To avoid lighting both tabs simultaneously, we read the
+  // `from` param the entry-points pass through (Inicio sets
+  // from='inicio', Perfil sets from='perfil', anything else defaults
+  // to 'perfil'). Default favors Perfil because historically these
+  // screens lived under that tab.
+  const params = useGlobalSearchParams<{ from?: string }>();
+  const isOnSharedRentalRoute =
+    segments.includes('rental-history') || segments.includes('rental-detail');
+  const fromInicio = params.from === 'inicio';
+  const fromPerfil = !fromInicio;
   const isOnPerfilSubscreen =
-    segments.includes('rental-history') ||
     segments.includes('editar-perfil') ||
     segments.includes('soporte-tecnico') ||
-    segments.includes('cambiar-contrasena');
+    segments.includes('cambiar-contrasena') ||
+    (isOnSharedRentalRoute && fromPerfil);
+  const isOnInicioSubscreen = isOnSharedRentalRoute && fromInicio;
   // Same pattern for Escanear: the rental-checkout flow (configurar-alquiler →
   // recibo) is reached from a marker tap inside Escanear, so the Escanear tab
   // stays visually active throughout the flow.
@@ -58,7 +65,22 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: t('tabs.inicio'),
-          tabBarIcon: ({ color }) => <Home size={TAB_ICON_SIZE} color={color} />,
+          tabBarIcon: ({ focused, color }) => (
+            <Home
+              size={TAB_ICON_SIZE}
+              color={focused || isOnInicioSubscreen ? theme.colors.text.brand : color}
+            />
+          ),
+          tabBarLabel: ({ focused, color, children }) => (
+            <Text
+              style={{
+                ...theme.typography.label.sm,
+                color: focused || isOnInicioSubscreen ? theme.colors.text.brand : color,
+              }}
+            >
+              {children}
+            </Text>
+          ),
         }}
       />
       <Tabs.Screen
@@ -137,6 +159,14 @@ export default function TabsLayout() {
         name="cambiar-contrasena"
         options={{
           // Sub-screen reachable from Perfil → Cambiar Contraseña.
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="rental-detail"
+        options={{
+          // Sub-screen reachable from rental-history (which itself is
+          // reachable from Tab Inicio "Historial" card and Tab Perfil).
           href: null,
         }}
       />
