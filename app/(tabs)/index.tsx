@@ -18,10 +18,6 @@ import type { Theme } from '@/theme';
 const ICON_SIZE_LARGE = 32;
 const ICON_SIZE_SMALL = 24;
 
-const noOp = (): void => {
-  // intentional no-op for placeholder actions
-};
-
 export default function HomeScreen() {
   const theme = useTheme();
   const styles = createStyles(theme);
@@ -39,6 +35,10 @@ export default function HomeScreen() {
 
   const navigateToPagos = () => {
     router.push('/(tabs)/pagos');
+  };
+
+  const navigateToHistory = () => {
+    router.push('/(tabs)/rental-history');
   };
 
   return (
@@ -98,7 +98,7 @@ export default function HomeScreen() {
                 <History size={ICON_SIZE_SMALL} color={theme.colors.text.inverse} strokeWidth={2} />
               }
               label={t('quickActions.history')}
-              onPress={noOp}
+              onPress={navigateToHistory}
             />
             <ActionCard
               variant="small"

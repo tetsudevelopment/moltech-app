@@ -1,4 +1,4 @@
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { CameraView, PermissionStatus, useCameraPermissions } from 'expo-camera';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { BatteryCharging, Flashlight, MapPin, X, Zap } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -15,6 +15,7 @@ import {
 } from '@/data/scan-qr-powerbank';
 import { MOCK_STATIONS } from '@/data/stations';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { usePermissionRefresh } from '@/hooks/usePermissionRefresh';
 
 import type { Theme } from '@/theme';
 
@@ -29,15 +30,17 @@ export default function ScanQrPowerbankScreen() {
   const params = useLocalSearchParams<{ stationId?: string }>();
   const station = MOCK_STATIONS.find((s) => s.id === params.stationId) ?? null;
 
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, getPermission] = useCameraPermissions();
   const [flashlightOn, setFlashlightOn] = useState(false);
   const [scanCompleted, setScanCompleted] = useState(false);
 
   useEffect(() => {
-    if (permission && !permission.granted && permission.canAskAgain) {
+    if (permission?.status === PermissionStatus.UNDETERMINED && permission.canAskAgain) {
       void requestPermission();
     }
   }, [permission, requestPermission]);
+
+  usePermissionRefresh(getPermission);
 
   // Simulated QR scan: after camera-init delay + scan window, mark as completed.
   // Real QR decoding would replace this with onBarcodeScanned from CameraView.

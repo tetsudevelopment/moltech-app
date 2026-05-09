@@ -1,4 +1,4 @@
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { CameraView, PermissionStatus, useCameraPermissions } from 'expo-camera';
 import { useRouter } from 'expo-router';
 import { Flashlight, MapPin, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -10,6 +10,7 @@ import { CameraPermissionDenied } from '@/components/feature/CameraPermissionDen
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { CAMERA_INIT_DELAY_MS, SCAN_DURATION_MS } from '@/data/scan-qr-powerbank';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { usePermissionRefresh } from '@/hooks/usePermissionRefresh';
 import { useActiveRentalStore } from '@/stores/active-rental.store';
 
 import type { Theme } from '@/theme';
@@ -23,15 +24,17 @@ export default function ScanQrReturnScreen() {
   const router = useRouter();
 
   const rental = useActiveRentalStore((s) => s.rental);
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, getPermission] = useCameraPermissions();
   const [flashlightOn, setFlashlightOn] = useState(false);
   const [scanCompleted, setScanCompleted] = useState(false);
 
   useEffect(() => {
-    if (permission && !permission.granted && permission.canAskAgain) {
+    if (permission?.status === PermissionStatus.UNDETERMINED && permission.canAskAgain) {
       void requestPermission();
     }
   }, [permission, requestPermission]);
+
+  usePermissionRefresh(getPermission);
 
   useEffect(() => {
     if (!permission?.granted) return undefined;

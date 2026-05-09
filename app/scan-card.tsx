@@ -1,4 +1,4 @@
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { CameraView, PermissionStatus, useCameraPermissions } from 'expo-camera';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Flashlight } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CameraPermissionDenied } from '@/components/feature/CameraPermissionDenied';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { usePermissionRefresh } from '@/hooks/usePermissionRefresh';
 import { useCurrentUser } from '@/queries/auth.queries';
 
 import type { Theme } from '@/theme';
@@ -31,19 +32,25 @@ export default function ScanCardScreen() {
   const router = useRouter();
   const user = useCurrentUser();
 
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, getPermission] = useCameraPermissions();
   const [flashlightOn, setFlashlightOn] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
 
-  // Auto-prompt for permission on mount when it can still be requested.
-  // canAskAgain is true while status is 'undetermined' (and on iOS until the
-  // user explicitly denies). Once granted or permanently denied, this is a
-  // no-op since canAskAgain becomes false.
+  // Auto-prompt only when status is 'undetermined' (the user has not
+  // decided yet). After the user grants or denies, never auto-prompt
+  // again — the denied UI exposes a manual "request access" button and
+  // the focus/AppState listeners below revalidate silently.
   useEffect(() => {
-    if (permission && !permission.granted && permission.canAskAgain) {
+    if (permission?.status === PermissionStatus.UNDETERMINED && permission.canAskAgain) {
       void requestPermission();
     }
   }, [permission, requestPermission]);
+
+  // Re-read camera permission when the screen regains focus or the app
+  // returns from background — typical when the user toggles the
+  // permission in OS Settings and comes back. getPermission only READS
+  // (no native modal), so the user is not pestered.
+  usePermissionRefresh(getPermission);
 
   const handleBack = () => {
     router.back();
