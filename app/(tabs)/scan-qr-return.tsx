@@ -1,7 +1,7 @@
 import { CameraView, PermissionStatus, useCameraPermissions } from 'expo-camera';
 import { useRouter } from 'expo-router';
 import { Flashlight, MapPin, X } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import { CameraPermissionDenied } from '@/components/feature/CameraPermissionDen
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { CAMERA_INIT_DELAY_MS, SCAN_DURATION_MS } from '@/data/scan-qr-powerbank';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { useAndroidBackHandler } from '@/hooks/useAndroidBackHandler';
 import { usePermissionRefresh } from '@/hooks/usePermissionRefresh';
 import { useActiveRentalStore } from '@/stores/active-rental.store';
 
@@ -48,9 +49,13 @@ export default function ScanQrReturnScreen() {
     return () => clearTimeout(timer);
   }, [permission?.granted, scanCompleted, rental]);
 
-  const handleClose = () => {
-    router.back();
-  };
+  // The Tabs navigator has no Stack to pop, so we explicitly route back
+  // to the parent (alquiler-activo, the only screen that pushes here).
+  const handleClose = useCallback(() => {
+    router.push('/(tabs)/alquiler-activo');
+  }, [router]);
+
+  useAndroidBackHandler(handleClose);
 
   const handleConfirm = () => {
     if (!scanCompleted || rental === null) return;
