@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Bell } from 'lucide-react-native';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,7 +9,9 @@ import { RentalListItem } from '@/components/feature/RentalListItem';
 import { TotalConsumedCard } from '@/components/feature/TotalConsumedCard';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { useActiveRentalStore } from '@/stores/active-rental.store';
 import { useRentalHistoryStore } from '@/stores/rental-history.store';
+import { activeRentalToRental } from '@/utils/rental-adapter';
 
 import type { Theme } from '@/theme';
 
@@ -18,7 +21,17 @@ export default function RentalHistoryScreen() {
   const { t } = useTranslation('rentalHistory');
   const router = useRouter();
 
-  const rentals = useRentalHistoryStore((s) => s.rentals);
+  const historyRentals = useRentalHistoryStore((s) => s.rentals);
+  const activeRental = useActiveRentalStore((s) => s.rental);
+
+  // Merge in render: the active rental (if any) is prepended to the
+  // historical list. Each store stays a single source of truth for its
+  // concept; the merge happens here so the rest of the screen treats
+  // the list uniformly.
+  const rentals = useMemo(() => {
+    if (!activeRental) return historyRentals;
+    return [activeRentalToRental(activeRental), ...historyRentals];
+  }, [activeRental, historyRentals]);
 
   // 'from' tracks which tab originated the navigation (Inicio or Perfil)
   // so _layout.tsx can keep the right tab visually active across the

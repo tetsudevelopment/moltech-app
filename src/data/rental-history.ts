@@ -118,16 +118,11 @@ const STATIONS = {
   },
 } as const satisfies Record<string, RentalStation>;
 
+// MOCK_RENTAL_HISTORY only carries finished rentals (completed +
+// cancelled). The currently-active rental (if any) lives exclusively
+// in useActiveRentalStore — rental-history.tsx merges both at render
+// time so there is one source of truth per concept and no duplication.
 export const MOCK_RENTAL_HISTORY: Rental[] = [
-  // --- 1 active (in-progress) ---
-  {
-    id: 'RNT-AB1234',
-    status: 'active',
-    startedAt: '2026-05-08T15:30:00.000Z',
-    pickupStation: STATIONS.poblado,
-    hourlyRate: 5000,
-  },
-
   // --- 5 completed ---
   // 2h 35min, same pickup/return
   {

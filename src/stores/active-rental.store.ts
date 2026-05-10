@@ -37,7 +37,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 const RATE_DIVISOR_MINUTES = 60;
 const GRACE_PERIOD_MINUTES = 15;
 
-interface ActiveRental {
+export interface ActiveRental {
   rentalId: string;
   stationId: string;
   stationName: string;

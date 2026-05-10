@@ -15,7 +15,9 @@ import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { MOLTECH_WHATSAPP_NUMBER } from '@/constants/business/support';
 import { useTheme } from '@/hooks/ui/useTheme';
 import { useCurrentUser } from '@/queries/auth.queries';
+import { useActiveRentalStore } from '@/stores/active-rental.store';
 import { useRentalHistoryStore } from '@/stores/rental-history.store';
+import { activeRentalToRental } from '@/utils/rental-adapter';
 import { formatCurrency, formatDateTime, formatDuration } from '@/utils/rental-format';
 import { openWhatsApp } from '@/utils/whatsapp';
 
@@ -35,6 +37,25 @@ function openMaps(station: RentalStation): void {
   });
 }
 
+/**
+ * Looks up a rental by id across the two stores (history + active).
+ * History takes precedence — once a rental moves from active to
+ * completed (recibo-final adds to history then clears active), the
+ * detail screen sees the completed entry first and renders the final
+ * receipt instead of the active layout.
+ */
+function useRentalById(id: string | undefined): Rental | undefined {
+  const fromHistory = useRentalHistoryStore((state) =>
+    typeof id === 'string' ? state.getRentalById(id) : undefined,
+  );
+  const activeRental = useActiveRentalStore((state) => state.rental);
+  if (fromHistory) return fromHistory;
+  if (id !== undefined && activeRental && activeRental.rentalId === id) {
+    return activeRentalToRental(activeRental);
+  }
+  return undefined;
+}
+
 export default function RentalDetailScreen() {
   const theme = useTheme();
   const styles = createStyles(theme);
@@ -42,9 +63,7 @@ export default function RentalDetailScreen() {
   const router = useRouter();
 
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const rental = useRentalHistoryStore((state) =>
-    typeof id === 'string' ? state.getRentalById(id) : undefined,
-  );
+  const rental = useRentalById(typeof id === 'string' ? id : undefined);
 
   const user = useCurrentUser();
 

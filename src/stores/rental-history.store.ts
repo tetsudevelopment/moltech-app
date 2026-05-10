@@ -33,7 +33,7 @@ interface RentalHistoryState {
   getRentalById: (id: string) => Rental | undefined;
 }
 
-const STORE_VERSION = 2;
+const STORE_VERSION = 3;
 
 const storage = createMMKV({ id: 'rental-history-store' });
 
@@ -76,14 +76,31 @@ export const useRentalHistoryStore = create<RentalHistoryState>()(
       storage: createJSONStorage(() => mmkvJSONStorage),
       version: STORE_VERSION,
       migrate: (persistedState, version) => {
-        // Any version below the current = legacy shape. Drop persisted
-        // data and reseed. This is acceptable for a demo build; for
-        // production we would write a real migration mapper.
-        if (version < STORE_VERSION) {
+        // v0/v1 → reseed: the Bloque 31 schema flip from Spanish keys
+        // to English is too disruptive to map field-by-field for a
+        // demo build.
+        if (version < 2) {
           return { rentals: MOCK_RENTAL_HISTORY };
         }
-        // Defensive: even at the current version, if the rentals array
-        // is malformed (corrupted MMKV) reseed to avoid crashes.
+        // v2 → v3: active rentals no longer live in this store
+        // (single source of truth = useActiveRentalStore). Strip them
+        // and keep everything else (including user-added completed
+        // rentals from real sessions). If the persisted shape is
+        // malformed for any reason, fall back to the seed.
+        if (version < 3) {
+          const candidate = persistedState as { rentals?: unknown[] } | null;
+          if (!candidate || !Array.isArray(candidate.rentals)) {
+            return { rentals: MOCK_RENTAL_HISTORY };
+          }
+          const survivors = candidate.rentals.filter((entry) => {
+            if (typeof entry !== 'object' || entry === null) return false;
+            const { status } = entry as Record<string, unknown>;
+            return status === 'completed' || status === 'cancelled';
+          });
+          return { rentals: survivors as Rental[] };
+        }
+        // Defensive: at the current version, if the rentals array is
+        // malformed (corrupted MMKV) reseed to avoid crashes.
         const candidate = persistedState as { rentals?: unknown[] } | null;
         if (
           !candidate ||
