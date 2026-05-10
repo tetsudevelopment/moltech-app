@@ -1,7 +1,7 @@
 const config = ({ config: existingConfig }) => {
   return {
     ...existingConfig,
-    name: 'moltech',
+    name: 'MOLTECH',
     slug: 'moltech',
     version: '1.0.0',
     orientation: 'portrait',
@@ -16,6 +16,16 @@ const config = ({ config: existingConfig }) => {
       edgeToEdgeEnabled: true,
       predictiveBackGestureEnabled: false,
       package: 'com.moltech.app',
+      // TEMPORARY: foregroundImage reuses icon.png (which already has a
+      // white background) on top of a white adaptiveIcon background.
+      // Android's circular/squircle mask will render acceptably but the
+      // logo edges will read flat. Replace foregroundImage with a
+      // dedicated adaptive-icon asset (transparent PNG, symbol only) as
+      // soon as it is available.
+      adaptiveIcon: {
+        foregroundImage: './assets/images/icon.png',
+        backgroundColor: '#FFFFFF',
+      },
       config: {
         googleMaps: {
           apiKey: process.env.GOOGLE_MAPS_ANDROID_API_KEY ?? 'MISSING_API_KEY',
