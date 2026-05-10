@@ -3,6 +3,7 @@ import {
   Bell,
   ContactRound,
   CreditCard,
+  FileText,
   HelpCircle,
   History,
   LogOut,
@@ -147,6 +148,11 @@ export default function PerfilScreen() {
             icon={<HelpCircle size={20} color={theme.colors.icon.default} />}
             label={t('menu.support')}
             onPress={() => router.push('/(tabs)/soporte-tecnico')}
+          />
+          <ProfileMenuItem
+            icon={<FileText size={20} color={theme.colors.icon.default} />}
+            label={t('menu.privacyPolicy')}
+            onPress={() => router.push('/politica-privacidad')}
           />
           <ProfileMenuItem
             icon={<LogOut size={20} color={theme.colors.text.brand} />}

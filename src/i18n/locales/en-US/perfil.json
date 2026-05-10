@@ -20,6 +20,7 @@
     "rentalHistory": "Rental History",
     "paymentMethods": "Payment Methods",
     "support": "Technical Support",
+    "privacyPolicy": "Privacy Policy",
     "logout": "LOG OUT"
   },
   "logoutConfirm": {

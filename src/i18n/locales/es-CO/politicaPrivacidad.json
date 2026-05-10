@@ -1,0 +1,43 @@
+{
+  "header": {
+    "back": "Volver",
+    "title": "Política de Privacidad"
+  },
+  "title": "Política de Privacidad",
+  "lastUpdated": "Última actualización: 1 de mayo de 2026",
+  "intro": "En MOLTECH respetamos tu privacidad y nos comprometemos a proteger tus datos personales. Esta política describe cómo recolectamos, usamos y protegemos la información que nos compartes al utilizar nuestra aplicación de alquiler de power banks.",
+  "sections": {
+    "dataCollection": {
+      "title": "Información que recolectamos",
+      "body": "Recolectamos información que tú nos proporcionas directamente, incluyendo nombre, apellidos, correo electrónico, número de teléfono, fecha de nacimiento, género y documento de identidad. Adicionalmente, durante el uso de la aplicación recolectamos datos sobre tu ubicación geográfica, historial de alquileres, métodos de pago registrados e información del dispositivo desde el cual accedes al servicio."
+    },
+    "dataUsage": {
+      "title": "Uso de la información",
+      "body": "Utilizamos tu información para procesar alquileres, gestionar pagos, mostrarte estaciones cercanas, mantener un historial de tu actividad, comunicarnos contigo sobre el servicio y mejorar la experiencia de uso de la aplicación. Tus datos no son utilizados para fines distintos a los descritos sin tu consentimiento previo."
+    },
+    "thirdParties": {
+      "title": "Compartir con terceros",
+      "body": "Tus datos pueden ser compartidos con proveedores de servicios que actúan en nuestro nombre, como pasarelas de pago para procesar transacciones, servicios de geolocalización para mostrar estaciones, y sistemas de soporte técnico cuando solicitas ayuda. Todos los terceros con los que compartimos información están obligados a mantenerla confidencial. No vendemos tu información a terceros."
+    },
+    "security": {
+      "title": "Seguridad",
+      "body": "Implementamos medidas técnicas y organizativas para proteger tus datos contra acceso no autorizado, pérdida o alteración. Las contraseñas son almacenadas usando algoritmos de cifrado estándar de la industria y los datos sensibles viajan encriptados."
+    },
+    "rights": {
+      "title": "Tus derechos",
+      "body": "Tienes derecho a acceder a tu información personal, rectificarla, eliminarla, oponerte a su tratamiento o solicitar su portabilidad. Para ejercer estos derechos, puedes contactarnos a través del módulo de Soporte Técnico dentro de la aplicación."
+    },
+    "retention": {
+      "title": "Conservación de datos",
+      "body": "Conservamos tu información mientras tu cuenta esté activa o mientras sea necesario para cumplir con obligaciones legales, contables o fiscales. Una vez eliminada tu cuenta, los datos se borran de manera segura dentro de un plazo razonable, salvo cuando la ley exija conservarlos por más tiempo."
+    },
+    "changes": {
+      "title": "Cambios a esta política",
+      "body": "Podemos actualizar esta política periódicamente. Cuando hagamos cambios significativos, te notificaremos a través de la aplicación o por correo electrónico antes de que los cambios entren en vigor."
+    },
+    "contact": {
+      "title": "Contacto",
+      "body": "Si tienes preguntas sobre esta política o sobre el manejo de tu información personal, puedes contactarnos a través del módulo de Soporte Técnico de la aplicación o escribiendo a soporte@moltech.com.co."
+    }
+  }
+}

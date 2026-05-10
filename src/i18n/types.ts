@@ -13,6 +13,7 @@ import type escanearEsCO from './locales/es-CO/escanear.json';
 import type homeEsCO from './locales/es-CO/home.json';
 import type pagosEsCO from './locales/es-CO/pagos.json';
 import type perfilEsCO from './locales/es-CO/perfil.json';
+import type politicaPrivacidadEsCO from './locales/es-CO/politicaPrivacidad.json';
 import type reciboEsCO from './locales/es-CO/recibo.json';
 import type registerVerificationEsCO from './locales/es-CO/registerVerification.json';
 import type rentalDetailEsCO from './locales/es-CO/rentalDetail.json';
@@ -55,6 +56,7 @@ declare module 'i18next' {
       soporteTecnico: typeof soporteTecnicoEsCO;
       cambiarContrasena: typeof cambiarContrasenaEsCO;
       rentalDetail: typeof rentalDetailEsCO;
+      politicaPrivacidad: typeof politicaPrivacidadEsCO;
     };
   }
 }

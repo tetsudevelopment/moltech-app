@@ -1,0 +1,43 @@
+{
+  "header": {
+    "back": "Back",
+    "title": "Privacy Policy"
+  },
+  "title": "Privacy Policy",
+  "lastUpdated": "Last updated: May 1, 2026",
+  "intro": "At MOLTECH we respect your privacy and are committed to protecting your personal data. This policy describes how we collect, use and protect the information you share with us when using our power bank rental application.",
+  "sections": {
+    "dataCollection": {
+      "title": "Information we collect",
+      "body": "We collect information you provide to us directly, including first name, last name, email address, phone number, date of birth, gender and identification document. Additionally, during the use of the application we collect data about your geographic location, rental history, registered payment methods and information about the device from which you access the service."
+    },
+    "dataUsage": {
+      "title": "Use of information",
+      "body": "We use your information to process rentals, manage payments, show you nearby stations, maintain a history of your activity, communicate with you about the service and improve the application user experience. Your data is not used for purposes other than those described without your prior consent."
+    },
+    "thirdParties": {
+      "title": "Sharing with third parties",
+      "body": "Your data may be shared with service providers acting on our behalf, such as payment gateways to process transactions, geolocation services to display stations, and technical support systems when you request assistance. All third parties with whom we share information are required to keep it confidential. We do not sell your information to third parties."
+    },
+    "security": {
+      "title": "Security",
+      "body": "We implement technical and organizational measures to protect your data against unauthorized access, loss or alteration. Passwords are stored using industry-standard encryption algorithms and sensitive data travels encrypted."
+    },
+    "rights": {
+      "title": "Your rights",
+      "body": "You have the right to access your personal information, rectify it, delete it, object to its processing or request its portability. To exercise these rights, you can contact us through the Technical Support module within the application."
+    },
+    "retention": {
+      "title": "Data retention",
+      "body": "We retain your information while your account is active or while necessary to comply with legal, accounting or tax obligations. Once your account is deleted, the data is securely deleted within a reasonable period, unless the law requires us to retain it for longer."
+    },
+    "changes": {
+      "title": "Changes to this policy",
+      "body": "We may update this policy periodically. When we make significant changes, we will notify you through the application or by email before the changes take effect."
+    },
+    "contact": {
+      "title": "Contact",
+      "body": "If you have questions about this policy or about the handling of your personal information, you can contact us through the Technical Support module of the application or by writing to soporte@moltech.com.co."
+    }
+  }
+}

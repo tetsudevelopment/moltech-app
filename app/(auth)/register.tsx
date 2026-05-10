@@ -147,8 +147,6 @@ export default function RegisterScreen() {
     router.replace('/(auth)/login');
   };
 
-  const noOp = () => {};
-
   const serverErrorMessage =
     register.error instanceof ApiError
       ? register.error.message
@@ -323,7 +321,10 @@ export default function RegisterScreen() {
                 >
                   <Text style={styles.policyText}>
                     {t('register.policy.prefix', { ns: 'auth' })}
-                    <Text style={styles.policyLink} onPress={noOp}>
+                    <Text
+                      style={styles.policyLink}
+                      onPress={() => router.push('/politica-privacidad')}
+                    >
                       {t('register.policy.linkText', { ns: 'auth' })}
                     </Text>
                     {t('register.policy.suffix', { ns: 'auth' })}

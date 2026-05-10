@@ -14,6 +14,7 @@ import escanearEnUS from './locales/en-US/escanear.json';
 import homeEnUS from './locales/en-US/home.json';
 import pagosEnUS from './locales/en-US/pagos.json';
 import perfilEnUS from './locales/en-US/perfil.json';
+import politicaPrivacidadEnUS from './locales/en-US/politicaPrivacidad.json';
 import reciboEnUS from './locales/en-US/recibo.json';
 import registerVerificationEnUS from './locales/en-US/registerVerification.json';
 import rentalDetailEnUS from './locales/en-US/rentalDetail.json';
@@ -34,6 +35,7 @@ import escanearEsCO from './locales/es-CO/escanear.json';
 import homeEsCO from './locales/es-CO/home.json';
 import pagosEsCO from './locales/es-CO/pagos.json';
 import perfilEsCO from './locales/es-CO/perfil.json';
+import politicaPrivacidadEsCO from './locales/es-CO/politicaPrivacidad.json';
 import reciboEsCO from './locales/es-CO/recibo.json';
 import registerVerificationEsCO from './locales/es-CO/registerVerification.json';
 import rentalDetailEsCO from './locales/es-CO/rentalDetail.json';
@@ -68,6 +70,7 @@ export const resources = {
     soporteTecnico: soporteTecnicoEsCO,
     cambiarContrasena: cambiarContrasenaEsCO,
     rentalDetail: rentalDetailEsCO,
+    politicaPrivacidad: politicaPrivacidadEsCO,
   },
   'en-US': {
     common: commonEnUS,
@@ -90,6 +93,7 @@ export const resources = {
     soporteTecnico: soporteTecnicoEnUS,
     cambiarContrasena: cambiarContrasenaEnUS,
     rentalDetail: rentalDetailEnUS,
+    politicaPrivacidad: politicaPrivacidadEnUS,
   },
 } as const;
 
@@ -119,6 +123,7 @@ void i18n.use(initReactI18next).init({
     'soporteTecnico',
     'cambiarContrasena',
     'rentalDetail',
+    'politicaPrivacidad',
   ],
   // RN does not need HTML escaping (we never inject t() into innerHTML).
   interpolation: { escapeValue: false },
