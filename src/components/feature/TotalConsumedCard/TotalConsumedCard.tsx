@@ -20,7 +20,7 @@ export function TotalConsumedCard({ total, onIconPress }: TotalConsumedCardProps
   return (
     <View style={styles.card}>
       <View style={styles.info}>
-        <Text style={styles.label}>{t('totalConsumed')}</Text>
+        <Text style={styles.label}>{t('totalConsumed.label')}</Text>
         <Text style={styles.amount}>
           {formatCurrency(total, i18n.language)} {t('currency')}
         </Text>
@@ -28,7 +28,7 @@ export function TotalConsumedCard({ total, onIconPress }: TotalConsumedCardProps
       <Pressable
         onPress={onIconPress}
         accessibilityRole="button"
-        accessibilityLabel="Ver historial completo"
+        accessibilityLabel={t('totalConsumed.infoButton')}
         style={({ pressed }) => [styles.iconButton, pressed && styles.iconButtonPressed]}
       >
         <History size={24} color={theme.colors.text.inverse} />

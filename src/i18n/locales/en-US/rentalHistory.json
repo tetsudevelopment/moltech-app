@@ -5,7 +5,12 @@
   },
   "title": "Rental History",
   "subtitle": "Review your recent rentals and spending.",
-  "totalConsumed": "TOTAL SPENT",
+  "totalConsumed": {
+    "label": "TOTAL SPENT",
+    "infoButton": "Information about total spent",
+    "infoTitle": "Total spent",
+    "infoMessage": "Cumulative sum of your completed rentals. Updates automatically with each new finished rental."
+  },
   "currency": "COP",
   "loadMore": "Load more activity",
   "status": {

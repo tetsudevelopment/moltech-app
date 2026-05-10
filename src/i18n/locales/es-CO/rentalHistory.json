@@ -5,7 +5,12 @@
   },
   "title": "Historial de Alquiler",
   "subtitle": "Revisa tus movimientos y consumos recientes.",
-  "totalConsumed": "TOTAL CONSUMIDO",
+  "totalConsumed": {
+    "label": "TOTAL CONSUMIDO",
+    "infoButton": "Información sobre el total consumido",
+    "infoTitle": "Total consumido",
+    "infoMessage": "Suma acumulada de tus alquileres completados. Se actualiza automáticamente con cada nuevo alquiler finalizado."
+  },
   "currency": "COP",
   "loadMore": "Cargar más movimientos",
   "status": {

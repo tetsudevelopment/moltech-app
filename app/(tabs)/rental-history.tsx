@@ -1,8 +1,16 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Bell } from 'lucide-react-native';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { RentalListItem } from '@/components/feature/RentalListItem';
@@ -16,10 +24,14 @@ import { activeRentalToRental } from '@/utils/rental-adapter';
 
 import type { Theme } from '@/theme';
 
+const PAGE_SIZE = 5;
+const LOAD_MORE_LATENCY_MS = 500;
+
 export default function RentalHistoryScreen() {
   const theme = useTheme();
   const styles = createStyles(theme);
   const { t } = useTranslation('rentalHistory');
+  const { t: tCommon } = useTranslation('common');
   const router = useRouter();
 
   const historyRentals = useRentalHistoryStore((s) => s.rentals);
@@ -45,9 +57,42 @@ export default function RentalHistoryScreen() {
     .filter((r) => r.status === 'completed')
     .reduce((sum, r) => sum + (r.total ?? 0), 0);
 
-  const noOp = (): void => {
-    /* placeholder until corresponding flow is built */
-  };
+  // Pagination: render only the first `visibleCount` rentals from the
+  // merged list. Tap "Cargar más" appends another PAGE_SIZE chunk after
+  // a brief simulated latency (so the spinner is visible — better
+  // perceived feedback than instant snap).
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const loadMoreTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Cancel any pending load-more if the screen unmounts mid-delay,
+  // otherwise the setState fires on an unmounted tree.
+  useEffect(() => {
+    return () => {
+      if (loadMoreTimeoutRef.current !== null) {
+        clearTimeout(loadMoreTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const visibleRentals = useMemo(() => rentals.slice(0, visibleCount), [rentals, visibleCount]);
+  const canLoadMore = visibleCount < rentals.length;
+
+  const handleLoadMore = useCallback(() => {
+    if (isLoadingMore || !canLoadMore) return;
+    setIsLoadingMore(true);
+    loadMoreTimeoutRef.current = setTimeout(() => {
+      setVisibleCount((current) => Math.min(current + PAGE_SIZE, rentals.length));
+      setIsLoadingMore(false);
+      loadMoreTimeoutRef.current = null;
+    }, LOAD_MORE_LATENCY_MS);
+  }, [isLoadingMore, canLoadMore, rentals.length]);
+
+  const handleInfoPress = useCallback(() => {
+    Alert.alert(t('totalConsumed.infoTitle'), t('totalConsumed.infoMessage'), [
+      { text: tCommon('ok'), style: 'default' },
+    ]);
+  }, [t, tCommon]);
 
   const handleRentalPress = (rentalId: string) => {
     router.push({
@@ -122,10 +167,10 @@ export default function RentalHistoryScreen() {
           <Text style={styles.subtitle}>{t('subtitle')}</Text>
         </View>
 
-        <TotalConsumedCard total={totalConsumed} onIconPress={noOp} />
+        <TotalConsumedCard total={totalConsumed} onIconPress={handleInfoPress} />
 
         <View style={styles.list}>
-          {rentals.map((rental) => (
+          {visibleRentals.map((rental) => (
             <RentalListItem
               key={rental.id}
               rental={rental}
@@ -134,13 +179,24 @@ export default function RentalHistoryScreen() {
           ))}
         </View>
 
-        <Pressable
-          onPress={noOp}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.loadMoreBtn, pressed && styles.loadMoreBtnPressed]}
-        >
-          <Text style={styles.loadMoreText}>{t('loadMore')}</Text>
-        </Pressable>
+        {canLoadMore ? (
+          <Pressable
+            onPress={handleLoadMore}
+            disabled={isLoadingMore}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: isLoadingMore, busy: isLoadingMore }}
+            style={({ pressed }) => [
+              styles.loadMoreBtn,
+              pressed && !isLoadingMore && styles.loadMoreBtnPressed,
+            ]}
+          >
+            {isLoadingMore ? (
+              <ActivityIndicator color={theme.colors.text.primary} />
+            ) : (
+              <Text style={styles.loadMoreText}>{t('loadMore')}</Text>
+            )}
+          </Pressable>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
