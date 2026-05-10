@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Bell } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -74,6 +74,22 @@ export default function RentalHistoryScreen() {
       }
     };
   }, []);
+
+  // The Tabs navigator keeps screens mounted between tab switches, so
+  // useState(PAGE_SIZE) only runs once per session. Without this reset
+  // the user comes back to whatever scroll-equivalent depth they left
+  // (e.g. visibleCount=15 from a previous visit). Treat each focus as
+  // a fresh entry: snap back to page 1 and clear any in-flight loader.
+  useFocusEffect(
+    useCallback(() => {
+      setVisibleCount(PAGE_SIZE);
+      setIsLoadingMore(false);
+      if (loadMoreTimeoutRef.current !== null) {
+        clearTimeout(loadMoreTimeoutRef.current);
+        loadMoreTimeoutRef.current = null;
+      }
+    }, []),
+  );
 
   const visibleRentals = useMemo(() => rentals.slice(0, visibleCount), [rentals, visibleCount]);
   const canLoadMore = visibleCount < rentals.length;

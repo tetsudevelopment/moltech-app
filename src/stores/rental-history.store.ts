@@ -33,7 +33,7 @@ interface RentalHistoryState {
   getRentalById: (id: string) => Rental | undefined;
 }
 
-const STORE_VERSION = 3;
+const STORE_VERSION = 4;
 
 const storage = createMMKV({ id: 'rental-history-store' });
 
@@ -98,6 +98,16 @@ export const useRentalHistoryStore = create<RentalHistoryState>()(
             return status === 'completed' || status === 'cancelled';
           });
           return { rentals: survivors as Rental[] };
+        }
+        // v3 → v4: the seed grew from 7 to 20 demo rentals (Bloque 36)
+        // to exercise pagination. Existing persisted stores still hold
+        // only the original 7 (or fewer + user-added completed rentals
+        // from real sessions). For this demo build we reseed to the
+        // fresh 20 so QA sees the full pagination set; user-finalized
+        // rentals from earlier testing are dropped, which is acceptable
+        // until a real backend replaces this seed.
+        if (version < 4) {
+          return { rentals: MOCK_RENTAL_HISTORY };
         }
         // Defensive: at the current version, if the rentals array is
         // malformed (corrupted MMKV) reseed to avoid crashes.
