@@ -1,5 +1,6 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Bell, FileX, MessageCircle } from 'lucide-react-native';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,6 +15,7 @@ import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { MOLTECH_WHATSAPP_NUMBER } from '@/constants/business/support';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { useAndroidBackHandler } from '@/hooks/useAndroidBackHandler';
 import { useCurrentUser } from '@/queries/auth.queries';
 import { useActiveRentalStore } from '@/stores/active-rental.store';
 import { useRentalHistoryStore } from '@/stores/rental-history.store';
@@ -62,14 +64,23 @@ export default function RentalDetailScreen() {
   const { t } = useTranslation('rentalDetail');
   const router = useRouter();
 
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, from } = useLocalSearchParams<{ id?: string; from?: string }>();
   const rental = useRentalById(typeof id === 'string' ? id : undefined);
+  const fromValue = from === 'inicio' ? 'inicio' : 'perfil';
 
   const user = useCurrentUser();
 
-  const handleBack = () => {
-    router.back();
-  };
+  // router.back() doesn't work in this Tabs navigator (no Stack), so
+  // we explicitly push to rental-history with the same `from` so the
+  // origin tab keeps its highlight.
+  const handleBack = useCallback(() => {
+    router.push({
+      pathname: '/(tabs)/rental-history',
+      params: { from: fromValue },
+    });
+  }, [router, fromValue]);
+
+  useAndroidBackHandler(handleBack);
 
   if (!rental) {
     return <NotFoundView onBack={handleBack} />;
@@ -108,7 +119,7 @@ export default function RentalDetailScreen() {
         {rental.status === 'active' ? (
           <ActiveLayout rental={rental} user={user} />
         ) : (
-          <FinishedLayout rental={rental} user={user} />
+          <FinishedLayout rental={rental} user={user} onBack={handleBack} />
         )}
       </ScrollView>
     </SafeAreaView>
@@ -120,6 +131,8 @@ function shortenRentalId(id: string): string {
   return id.replace(/^RNT-/i, '').replace(/^rental-/i, '');
 }
 
+const ELAPSED_TICK_MS = 60_000; // 1 minute
+
 function ActiveLayout({
   rental,
   user,
@@ -130,6 +143,21 @@ function ActiveLayout({
   const theme = useTheme();
   const styles = createStyles(theme);
   const { t, i18n } = useTranslation('rentalDetail');
+
+  // Force a re-render every minute so formatDuration's `Date.now()`
+  // refreshes and the "Tiempo transcurrido" row stays accurate. Gated
+  // by useFocusEffect so the timer pauses when the user navigates
+  // away — cheaper on battery, and the next focus picks up the
+  // current elapsed time on the next render anyway.
+  const [, setTick] = useState(0);
+  useFocusEffect(
+    useCallback(() => {
+      const interval = setInterval(() => {
+        setTick((value) => value + 1);
+      }, ELAPSED_TICK_MS);
+      return () => clearInterval(interval);
+    }, []),
+  );
 
   const handleReportProblem = () => {
     const message =
@@ -207,14 +235,15 @@ function ActiveLayout({
 function FinishedLayout({
   rental,
   user,
+  onBack,
 }: {
   rental: Rental;
   user: ReturnType<typeof useCurrentUser>;
+  onBack: () => void;
 }) {
   const theme = useTheme();
   const styles = createStyles(theme);
   const { t, i18n } = useTranslation('rentalDetail');
-  const router = useRouter();
 
   const isCompleted = rental.status === 'completed';
   const isCancelled = rental.status === 'cancelled';
@@ -362,7 +391,7 @@ function FinishedLayout({
         <Text style={styles.reportButtonText}>{t('actions.reportProblem')}</Text>
       </Pressable>
 
-      <PrimaryButton label={t('actions.back')} onPress={() => router.back()} />
+      <PrimaryButton label={t('actions.back')} onPress={onBack} />
     </>
   );
 }

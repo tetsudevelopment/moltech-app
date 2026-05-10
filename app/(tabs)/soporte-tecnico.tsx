@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Bell, MessageCircle } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   LayoutAnimation,
@@ -19,6 +19,7 @@ import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { MOLTECH_WHATSAPP_NUMBER } from '@/constants/business/support';
 import { FAQS } from '@/data/faqs';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { useAndroidBackHandler } from '@/hooks/useAndroidBackHandler';
 import { useCurrentUser } from '@/queries/auth.queries';
 import { openWhatsApp } from '@/utils/whatsapp';
 
@@ -45,9 +46,11 @@ export default function SoporteTecnicoScreen() {
     }
   }, []);
 
-  const handleBack = () => {
+  const handleBack = useCallback(() => {
     router.push('/(tabs)/perfil');
-  };
+  }, [router]);
+
+  useAndroidBackHandler(handleBack);
 
   const handleToggleFaq = (faqId: string) => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);

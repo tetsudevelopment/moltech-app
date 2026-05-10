@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Bell } from 'lucide-react-native';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,6 +9,7 @@ import { RentalListItem } from '@/components/feature/RentalListItem';
 import { TotalConsumedCard } from '@/components/feature/TotalConsumedCard';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { useAndroidBackHandler } from '@/hooks/useAndroidBackHandler';
 import { useActiveRentalStore } from '@/stores/active-rental.store';
 import { useRentalHistoryStore } from '@/stores/rental-history.store';
 import { activeRentalToRental } from '@/utils/rental-adapter';
@@ -55,12 +56,14 @@ export default function RentalHistoryScreen() {
     });
   };
 
-  const handleBack = () => {
-    // Explicit return to Perfil — router.back() jumps to Inicio because
-    // rental-history was reached from a tab navigation (no real history
-    // entry on the stack to pop).
-    router.push('/(tabs)/perfil');
-  };
+  // Tabs navigator has no Stack to pop, so we explicitly route to the
+  // origin tab carried by the `from` param. Defaults to Perfil because
+  // historically rental-history was a Perfil sub-screen.
+  const handleBack = useCallback(() => {
+    router.push(fromValue === 'inicio' ? '/(tabs)' : '/(tabs)/perfil');
+  }, [router, fromValue]);
+
+  useAndroidBackHandler(handleBack);
 
   if (rentals.length === 0) {
     return (

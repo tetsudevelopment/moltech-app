@@ -33,8 +33,15 @@ export function RentalListItem({ rental, onPress }: RentalListItemProps) {
         </View>
       );
     }
+    // Completed: show a small "FINALIZADO" badge above the price so the
+    // status is visually unambiguous (cancelled and active have their
+    // own badges; previously completed had only the price, breaking
+    // visual symmetry with the rest of the list).
     return (
       <View style={styles.priceWrapper}>
+        <View style={styles.completedBadge}>
+          <Text style={styles.completedBadgeText}>{t('status.completed')}</Text>
+        </View>
         <Text style={styles.price}>{formatCurrency(rental.total ?? 0, i18n.language)}</Text>
         <Text style={styles.currency}>{t('currency')}</Text>
       </View>
@@ -101,6 +108,19 @@ function createStyles(theme: Theme) {
     },
     priceWrapper: {
       alignItems: 'flex-end',
+      gap: 2,
+    },
+    completedBadge: {
+      paddingHorizontal: theme.spacing[2],
+      paddingVertical: 2,
+      borderRadius: theme.radii.sm,
+      backgroundColor: theme.colors.status.successTint,
+    },
+    completedBadgeText: {
+      ...theme.typography.label.sm,
+      fontSize: 10,
+      color: theme.colors.status.successDark,
+      letterSpacing: 0.5,
     },
     price: {
       ...theme.typographyVariants.bodyMdSemibold,

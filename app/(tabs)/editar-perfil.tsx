@@ -22,6 +22,7 @@ import { Modal } from '@/components/ui/Modal';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { useAndroidBackHandler } from '@/hooks/useAndroidBackHandler';
 import { useCurrentUser } from '@/queries/auth.queries';
 import { profileSchema, type ProfileFormValues } from '@/validators/profile.schema';
 
@@ -80,13 +81,15 @@ export default function EditarPerfilScreen() {
     }, [user, reset]),
   );
 
-  const handleBack = () => {
+  const handleBack = useCallback(() => {
     if (isDirty) {
       setDiscardModalVisible(true);
     } else {
       router.push('/(tabs)/perfil');
     }
-  };
+  }, [router, isDirty]);
+
+  useAndroidBackHandler(handleBack);
 
   const handleConfirmDiscard = () => {
     setDiscardModalVisible(false);

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Bell } from 'lucide-react-native';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import {
@@ -22,6 +22,7 @@ import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { SuccessModal } from '@/components/ui/SuccessModal';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { useAndroidBackHandler } from '@/hooks/useAndroidBackHandler';
 import { getMockPassword, setMockPassword } from '@/mocks/credentials';
 import {
   changePasswordSchema,
@@ -57,17 +58,20 @@ export default function CambiarContrasenaScreen() {
   const newPasswordValue = watch('newPassword');
   const showChecks = newPasswordFocused || newPasswordValue.length > 0;
 
-  const handleBack = () => {
+  // The Tabs navigator has no Stack to pop; route explicitly to Perfil.
+  const handleBack = useCallback(() => {
     if (isDirty) {
       setDiscardModalVisible(true);
     } else {
-      router.back();
+      router.push('/(tabs)/perfil');
     }
-  };
+  }, [router, isDirty]);
+
+  useAndroidBackHandler(handleBack);
 
   const handleDiscardConfirm = () => {
     setDiscardModalVisible(false);
-    router.back();
+    router.push('/(tabs)/perfil');
   };
 
   const handleKeepEditing = () => {
@@ -76,7 +80,7 @@ export default function CambiarContrasenaScreen() {
 
   const handleSuccessClose = () => {
     setSuccessModalVisible(false);
-    router.back();
+    router.push('/(tabs)/perfil');
   };
 
   const onSubmit = async (data: ChangePasswordFormData) => {
