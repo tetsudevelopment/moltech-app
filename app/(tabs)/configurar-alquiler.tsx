@@ -11,10 +11,10 @@ import { PaymentCardDisplay } from '@/components/feature/PaymentCardDisplay';
 import { Modal } from '@/components/ui/Modal';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
-import { MOCK_PAYMENT_METHODS } from '@/data/payment-methods';
 import { SIMULATED_POWERBANK } from '@/data/scan-qr-powerbank';
 import { MOCK_STATIONS } from '@/data/stations';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { usePaymentsStore } from '@/stores/payments.store';
 
 import type { Theme } from '@/theme';
 
@@ -29,7 +29,11 @@ export default function ConfigurarAlquilerScreen() {
 
   const params = useLocalSearchParams<{ stationId?: string }>();
   const station = MOCK_STATIONS.find((s) => s.id === params.stationId) ?? null;
-  const defaultCard = MOCK_PAYMENT_METHODS.find((c) => c.esPredeterminada) ?? null;
+  // Reads from the payments store (not the static mock) so changes
+  // from Tab Pagos / Editar Tarjeta propagate to the checkout flow.
+  const defaultCard = usePaymentsStore(
+    (state) => state.cards.find((c) => c.esPredeterminada) ?? null,
+  );
 
   const [selectedHours, setSelectedHours] = useState(2);
   const [processingVisible, setProcessingVisible] = useState(false);

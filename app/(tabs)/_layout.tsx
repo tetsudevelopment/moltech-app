@@ -43,6 +43,10 @@ export default function TabsLayout() {
     segments.includes('alquiler-activo') ||
     segments.includes('scan-qr-return') ||
     segments.includes('recibo-final');
+  // Pagos has a single sub-screen for now (editar-tarjeta), reached
+  // from the "Editar" link of the default card. Keeps the Pagos tab
+  // highlighted while the user is editing.
+  const isOnPagosSubscreen = segments.includes('editar-tarjeta');
 
   return (
     <Tabs
@@ -109,7 +113,22 @@ export default function TabsLayout() {
         name="pagos"
         options={{
           title: t('tabs.pagos'),
-          tabBarIcon: ({ color }) => <CreditCard size={TAB_ICON_SIZE} color={color} />,
+          tabBarIcon: ({ focused, color }) => (
+            <CreditCard
+              size={TAB_ICON_SIZE}
+              color={focused || isOnPagosSubscreen ? theme.colors.text.brand : color}
+            />
+          ),
+          tabBarLabel: ({ focused, color, children }) => (
+            <Text
+              style={{
+                ...theme.typography.label.sm,
+                color: focused || isOnPagosSubscreen ? theme.colors.text.brand : color,
+              }}
+            >
+              {children}
+            </Text>
+          ),
         }}
       />
       <Tabs.Screen
@@ -167,6 +186,14 @@ export default function TabsLayout() {
         options={{
           // Sub-screen reachable from rental-history (which itself is
           // reachable from Tab Inicio "Historial" card and Tab Perfil).
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="editar-tarjeta"
+        options={{
+          // Sub-screen reachable from Tab Pagos → tap "Editar" on the
+          // default card.
           href: null,
         }}
       />

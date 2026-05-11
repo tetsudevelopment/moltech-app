@@ -10,6 +10,7 @@ import commonEnUS from './locales/en-US/common.json';
 import configurarAlquilerEnUS from './locales/en-US/configurarAlquiler.json';
 import devolverPowerbankEnUS from './locales/en-US/devolverPowerbank.json';
 import editarPerfilEnUS from './locales/en-US/editarPerfil.json';
+import editarTarjetaEnUS from './locales/en-US/editarTarjeta.json';
 import escanearEnUS from './locales/en-US/escanear.json';
 import forgotPasswordEnUS from './locales/en-US/forgotPassword.json';
 import homeEnUS from './locales/en-US/home.json';
@@ -32,6 +33,7 @@ import commonEsCO from './locales/es-CO/common.json';
 import configurarAlquilerEsCO from './locales/es-CO/configurarAlquiler.json';
 import devolverPowerbankEsCO from './locales/es-CO/devolverPowerbank.json';
 import editarPerfilEsCO from './locales/es-CO/editarPerfil.json';
+import editarTarjetaEsCO from './locales/es-CO/editarTarjeta.json';
 import escanearEsCO from './locales/es-CO/escanear.json';
 import forgotPasswordEsCO from './locales/es-CO/forgotPassword.json';
 import homeEsCO from './locales/es-CO/home.json';
@@ -74,6 +76,7 @@ export const resources = {
     rentalDetail: rentalDetailEsCO,
     politicaPrivacidad: politicaPrivacidadEsCO,
     forgotPassword: forgotPasswordEsCO,
+    editarTarjeta: editarTarjetaEsCO,
   },
   'en-US': {
     common: commonEnUS,
@@ -98,6 +101,7 @@ export const resources = {
     rentalDetail: rentalDetailEnUS,
     politicaPrivacidad: politicaPrivacidadEnUS,
     forgotPassword: forgotPasswordEnUS,
+    editarTarjeta: editarTarjetaEnUS,
   },
 } as const;
 
@@ -129,6 +133,7 @@ void i18n.use(initReactI18next).init({
     'rentalDetail',
     'politicaPrivacidad',
     'forgotPassword',
+    'editarTarjeta',
   ],
   // RN does not need HTML escaping (we never inject t() into innerHTML).
   interpolation: { escapeValue: false },

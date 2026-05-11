@@ -1,0 +1,45 @@
+{
+  "header": {
+    "back": "Volver",
+    "title": "Editar tarjeta",
+    "notifications": "Notificaciones"
+  },
+  "title": "Editar tarjeta",
+  "subtitle": "Actualiza el alias o establece esta tarjeta como predeterminada.",
+  "fields": {
+    "aliasLabel": "Alias de la tarjeta",
+    "aliasPlaceholder": "Ej: Mi tarjeta personal",
+    "aliasHint": "Opcional. Te ayuda a reconocerla rápido.",
+    "defaultToggleLabel": "Establecer como predeterminada",
+    "defaultToggleHint": "Esta es tu tarjeta predeterminada actual."
+  },
+  "actions": {
+    "save": "Guardar cambios",
+    "delete": "Eliminar tarjeta"
+  },
+  "errors": {
+    "aliasTooLong": "El alias no puede tener más de 50 caracteres."
+  },
+  "discardModal": {
+    "title": "¿Descartar cambios?",
+    "message": "Tienes cambios sin guardar. Si sales ahora, se perderán.",
+    "discard": "Descartar",
+    "keepEditing": "Seguir editando"
+  },
+  "deleteModal": {
+    "title": "¿Eliminar esta tarjeta?",
+    "message": "Esta acción no se puede deshacer.",
+    "confirm": "Eliminar",
+    "cancel": "Cancelar"
+  },
+  "successModal": {
+    "title": "Tarjeta actualizada",
+    "message": "Los cambios se guardaron correctamente.",
+    "ok": "Aceptar"
+  },
+  "notFound": {
+    "title": "Tarjeta no encontrada",
+    "description": "No pudimos encontrar la información de esta tarjeta.",
+    "back": "Volver a Pagos"
+  }
+}

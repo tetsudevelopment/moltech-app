@@ -63,9 +63,11 @@ export function PaymentCardDisplay({
 
         <View style={styles.footer}>
           <Text style={styles.titularText}>{card.titular}</Text>
-          <Pressable onPress={onEditPress} accessibilityRole="link">
-            <Text style={styles.editLink}>{t('edit')}</Text>
-          </Pressable>
+          {onEditPress !== undefined ? (
+            <Pressable onPress={onEditPress} accessibilityRole="link">
+              <Text style={styles.editLink}>{t('edit')}</Text>
+            </Pressable>
+          ) : null}
         </View>
       </View>
     );

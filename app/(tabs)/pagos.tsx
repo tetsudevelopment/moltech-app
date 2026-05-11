@@ -23,8 +23,8 @@ import { TextField } from '@/components/forms/TextField';
 import { Modal } from '@/components/ui/Modal';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
-import { MOCK_PAYMENT_METHODS } from '@/data/payment-methods';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { usePaymentsStore } from '@/stores/payments.store';
 import {
   detectCardBrand,
   formatCardNumber,
@@ -63,7 +63,10 @@ export default function PagosScreen() {
     scannedExpiry?: string;
   }>();
 
-  const [cards, setCards] = useState<PaymentMethod[]>(MOCK_PAYMENT_METHODS);
+  const cards = usePaymentsStore((state) => state.cards);
+  const addCard = usePaymentsStore((state) => state.addCard);
+  const setDefaultCard = usePaymentsStore((state) => state.setDefaultCard);
+  const deleteCard = usePaymentsStore((state) => state.deleteCard);
 
   const [actionsModalVisible, setActionsModalVisible] = useState(false);
   const [selectedCard, setSelectedCard] = useState<PaymentMethod | null>(null);
@@ -151,7 +154,7 @@ export default function PagosScreen() {
       tokenPasarela: `mock_tok_${brand}_${last4}_${Date.now()}`,
     };
 
-    setCards((prev) => [...prev, newCard]);
+    addCard(newCard);
     setLastAddedCard(newCard);
     setSuccessModalVisible(true);
     reset();
@@ -168,12 +171,7 @@ export default function PagosScreen() {
 
   const handleSetDefault = () => {
     if (selectedCard === null) return;
-    setCards((prev) =>
-      prev.map((c) => ({
-        ...c,
-        esPredeterminada: c.id === selectedCard.id,
-      })),
-    );
+    setDefaultCard(selectedCard.id);
     setActionsModalVisible(false);
     setSelectedCard(null);
   };
@@ -185,13 +183,17 @@ export default function PagosScreen() {
 
   const confirmDelete = () => {
     if (selectedCard === null) return;
-    setCards((prev) => prev.filter((c) => c.id !== selectedCard.id));
+    deleteCard(selectedCard.id);
     setDeleteModalVisible(false);
     setSelectedCard(null);
   };
 
-  const noOp = (): void => {
-    /* placeholder until corresponding flow is built */
+  const handleEditDefaultCard = () => {
+    if (defaultCard === null) return;
+    router.push({
+      pathname: '/(tabs)/editar-tarjeta',
+      params: { cardId: defaultCard.id },
+    });
   };
 
   return (
@@ -221,7 +223,11 @@ export default function PagosScreen() {
           </View>
 
           {defaultCard !== null ? (
-            <PaymentCardDisplay card={defaultCard} variant="large" onEditPress={noOp} />
+            <PaymentCardDisplay
+              card={defaultCard}
+              variant="large"
+              onEditPress={handleEditDefaultCard}
+            />
           ) : null}
 
           {otherCards.map((card) => (

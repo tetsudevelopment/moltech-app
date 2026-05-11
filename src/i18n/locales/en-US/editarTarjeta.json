@@ -1,0 +1,45 @@
+{
+  "header": {
+    "back": "Back",
+    "title": "Edit card",
+    "notifications": "Notifications"
+  },
+  "title": "Edit card",
+  "subtitle": "Update the alias or set this card as the default.",
+  "fields": {
+    "aliasLabel": "Card alias",
+    "aliasPlaceholder": "e.g. My personal card",
+    "aliasHint": "Optional. Helps you recognize it at a glance.",
+    "defaultToggleLabel": "Set as default",
+    "defaultToggleHint": "This is your current default card."
+  },
+  "actions": {
+    "save": "Save changes",
+    "delete": "Delete card"
+  },
+  "errors": {
+    "aliasTooLong": "Alias cannot be longer than 50 characters."
+  },
+  "discardModal": {
+    "title": "Discard changes?",
+    "message": "You have unsaved changes. If you leave now, they will be lost.",
+    "discard": "Discard",
+    "keepEditing": "Keep editing"
+  },
+  "deleteModal": {
+    "title": "Delete this card?",
+    "message": "This action cannot be undone.",
+    "confirm": "Delete",
+    "cancel": "Cancel"
+  },
+  "successModal": {
+    "title": "Card updated",
+    "message": "Your changes were saved successfully.",
+    "ok": "OK"
+  },
+  "notFound": {
+    "title": "Card not found",
+    "description": "We couldn't find information for this card.",
+    "back": "Back to Payments"
+  }
+}

@@ -9,6 +9,13 @@ export interface PaymentMethod {
   anioVencimiento: number;
   esPredeterminada: boolean;
   tokenPasarela: string;
+  /**
+   * Optional human-readable label set from the Edit Card screen
+   * (e.g. "Mi tarjeta personal"). `| undefined` is explicit so
+   * updateCard can pass `{ alias: undefined }` to clear it under
+   * exactOptionalPropertyTypes.
+   */
+  alias?: string | undefined;
 }
 
 export const MOCK_PAYMENT_METHODS: PaymentMethod[] = [
