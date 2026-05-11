@@ -95,9 +95,15 @@ export default function ForgotPasswordResetScreen() {
 
   const handleSuccessClose = () => {
     setSuccessVisible(false);
-    // Replace so the Forgot flow cannot be reached with the back button
-    // once the password has actually changed. Email travels as a param
-    // so Login can pre-fill the field.
+    // dismissAll() pops the entire forgot-password sub-stack
+    // (Pantalla 1 + 2 + 3) before replace() lands the user on Login.
+    // Without dismissAll, the previous screens stay in the stack and
+    // the Android hardware back button on Login walks the user back
+    // through a flow they already completed. canDismiss guards
+    // against calling dismissAll when the stack is already at base.
+    if (router.canDismiss()) {
+      router.dismissAll();
+    }
     router.replace({
       pathname: '/(auth)/login',
       params: { email: safeEmail },

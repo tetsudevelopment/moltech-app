@@ -101,10 +101,15 @@ export function OtpInput({ value, onChange, length = 6, autoFocus = true, error 
             onKeyPress={(event) => handleKeyPress(index, event)}
             keyboardType="number-pad"
             inputMode="numeric"
-            // maxLength=1 doesn't break paste because RN delivers the
-            // full pasted string to onChangeText before clipping; we
-            // still need it so the visible box renders a single char.
-            maxLength={1}
+            // maxLength = total OTP length (not 1). On Android,
+            // maxLength={1} truncates pasted text BEFORE onChangeText
+            // fires, killing the paste path entirely. Allowing up to
+            // `length` lets the full pasted string reach
+            // handleChangeText, which then distributes the digits
+            // across the boxes. The visible character per box stays
+            // at one because `value={value[index] ?? ''}` is
+            // controlled and slices to a single char on re-render.
+            maxLength={length}
             textContentType="oneTimeCode"
             accessibilityLabel={t('screen2.otpAccessibilityLabel', {
               position: index + 1,
