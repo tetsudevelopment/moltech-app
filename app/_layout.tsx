@@ -214,6 +214,12 @@ export default function RootLayout() {
   );
 }
 
+// Routes that should be reachable without an active session. Useful
+// for legal screens, public FAQ, marketing pages, etc. Add new public
+// route segments here as the app grows — the auth guard below checks
+// against this set before redirecting unauthenticated users to login.
+const PUBLIC_ROUTES = new Set<string>(['politica-privacidad']);
+
 // Auth gating: redirects between the (auth) group and the authenticated app
 // based on the persisted session. Lives inside QueryClientProvider so it can
 // consume useStoredSession.
@@ -228,9 +234,10 @@ function RootNavigator() {
     if (session.isLoading) return;
 
     const inAuthGroup = segments[0] === '(auth)';
+    const isPublicRoute = PUBLIC_ROUTES.has(segments[0] ?? '');
     const hasSession = Boolean(session.data);
 
-    if (!hasSession && !inAuthGroup) {
+    if (!hasSession && !inAuthGroup && !isPublicRoute) {
       router.replace('/(auth)/login');
     } else if (hasSession && inAuthGroup) {
       router.replace('/(tabs)/escanear');
