@@ -10,6 +10,7 @@ import type configurarAlquilerEsCO from './locales/es-CO/configurarAlquiler.json
 import type devolverPowerbankEsCO from './locales/es-CO/devolverPowerbank.json';
 import type editarPerfilEsCO from './locales/es-CO/editarPerfil.json';
 import type escanearEsCO from './locales/es-CO/escanear.json';
+import type forgotPasswordEsCO from './locales/es-CO/forgotPassword.json';
 import type homeEsCO from './locales/es-CO/home.json';
 import type pagosEsCO from './locales/es-CO/pagos.json';
 import type perfilEsCO from './locales/es-CO/perfil.json';
@@ -57,6 +58,7 @@ declare module 'i18next' {
       cambiarContrasena: typeof cambiarContrasenaEsCO;
       rentalDetail: typeof rentalDetailEsCO;
       politicaPrivacidad: typeof politicaPrivacidadEsCO;
+      forgotPassword: typeof forgotPasswordEsCO;
     };
   }
 }

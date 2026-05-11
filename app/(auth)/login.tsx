@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowRight, Lock, User } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -38,6 +38,13 @@ export default function LoginScreen() {
   const router = useRouter();
   const login = useLogin();
 
+  // Pre-filled email when the user lands here from the Forgot Password
+  // success flow. Undefined for the regular login entry, in which case
+  // the field stays empty. Read once at mount; subsequent param
+  // changes are ignored because the form already has its defaultValues
+  // committed by then.
+  const { email: prefilledEmail } = useLocalSearchParams<{ email?: string }>();
+
   const resolver = useMemo(() => {
     const schema = z.object({
       email: z.email({ message: t('login.email.error', { ns: 'auth' }) }),
@@ -52,7 +59,10 @@ export default function LoginScreen() {
     formState: { errors },
   } = useForm<LoginForm>({
     resolver,
-    defaultValues: { email: '', password: '' },
+    defaultValues: {
+      email: typeof prefilledEmail === 'string' ? prefilledEmail : '',
+      password: '',
+    },
     mode: 'onBlur',
   });
 
@@ -119,7 +129,10 @@ export default function LoginScreen() {
             {/* Password label row with forgot link */}
             <View style={styles.passwordLabelRow}>
               <Text style={styles.passwordLabel}>{t('login.password.label', { ns: 'auth' })}</Text>
-              <Pressable onPress={noOp} accessibilityRole="link">
+              <Pressable
+                onPress={() => router.push('/(auth)/forgot-password')}
+                accessibilityRole="link"
+              >
                 <Text style={styles.forgotLink}>{t('login.password.forgot', { ns: 'auth' })}</Text>
               </Pressable>
             </View>
