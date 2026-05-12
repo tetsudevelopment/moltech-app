@@ -43,6 +43,7 @@
   "footer": "SECURE PAYMENT WITH PCI-DSS CERTIFICATION",
   "cardActions": {
     "title": "Card options",
+    "edit": "Edit card",
     "setDefault": "Set as default",
     "delete": "Delete card",
     "cancel": "Cancel"

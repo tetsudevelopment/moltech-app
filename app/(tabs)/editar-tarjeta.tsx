@@ -37,15 +37,26 @@ interface EditCardForm {
 }
 
 export default function EditarTarjetaScreen() {
+  const router = useRouter();
+  const { cardId } = useLocalSearchParams<{ cardId?: string }>();
+
+  if (typeof cardId !== 'string') {
+    return <NotFoundView onBack={() => router.push('/(tabs)/pagos')} />;
+  }
+
+  // Bottom Tabs preserva la pantalla montada; sin remount, useForm
+  // retiene defaultValues del cardId anterior. key={cardId} fuerza
+  // estado limpio al cambiar de tarjeta.
+  return <EditarTarjetaContent key={cardId} cardId={cardId} />;
+}
+
+function EditarTarjetaContent({ cardId }: { cardId: string }) {
   const theme = useTheme();
   const styles = createStyles(theme);
   const { t } = useTranslation('editarTarjeta');
   const router = useRouter();
 
-  const { cardId } = useLocalSearchParams<{ cardId?: string }>();
-  const card = usePaymentsStore((state) =>
-    typeof cardId === 'string' ? state.getCardById(cardId) : undefined,
-  );
+  const card = usePaymentsStore((state) => state.getCardById(cardId));
   const updateCard = usePaymentsStore((state) => state.updateCard);
   const deleteCard = usePaymentsStore((state) => state.deleteCard);
   const setDefaultCard = usePaymentsStore((state) => state.setDefaultCard);

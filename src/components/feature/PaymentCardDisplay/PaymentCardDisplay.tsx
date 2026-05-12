@@ -46,6 +46,12 @@ export function PaymentCardDisplay({
           ) : null}
         </View>
 
+        {card.alias !== undefined && card.alias.length > 0 ? (
+          <Text style={styles.aliasLine} numberOfLines={1}>
+            {card.alias}
+          </Text>
+        ) : null}
+
         <View style={styles.numberRow}>
           <Text style={styles.numberMasked}>* * * * * * * * * * * *</Text>
           <Text style={styles.lastFour}>{card.ultimosDigitos}</Text>
@@ -84,6 +90,11 @@ export function PaymentCardDisplay({
         <CreditCard size={20} color={theme.colors.icon.default} />
       </View>
       <View style={styles.info}>
+        {card.alias !== undefined && card.alias.length > 0 ? (
+          <Text style={styles.aliasLine} numberOfLines={1}>
+            {card.alias}
+          </Text>
+        ) : null}
         <Text style={styles.brandLine}>
           {BRAND_LABELS[card.marca]} •••• {card.ultimosDigitos}
         </Text>
@@ -92,6 +103,11 @@ export function PaymentCardDisplay({
           {String(card.anioVencimiento).padStart(2, '0')}
         </Text>
       </View>
+      {card.esPredeterminada ? (
+        <View style={styles.defaultBadge}>
+          <Text style={styles.defaultBadgeText}>{t('default')}</Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -131,6 +147,10 @@ function createLargeStyles(theme: Theme) {
       ...theme.typography.label.sm,
       color: theme.colors.text.inverse,
       letterSpacing: 0.5,
+    },
+    aliasLine: {
+      ...theme.typographyVariants.bodyLgSemibold,
+      color: theme.colors.text.inverse,
     },
     numberRow: {
       flexDirection: 'row',
@@ -205,13 +225,30 @@ function createCompactStyles(theme: Theme) {
       justifyContent: 'center',
     },
     info: { flex: 1, gap: 2 },
-    brandLine: {
+    aliasLine: {
       ...theme.typographyVariants.bodyMdSemibold,
+      color: theme.colors.text.primary,
+    },
+    brandLine: {
+      ...theme.typography.body.sm,
+      fontFamily: theme.fontFamily.semibold,
       color: theme.colors.text.primary,
     },
     expiryLine: {
       ...theme.typography.body.sm,
       color: theme.colors.text.secondary,
+    },
+    defaultBadge: {
+      flexShrink: 0,
+      backgroundColor: theme.colors.bg.brand,
+      paddingHorizontal: theme.spacing[2],
+      paddingVertical: 2,
+      borderRadius: theme.radii.full,
+    },
+    defaultBadgeText: {
+      ...theme.typography.label.sm,
+      color: theme.colors.text.inverse,
+      letterSpacing: 0.5,
     },
   });
 }
