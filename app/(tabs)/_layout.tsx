@@ -32,7 +32,8 @@ export default function TabsLayout() {
     segments.includes('soporte-tecnico') ||
     segments.includes('cambiar-contrasena') ||
     (isOnSharedRentalRoute && fromPerfil);
-  const isOnInicioSubscreen = isOnSharedRentalRoute && fromInicio;
+  const isOnInicioSubscreen =
+    (isOnSharedRentalRoute && fromInicio) || segments.includes('notificaciones');
   // Same pattern for Escanear: the rental-checkout flow (configurar-alquiler →
   // recibo) is reached from a marker tap inside Escanear, so the Escanear tab
   // stays visually active throughout the flow.
@@ -237,6 +238,14 @@ export default function TabsLayout() {
         name="recibo-final"
         options={{
           // Sub-screen reached after the return scan completes.
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="notificaciones"
+        options={{
+          // Sub-screen reached from the bell in tab-root headers.
+          // Stays under the Inicio tab visually (see isOnInicioSubscreen).
           href: null,
         }}
       />

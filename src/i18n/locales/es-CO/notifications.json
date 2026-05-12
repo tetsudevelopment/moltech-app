@@ -1,0 +1,53 @@
+{
+  "title": "Notificaciones",
+  "header": {
+    "back": "Volver",
+    "markAllRead": "Marcar todas como leídas"
+  },
+  "empty": {
+    "title": "No tienes notificaciones",
+    "subtitle": "Te avisaremos cuando haya novedades"
+  },
+  "types": {
+    "rental_started": {
+      "title": "Alquiler iniciado",
+      "message": "Comenzó tu alquiler en {{stationName}}."
+    },
+    "rental_completed": {
+      "title": "Alquiler finalizado",
+      "message": "Devolviste el powerbank en {{stationName}}. ¡Gracias!"
+    },
+    "rental_cancelled": {
+      "title": "Alquiler cancelado",
+      "message": "Tu alquiler fue cancelado. No se realizó ningún cobro."
+    },
+    "payment_success": {
+      "title": "Cobro exitoso",
+      "message": "Se procesó el pago de {{amount}} por tu alquiler."
+    },
+    "payment_card_added": {
+      "title": "Tarjeta agregada",
+      "message": "Agregaste una tarjeta terminada en {{last4}} a tu cuenta."
+    },
+    "payment_failed": {
+      "title": "Cobro fallido",
+      "message": "No pudimos procesar tu pago. Verifica tu tarjeta e intenta de nuevo."
+    },
+    "promo": {
+      "discount": {
+        "title": "¡20% de descuento esta semana!",
+        "message": "Alquila en cualquier estación y obtén 20% off hasta el domingo."
+      },
+      "coupon": {
+        "title": "Tu cupón está listo",
+        "message": "Usa el código {{code}} en tu próximo alquiler."
+      }
+    },
+    "system": {
+      "maintenance": {
+        "title": "Mantenimiento programado",
+        "message": "Realizaremos mantenimiento el sábado de 2:00 a 4:00 AM."
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "title": "Notifications",
+  "header": {
+    "back": "Back",
+    "markAllRead": "Mark all as read"
+  },
+  "empty": {
+    "title": "No notifications",
+    "subtitle": "We'll let you know when something happens"
+  },
+  "types": {
+    "rental_started": {
+      "title": "Rental started",
+      "message": "Your rental started at {{stationName}}."
+    },
+    "rental_completed": {
+      "title": "Rental completed",
+      "message": "You returned the powerbank at {{stationName}}. Thanks!"
+    },
+    "rental_cancelled": {
+      "title": "Rental cancelled",
+      "message": "Your rental was cancelled. No charge was made."
+    },
+    "payment_success": {
+      "title": "Payment successful",
+      "message": "Your payment of {{amount}} for the rental was processed."
+    },
+    "payment_card_added": {
+      "title": "Card added",
+      "message": "You added a card ending in {{last4}} to your account."
+    },
+    "payment_failed": {
+      "title": "Payment failed",
+      "message": "We couldn't process your payment. Check your card and try again."
+    },
+    "promo": {
+      "discount": {
+        "title": "20% off this week!",
+        "message": "Rent at any station and get 20% off through Sunday."
+      },
+      "coupon": {
+        "title": "Your coupon is ready",
+        "message": "Use code {{code}} on your next rental."
+      }
+    },
+    "system": {
+      "maintenance": {
+        "title": "Scheduled maintenance",
+        "message": "We'll perform maintenance on Saturday from 2:00 to 4:00 AM."
+      }
+    }
+  }
+}

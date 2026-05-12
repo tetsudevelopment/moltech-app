@@ -1,13 +1,14 @@
 import { useRouter } from 'expo-router';
-import { Bell, CreditCard, History, MapPin, QrCode } from 'lucide-react-native';
+import { CreditCard, History, MapPin, QrCode } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActionCard } from '@/components/feature/ActionCard';
 import { ActiveRentalBanner } from '@/components/feature/ActiveRentalBanner';
 import { HowItWorksSection } from '@/components/feature/HowItWorksSection';
+import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
 import { PromoBanner } from '@/components/feature/PromoBanner';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { useTheme } from '@/hooks/ui/useTheme';
@@ -50,13 +51,7 @@ export default function HomeScreen() {
         <View style={styles.headerSide} />
         <MoltechLogo width={150} height={50} />
         <View style={styles.headerSide}>
-          <Pressable
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel={t('header.notifications')}
-          >
-            <Bell size={24} color={theme.colors.icon.default} />
-          </Pressable>
+          <NotificationBellButton />
         </View>
       </View>
 

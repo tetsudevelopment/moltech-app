@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Bell, ShieldCheck, Star, Trash2, X } from 'lucide-react-native';
+import { Pencil, ShieldCheck, Star, Trash2, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +16,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { z } from 'zod';
 
+import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
 import { PaymentCardDisplay } from '@/components/feature/PaymentCardDisplay';
 import { CreditCardField } from '@/components/forms/CreditCardField';
 import { ExpiryField } from '@/components/forms/ExpiryField';
@@ -196,19 +197,30 @@ export default function PagosScreen() {
     });
   };
 
+  const handleEditFromActions = () => {
+    if (selectedCard === null) return;
+    const { id } = selectedCard;
+    setActionsModalVisible(false);
+    setSelectedCard(null);
+    router.push({ pathname: '/(tabs)/editar-tarjeta', params: { cardId: id } });
+  };
+
+  // Modal title: prefer alias when present so the user knows which
+  // card the actions apply to ("Tarjeta del BBVA" vs "VISA •••• 1234").
+  const actionsModalTitle =
+    selectedCard === null
+      ? t('cardActions.title')
+      : selectedCard.alias !== undefined && selectedCard.alias.length > 0
+        ? selectedCard.alias
+        : `${BRAND_LABELS[selectedCard.marca]} •••• ${selectedCard.ultimosDigitos}`;
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <View style={styles.headerSide} />
         <MoltechLogo width={150} height={50} />
         <View style={styles.headerSide}>
-          <Pressable
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel={t('header.notifications')}
-          >
-            <Bell size={24} color={theme.colors.icon.default} />
-          </Pressable>
+          <NotificationBellButton />
         </View>
       </View>
 
@@ -335,9 +347,18 @@ export default function PagosScreen() {
           setActionsModalVisible(false);
           setSelectedCard(null);
         }}
-        title={t('cardActions.title')}
+        title={actionsModalTitle}
       >
         <View style={styles.actionsList}>
+          <Pressable
+            onPress={handleEditFromActions}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.actionItem, pressed && styles.actionItemPressed]}
+          >
+            <Pencil size={20} color={theme.colors.icon.default} />
+            <Text style={styles.actionItemText}>{t('cardActions.edit')}</Text>
+          </Pressable>
+
           {selectedCard !== null && !selectedCard.esPredeterminada ? (
             <Pressable
               onPress={handleSetDefault}

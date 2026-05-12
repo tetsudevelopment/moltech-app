@@ -14,6 +14,7 @@ import editarTarjetaEnUS from './locales/en-US/editarTarjeta.json';
 import escanearEnUS from './locales/en-US/escanear.json';
 import forgotPasswordEnUS from './locales/en-US/forgotPassword.json';
 import homeEnUS from './locales/en-US/home.json';
+import notificationsEnUS from './locales/en-US/notifications.json';
 import pagosEnUS from './locales/en-US/pagos.json';
 import perfilEnUS from './locales/en-US/perfil.json';
 import politicaPrivacidadEnUS from './locales/en-US/politicaPrivacidad.json';
@@ -37,6 +38,7 @@ import editarTarjetaEsCO from './locales/es-CO/editarTarjeta.json';
 import escanearEsCO from './locales/es-CO/escanear.json';
 import forgotPasswordEsCO from './locales/es-CO/forgotPassword.json';
 import homeEsCO from './locales/es-CO/home.json';
+import notificationsEsCO from './locales/es-CO/notifications.json';
 import pagosEsCO from './locales/es-CO/pagos.json';
 import perfilEsCO from './locales/es-CO/perfil.json';
 import politicaPrivacidadEsCO from './locales/es-CO/politicaPrivacidad.json';
@@ -59,6 +61,7 @@ export const resources = {
     escanear: escanearEsCO,
     perfil: perfilEsCO,
     home: homeEsCO,
+    notifications: notificationsEsCO,
     pagos: pagosEsCO,
     scanCard: scanCardEsCO,
     rentalHistory: rentalHistoryEsCO,
@@ -84,6 +87,7 @@ export const resources = {
     escanear: escanearEnUS,
     perfil: perfilEnUS,
     home: homeEnUS,
+    notifications: notificationsEnUS,
     pagos: pagosEnUS,
     scanCard: scanCardEnUS,
     rentalHistory: rentalHistoryEnUS,
@@ -116,6 +120,7 @@ void i18n.use(initReactI18next).init({
     'escanear',
     'perfil',
     'home',
+    'notifications',
     'pagos',
     'scanCard',
     'rentalHistory',

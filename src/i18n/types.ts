@@ -13,6 +13,7 @@ import type editarTarjetaEsCO from './locales/es-CO/editarTarjeta.json';
 import type escanearEsCO from './locales/es-CO/escanear.json';
 import type forgotPasswordEsCO from './locales/es-CO/forgotPassword.json';
 import type homeEsCO from './locales/es-CO/home.json';
+import type notificationsEsCO from './locales/es-CO/notifications.json';
 import type pagosEsCO from './locales/es-CO/pagos.json';
 import type perfilEsCO from './locales/es-CO/perfil.json';
 import type politicaPrivacidadEsCO from './locales/es-CO/politicaPrivacidad.json';
@@ -43,6 +44,7 @@ declare module 'i18next' {
       escanear: typeof escanearEsCO;
       perfil: typeof perfilEsCO;
       home: typeof homeEsCO;
+      notifications: typeof notificationsEsCO;
       pagos: typeof pagosEsCO;
       scanCard: typeof scanCardEsCO;
       rentalHistory: typeof rentalHistoryEsCO;

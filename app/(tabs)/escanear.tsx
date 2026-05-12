@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
-import { Bell } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
 import { PromoBanner } from '@/components/feature/PromoBanner';
 import { StationBottomSheet } from '@/components/feature/StationBottomSheet';
 import { WhatsAppButton } from '@/components/feature/WhatsAppButton';
@@ -142,9 +142,7 @@ export default function EscanearScreen() {
         <View style={styles.headerSide} />
         <MoltechLogo width={150} height={50} />
         <View style={styles.headerSide}>
-          <Pressable hitSlop={12} accessibilityRole="button" accessibilityLabel="Notificaciones">
-            <Bell size={24} color={theme.colors.icon.default} />
-          </Pressable>
+          <NotificationBellButton />
         </View>
       </View>
 

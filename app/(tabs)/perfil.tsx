@@ -1,6 +1,5 @@
 import { useRouter } from 'expo-router';
 import {
-  Bell,
   ContactRound,
   CreditCard,
   FileText,
@@ -12,9 +11,10 @@ import {
 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
 import { ProfileMenuItem } from '@/components/feature/ProfileMenuItem';
 import { Avatar } from '@/components/ui/Avatar';
 import { Modal } from '@/components/ui/Modal';
@@ -68,9 +68,7 @@ export default function PerfilScreen() {
       <View style={styles.header}>
         <View style={styles.headerSide} />
         <View style={styles.headerSide}>
-          <Pressable hitSlop={12} accessibilityRole="button" accessibilityLabel="Notificaciones">
-            <Bell size={24} color={theme.colors.icon.default} />
-          </Pressable>
+          <NotificationBellButton />
         </View>
       </View>
 
