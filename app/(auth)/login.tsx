@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowRight, Lock, User } from 'lucide-react-native';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import {
@@ -20,6 +20,7 @@ import { ApiError } from '@/api/error';
 import { PasswordField } from '@/components/forms/PasswordField';
 import { TextField } from '@/components/forms/TextField';
 import { FacebookIcon, GoogleIcon } from '@/components/ui/icons';
+import { Modal } from '@/components/ui/Modal';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { useLogin } from '@/queries/auth.queries';
@@ -74,8 +75,23 @@ export default function LoginScreen() {
     void handleSubmit(onSubmit)();
   };
 
-  // Placeholder handlers — visual only until corresponding flows are built.
-  const noOp = () => {};
+  // Social login is not implemented yet. Tapping the Google/Facebook
+  // buttons opens an informational modal. Two separate states (visible
+  // boolean + provider name) avoid an empty interpolation flash during
+  // the Modal's fade-out animation: collapsing both into a nullable
+  // provider would re-render the message with `provider: null` while
+  // the modal is still on screen fading out.
+  const [comingSoonVisible, setComingSoonVisible] = useState(false);
+  const [comingSoonProvider, setComingSoonProvider] = useState<'Google' | 'Facebook'>('Google');
+
+  const handleShowComingSoon = (provider: 'Google' | 'Facebook') => {
+    setComingSoonProvider(provider);
+    setComingSoonVisible(true);
+  };
+
+  const handleCloseComingSoon = () => {
+    setComingSoonVisible(false);
+  };
 
   const navigateToRegister = () => {
     router.push('/(auth)/register');
@@ -188,7 +204,7 @@ export default function LoginScreen() {
           {/* SOCIAL BUTTONS */}
           <View style={styles.socialRow}>
             <Pressable
-              onPress={noOp}
+              onPress={() => handleShowComingSoon('Google')}
               accessibilityRole="button"
               accessibilityLabel={t('login.google', { ns: 'auth' })}
               style={styles.googleButton}
@@ -198,7 +214,7 @@ export default function LoginScreen() {
             </Pressable>
 
             <Pressable
-              onPress={noOp}
+              onPress={() => handleShowComingSoon('Facebook')}
               accessibilityRole="button"
               accessibilityLabel={t('login.facebook', { ns: 'auth' })}
               style={styles.facebookButton}
@@ -209,6 +225,20 @@ export default function LoginScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <Modal
+        visible={comingSoonVisible}
+        onClose={handleCloseComingSoon}
+        title={t('login.comingSoon.title', { ns: 'auth' })}
+        message={t('login.comingSoon.message', {
+          ns: 'auth',
+          provider: comingSoonProvider,
+        })}
+        primaryAction={{
+          label: t('login.comingSoon.action', { ns: 'auth' }),
+          onPress: handleCloseComingSoon,
+        }}
+      />
     </SafeAreaView>
   );
 }
