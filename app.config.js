@@ -16,12 +16,6 @@ const config = ({ config: existingConfig }) => {
       edgeToEdgeEnabled: true,
       predictiveBackGestureEnabled: false,
       package: 'com.moltech.app',
-      // TEMPORARY: foregroundImage reuses icon.png (which already has a
-      // white background) on top of a white adaptiveIcon background.
-      // Android's circular/squircle mask will render acceptably but the
-      // logo edges will read flat. Replace foregroundImage with a
-      // dedicated adaptive-icon asset (transparent PNG, symbol only) as
-      // soon as it is available.
       adaptiveIcon: {
         foregroundImage: './assets/images/icon.png',
         backgroundColor: '#FFFFFF',
@@ -38,6 +32,15 @@ const config = ({ config: existingConfig }) => {
     },
     plugins: [
       'expo-router',
+      [
+        'expo-splash-screen',
+        {
+          image: './assets/images/splash.png',
+          imageWidth: 320,
+          resizeMode: 'contain',
+          backgroundColor: '#FFFFFF',
+        },
+      ],
       'expo-secure-store',
       '@sentry/react-native',
       [
