@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Bell, Clock, CreditCard, MapPin, TriangleAlert } from 'lucide-react-native';
+import { ArrowLeft, Clock, CreditCard, MapPin, TriangleAlert } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CouponInput } from '@/components/feature/CouponInput';
 import { HourSelector } from '@/components/feature/HourSelector';
+import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
 import { PaymentCardDisplay } from '@/components/feature/PaymentCardDisplay';
 import { Modal } from '@/components/ui/Modal';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
@@ -100,14 +101,7 @@ export default function ConfigurarAlquilerScreen() {
         <View style={styles.logoBox}>
           <MoltechLogo width={120} height={36} />
         </View>
-        <Pressable
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel={t('header.notifications')}
-          style={styles.iconButton}
-        >
-          <Bell size={24} color={theme.colors.icon.default} />
-        </Pressable>
+        <NotificationBellButton />
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>

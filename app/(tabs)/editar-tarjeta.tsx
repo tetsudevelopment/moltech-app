@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Bell, CreditCard, Trash2 } from 'lucide-react-native';
+import { ArrowLeft, CreditCard, Trash2 } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { z } from 'zod';
 
+import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
 import { PaymentCardDisplay } from '@/components/feature/PaymentCardDisplay';
 import { TextField } from '@/components/forms/TextField';
 import { Modal } from '@/components/ui/Modal';
@@ -169,14 +170,7 @@ function EditarTarjetaContent({ cardId }: { cardId: string }) {
         <View style={styles.logoBox}>
           <MoltechLogo width={120} height={36} />
         </View>
-        <Pressable
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel={t('header.notifications')}
-          style={styles.iconButton}
-        >
-          <Bell size={24} color={theme.colors.icon.default} />
-        </Pressable>
+        <NotificationBellButton />
       </View>
 
       <KeyboardAvoidingView

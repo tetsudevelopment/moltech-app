@@ -13,11 +13,11 @@ const ICON_SIZE = 24;
 const TOUCH_SIZE = 40;
 
 /**
- * Header bell button used on the 4 tab roots (Inicio, Escanear, Pagos,
- * Perfil). Reads unreadCount directly from the notifications store and
- * navigates to /notificaciones on press. Sub-screens still use the
- * inline lucide Bell as decoration; replacing all 15 inline bells was
- * out of scope for Bloque 43.
+ * Header bell button used on every screen that exposes a notifications
+ * entry point — the 4 tab roots (Inicio, Escanear, Pagos, Perfil) and
+ * all tab sub-screens (perfil edit, payments edit, support, rentals,
+ * receipts, password change, etc.). Reads unreadCount directly from
+ * the notifications store and navigates to /notificaciones on press.
  */
 export function NotificationBellButton() {
   const theme = useTheme();

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Bell, MessageCircle } from 'lucide-react-native';
+import { ArrowLeft, MessageCircle } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -15,6 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FaqItem } from '@/components/feature/FaqItem';
+import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { MOLTECH_WHATSAPP_NUMBER } from '@/constants/business/support';
 import { FAQS } from '@/data/faqs';
@@ -83,14 +84,7 @@ export default function SoporteTecnicoScreen() {
         <View style={styles.logoBox}>
           <MoltechLogo width={120} height={36} />
         </View>
-        <Pressable
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel={t('header.notifications')}
-          style={styles.iconButton}
-        >
-          <Bell size={24} color={theme.colors.icon.default} />
-        </Pressable>
+        <NotificationBellButton />
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>

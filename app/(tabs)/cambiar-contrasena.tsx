@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Bell } from 'lucide-react-native';
+import { ArrowLeft } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
 import { PasswordStrengthChecks } from '@/components/feature/PasswordStrengthChecks';
 import { PasswordField } from '@/components/forms/PasswordField';
 import { Modal } from '@/components/ui/Modal';
@@ -138,14 +139,7 @@ export default function CambiarContrasenaScreen() {
         <View style={styles.logoBox}>
           <MoltechLogo width={120} height={36} />
         </View>
-        <Pressable
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel={t('header.notifications')}
-          style={styles.iconButton}
-        >
-          <Bell size={24} color={theme.colors.icon.default} />
-        </Pressable>
+        <NotificationBellButton />
       </View>
 
       <KeyboardAvoidingView

@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   BatteryCharging,
-  Bell,
   Check,
   Clock,
   Map as MapIcon,
@@ -13,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { MOCK_STATIONS } from '@/data/stations';
 import { useTheme } from '@/hooks/ui/useTheme';
@@ -96,13 +96,7 @@ export default function ReciboScreen() {
           <MoltechLogo width={120} height={36} />
         </View>
         <View style={styles.headerSide}>
-          <Pressable
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel={t('header.notifications')}
-          >
-            <Bell size={24} color={theme.colors.icon.default} />
-          </Pressable>
+          <NotificationBellButton />
         </View>
       </View>
 

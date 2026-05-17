@@ -1,7 +1,6 @@
 import { useRouter } from 'expo-router';
 import {
   BatteryCharging,
-  Bell,
   Clock,
   Home,
   RotateCcw,
@@ -13,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { useTheme } from '@/hooks/ui/useTheme';
@@ -78,13 +78,7 @@ export default function AlquilerActivoScreen() {
             <MoltechLogo width={120} height={36} />
           </View>
           <View style={styles.headerSide}>
-            <Pressable
-              hitSlop={12}
-              accessibilityRole="button"
-              accessibilityLabel={t('header.notifications')}
-            >
-              <Bell size={24} color={theme.colors.icon.default} />
-            </Pressable>
+            <NotificationBellButton />
           </View>
         </View>
 
@@ -126,13 +120,7 @@ export default function AlquilerActivoScreen() {
           <MoltechLogo width={120} height={36} />
         </View>
         <View style={styles.headerSide}>
-          <Pressable
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel={t('header.notifications')}
-          >
-            <Bell size={24} color={theme.colors.icon.default} />
-          </Pressable>
+          <NotificationBellButton />
         </View>
       </View>
 

@@ -1,5 +1,5 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Bell } from 'lucide-react-native';
+import { ArrowLeft } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
 import { RentalListItem } from '@/components/feature/RentalListItem';
 import { TotalConsumedCard } from '@/components/feature/TotalConsumedCard';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
@@ -167,14 +168,7 @@ export default function RentalHistoryScreen() {
         <View style={styles.logoBox}>
           <MoltechLogo width={120} height={36} />
         </View>
-        <Pressable
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel={t('header.notifications')}
-          style={styles.iconButton}
-        >
-          <Bell size={24} color={theme.colors.icon.default} />
-        </Pressable>
+        <NotificationBellButton />
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>

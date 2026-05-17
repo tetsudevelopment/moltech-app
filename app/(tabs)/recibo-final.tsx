@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
-import { BatteryCharging, Bell, Check, Clock, MapPin, Wallet } from 'lucide-react-native';
+import { BatteryCharging, Check, Clock, MapPin, Wallet } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
 import { Modal } from '@/components/ui/Modal';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
@@ -181,9 +182,7 @@ export default function ReciboFinalScreen() {
           <MoltechLogo width={120} height={36} />
         </View>
         <View style={styles.headerSide}>
-          <Pressable hitSlop={12} accessibilityRole="button" accessibilityLabel="Notificaciones">
-            <Bell size={24} color={theme.colors.icon.default} />
-          </Pressable>
+          <NotificationBellButton />
         </View>
       </View>
 

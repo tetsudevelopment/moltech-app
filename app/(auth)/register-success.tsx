@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Bell, MailCheck, Shield } from 'lucide-react-native';
+import { MailCheck, Shield } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -33,15 +33,7 @@ export default function RegisterSuccessScreen() {
         <View style={styles.logoBox}>
           <MoltechLogo width={120} height={36} />
         </View>
-        <View style={styles.headerSide}>
-          <Pressable
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel={t('header.notifications')}
-          >
-            <Bell size={24} color={theme.colors.icon.default} />
-          </Pressable>
-        </View>
+        <View style={styles.headerSide} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>

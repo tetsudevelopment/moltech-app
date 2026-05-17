@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ArrowLeft, Bell, Camera, IdCard, Lock, Mail } from 'lucide-react-native';
+import { ArrowLeft, Camera, IdCard, Lock, Mail } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
 import { PhoneField } from '@/components/forms/PhoneField';
 import { TextField } from '@/components/forms/TextField';
 import { Avatar } from '@/components/ui/Avatar';
@@ -136,13 +137,7 @@ export default function EditarPerfilScreen() {
           <MoltechLogo width={120} height={36} />
         </View>
         <View style={styles.headerSide}>
-          <Pressable
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel={t('header.notifications')}
-          >
-            <Bell size={24} color={theme.colors.icon.default} />
-          </Pressable>
+          <NotificationBellButton />
         </View>
       </View>
 
