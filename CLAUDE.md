@@ -94,3 +94,14 @@ Query keys come from a centralized factory in `src/queries/query-keys.ts` — ne
 - **The docs are versioned and changes go in their own PR.** Per the docs themselves: don't modify `ARCHITECTURE.md` / `SECURITY.md` / etc. "in passing" alongside a feature change. If a code change requires breaking a documented rule, update the doc first.
 - **Database changes** live in `database/` as new SQL migration files; `moltech_schema_v2.sql` is the current head. Mirror any schema change in the corresponding DBML.
 - **Skills in `skills/instalables/`** are pre-built `.skill` archives a developer installs into their Claude Code; the editable source is in `skills/docs/skill-*.md`. If asked to update a skill, edit the markdown source — do not try to edit the binary `.skill` file directly.
+
+## Eficiencia operativa (cómo trabajar, no qué construir)
+
+- **Lee solo lo que necesitas.** No abras `docs/ARCHITECTURE.md` completo si la tarea es agregar un campo a un formulario; usa Grep para encontrar lo específico.
+- **No re-leas docs ya cargados en contexto.** Si en este turno ya viste `SECURITY.md`, no lo vuelvas a leer en el siguiente turno.
+- **Agrupa edits.** Prefiere un cambio grande coherente sobre 10 edits incrementales del mismo archivo.
+- **No verifiques tu propio output con `cat`/`ls` después de escribir.** Confía en el resultado del tool Edit/Write.
+- **No corras lints/tests después de cada archivo.** Córrelos al final, una sola vez, cuando termines la tarea completa.
+- **Comandos Bash simples.** No uses `cd ... && comando` ni redirección `>` a archivos absolutos ni `&` para background — disparan prompts de seguridad. Usa el parámetro `cwd` del tool Bash.
+- **Si no estás seguro de algo del spec, pregunta al usuario en una sola frase** en vez de leer 3 docs para inferirlo.
+- **Antes de tareas grandes, propón un plan corto** (3-5 pasos) y espera OK. Evita rehacer trabajo.
