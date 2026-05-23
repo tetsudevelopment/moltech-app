@@ -11,6 +11,7 @@ const config = ({ config: existingConfig }) => {
     newArchEnabled: true,
     ios: {
       supportsTablet: true,
+      bundleIdentifier: 'com.moltech.app',
     },
     android: {
       edgeToEdgeEnabled: true,
@@ -56,6 +57,7 @@ const config = ({ config: existingConfig }) => {
             'MOLTECH necesita tu ubicación para mostrarte estaciones cercanas.',
         },
       ],
+      '@react-native-google-signin/google-signin',
     ],
     experiments: {
       typedRoutes: true,

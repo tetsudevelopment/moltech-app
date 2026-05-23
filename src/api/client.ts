@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 
 import { env } from '@/config/env';
 import { secureStorage } from '@/storage/secure.storage';
+import { toSnakeCase } from '@/utils/case';
 
 import { attachRefreshInterceptor } from './interceptors/refresh.interceptor';
 import { attachResponseInterceptor } from './interceptors/response.interceptor';
@@ -63,6 +64,20 @@ apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) =>
 
   const deviceId = await secureStorage.getOrCreateDeviceId();
   config.headers.set('X-Device-Id', deviceId);
+
+  // Convert request body keys from camelCase (mobile + contract) to snake_case
+  // (what the backend accepts). Symmetric to the response interceptor that
+  // does the inverse on incoming payloads. Applied only when the body is a
+  // plain object — FormData, Blob, ArrayBuffer, etc. pass through untouched.
+  if (
+    config.data !== null &&
+    typeof config.data === 'object' &&
+    !Array.isArray(config.data) &&
+    !(config.data instanceof FormData) &&
+    Object.getPrototypeOf(config.data) === Object.prototype
+  ) {
+    config.data = toSnakeCase(config.data);
+  }
 
   return config;
 });

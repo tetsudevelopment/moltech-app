@@ -7,23 +7,25 @@ import * as Crypto from 'expo-crypto';
  * Used by handlers to persist mock state across requests within a single
  * app session. Resets when the app reloads.
  *
- * Currently models the 'usuarios' table (subset for v1 — see
- * database/moltech_dbdiagram.dbml).
+ * Mirrors the back's public user shape (English snake_case on the wire
+ * → camelCase here, since handlers respond in camelCase and the request
+ * interceptor handles the back-and-forth). See moltech_api UsersController.
  */
 
 const factoryInstance = factory({
   user: {
     id: primaryKey(() => Crypto.randomUUID()),
-    nombres: String,
-    apellidos: String,
+    firstName: String,
+    lastName: String,
     email: nullable(String),
-    telefono: nullable(String),
+    phone: nullable(String),
     passwordHash: String, // mock: stored as plaintext for assertion convenience
-    emailVerificado: Boolean,
-    telefonoVerificado: Boolean,
-    estado: String, // 'activo' | 'suspendido' | 'inactivo'
-    authProvider: String, // 'email' | 'google' | 'facebook' | 'apple'
-    fechaRegistro: String, // ISO 8601
+    emailVerified: Boolean,
+    phoneVerified: Boolean,
+    status: String, // 'active' | 'suspended' | 'inactive' | 'pending_verification'
+    authProvider: String, // 'email' | 'google' | 'facebook'
+    role: String, // 'user' | 'admin' | 'superadmin'
+    createdAt: String, // ISO 8601
   },
 });
 

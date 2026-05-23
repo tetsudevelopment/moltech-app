@@ -155,9 +155,9 @@ function ActiveLayout({
 
   const handleReportProblem = () => {
     const message =
-      user && user.nombres && user.apellidos && user.email
+      user && user.firstName && user.lastName && user.email
         ? t('whatsapp.messageTemplate', {
-            name: `${user.nombres} ${user.apellidos}`,
+            name: `${user.firstName} ${user.lastName}`,
             email: user.email,
             id: shortenRentalId(rental.id),
             date: formatDateTime(rental.startedAt, i18n.language),
@@ -252,9 +252,9 @@ function FinishedLayout({
 
   const handleReportProblem = () => {
     const message =
-      user && user.nombres && user.apellidos && user.email
+      user && user.firstName && user.lastName && user.email
         ? t('whatsapp.messageTemplate', {
-            name: `${user.nombres} ${user.apellidos}`,
+            name: `${user.firstName} ${user.lastName}`,
             email: user.email,
             id: shortenRentalId(rental.id),
             date: formatDateTime(rental.startedAt, i18n.language),

@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { MOCK_USER } from '@/mocks/user';
 import { queryKeys } from '@/queries/query-keys';
 import { authRepository } from '@/repositories/auth.repository';
 
@@ -8,6 +7,7 @@ import type {
   AuthSession,
   LoginInput,
   RegisterInput,
+  RegisterResponse,
   SocialAuthSession,
   SocialLoginInput,
   User,
@@ -47,7 +47,7 @@ export function useLogin() {
 
 export function useRegister() {
   const qc = useQueryClient();
-  return useMutation<AuthSession, Error, RegisterInput>({
+  return useMutation<RegisterResponse, Error, RegisterInput>({
     mutationFn: (input) => authRepository.register(input),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: queryKeys.auth.all });
@@ -55,13 +55,21 @@ export function useRegister() {
   });
 }
 
+/**
+ * Social login mutation.
+ *
+ * Unlike useLogin/useRegister, this hook deliberately does NOT auto-invalidate
+ * the auth query on success. New-user social logins (isNewUser=true) show a
+ * welcome modal before redirecting, and the caller is responsible for
+ * invalidating the session query at the right moment so RootNavigator does
+ * not redirect to /escanear before the user dismisses the modal.
+ *
+ * The tokens + user themselves ARE persisted in SecureStore by the repository
+ * — only the query cache update is deferred.
+ */
 export function useSocialLogin() {
-  const qc = useQueryClient();
   return useMutation<SocialAuthSession, Error, SocialLoginInput>({
     mutationFn: (input) => authRepository.socialLogin(input),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: queryKeys.auth.all });
-    },
   });
 }
 
@@ -80,11 +88,29 @@ export function useLogout() {
 /**
  * Returns the current logged-in user, or null if no session.
  *
- * Currently returns MOCK_USER while USE_LOCAL_MOCK is true. When real
- * backend lands, replace body with useQuery(['me'], () => /me API)
- * keyed off the access token, or persist user in MMKV during login.
+ * Source of truth: the user object persisted in SecureStore at login
+ * (auth.repository.ts → setUser). This is the fast, offline-friendly path.
+ *
+ * TODO(GET /me): when consumers need server-fresh user data (e.g. profile
+ * screen needs the latest email/phone after the user changed them on
+ * another device), wire `authApi.getMe()` here as a background refetch:
+ *
+ *   const stored = useQuery({ queryKey: queryKeys.auth.user(), queryFn:
+ *     () => authRepository.getStoredUser(), staleTime: Infinity });
+ *   const fresh = useQuery({ queryKey: queryKeys.auth.me(), queryFn:
+ *     authApi.getMe, enabled: stored.data !== null, staleTime: 5 * 60_000 });
+ *   return fresh.data ?? stored.data ?? null;
+ *
+ * Backend endpoint already exists at GET /users/me but the response shape
+ * (first_name/last_name/photo_url) does NOT match UserSchema (nombres/
+ * apellidos/...). That contract mismatch needs to be resolved before the
+ * fresh refetch can be safely enabled.
  */
 export function useCurrentUser(): User | null {
-  const session = useStoredSession();
-  return session.data ? MOCK_USER : null;
+  const user = useQuery({
+    queryKey: queryKeys.auth.user(),
+    queryFn: () => authRepository.getStoredUser(),
+    staleTime: Infinity,
+  });
+  return user.data ?? null;
 }

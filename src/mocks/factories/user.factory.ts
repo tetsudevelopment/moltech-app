@@ -3,53 +3,56 @@ import { db } from '@/mocks/db';
 /**
  * Creates a user record in the mock database with reasonable defaults.
  * Override any field via the partial argument.
- *
- * Returns the public user shape (without passwordHash).
  */
 
 interface CreateUserOverrides {
-  nombres?: string;
-  apellidos?: string;
+  firstName?: string;
+  lastName?: string;
   email?: string | null;
-  telefono?: string | null;
+  phone?: string | null;
   passwordHash?: string;
-  emailVerificado?: boolean;
-  telefonoVerificado?: boolean;
-  estado?: string;
+  emailVerified?: boolean;
+  phoneVerified?: boolean;
+  status?: string;
   authProvider?: string;
+  role?: string;
 }
 
 export function createMockUser(overrides: CreateUserOverrides = {}) {
   return db.user.create({
-    nombres: overrides.nombres ?? 'Brayan',
-    apellidos: overrides.apellidos ?? 'Marin',
+    firstName: overrides.firstName ?? 'Brayan',
+    lastName: overrides.lastName ?? 'Marin',
     email: overrides.email ?? 'brayan@moltech.test',
-    telefono: overrides.telefono ?? null,
+    phone: overrides.phone ?? null,
     passwordHash: overrides.passwordHash ?? 'password123',
-    emailVerificado: overrides.emailVerificado ?? true,
-    telefonoVerificado: overrides.telefonoVerificado ?? false,
-    estado: overrides.estado ?? 'activo',
+    emailVerified: overrides.emailVerified ?? true,
+    phoneVerified: overrides.phoneVerified ?? false,
+    status: overrides.status ?? 'active',
     authProvider: overrides.authProvider ?? 'email',
-    fechaRegistro: new Date().toISOString(),
+    role: overrides.role ?? 'user',
+    createdAt: new Date().toISOString(),
   });
 }
 
 /**
- * Strips internal fields (passwordHash) from a user record before
- * sending in API responses. Mirrors what the real backend would do.
+ * Serializes a mock user into the wire shape the real backend emits
+ * (English snake_case). The front's response interceptor will turn
+ * these into camelCase before Zod parsing — exactly the same path as
+ * a real backend response.
  */
 export function toPublicUser(user: ReturnType<typeof createMockUser>) {
   return {
     id: user.id,
-    nombres: user.nombres,
-    apellidos: user.apellidos,
+    first_name: user.firstName,
+    last_name: user.lastName,
     email: user.email,
-    telefono: user.telefono,
-    emailVerificado: user.emailVerificado,
-    telefonoVerificado: user.telefonoVerificado,
-    estado: user.estado,
-    authProvider: user.authProvider,
-    fechaRegistro: user.fechaRegistro,
+    phone: user.phone,
+    email_verified: user.emailVerified,
+    phone_verified: user.phoneVerified,
+    status: user.status,
+    auth_provider: user.authProvider,
+    role: user.role,
+    created_at: user.createdAt,
   };
 }
 
@@ -67,12 +70,12 @@ export function seedDefaultUsers(): void {
     createMockUser({
       email: 'suspended@moltech.test',
       passwordHash: 'password123',
-      estado: 'suspendido',
+      status: 'suspended',
     });
     createMockUser({
       email: 'unverified@moltech.test',
       passwordHash: 'password123',
-      emailVerificado: false,
+      emailVerified: false,
     });
   }
 }

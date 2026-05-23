@@ -1,6 +1,7 @@
 import axios, { type AxiosError, type AxiosInstance, type AxiosResponse } from 'axios';
 
 import { ApiError, ClientErrorCode } from '@/api/error';
+import { toCamelCase } from '@/utils/case';
 import { ApiErrorEnvelopeSchema } from '@/validators/common.schema';
 
 /**
@@ -40,9 +41,11 @@ function unwrapSuccess(response: AxiosResponse): AxiosResponse {
     });
   }
 
-  // Replace response.data with the inner `data` field
-  // so api/endpoints/* can do Schema.parse(response.data) directly.
-  response.data = body.data;
+  // Replace response.data with the inner `data` field, transformed from
+  // snake_case (back convention) to camelCase (mobile + API contract). The
+  // transform happens before Zod parsing so every endpoint validates with
+  // its camelCase schema without per-call massaging.
+  response.data = toCamelCase(body.data);
   return response;
 }
 

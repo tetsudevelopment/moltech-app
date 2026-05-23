@@ -27,6 +27,7 @@
     "title": "Log out?",
     "message": "You'll need to sign in again to use the app.",
     "confirm": "Log out",
+    "confirmLoading": "Logging out...",
     "cancel": "Cancel"
   }
 }

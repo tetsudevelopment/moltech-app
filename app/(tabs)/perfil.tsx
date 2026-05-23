@@ -17,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
 import { ProfileMenuItem } from '@/components/feature/ProfileMenuItem';
 import { Avatar } from '@/components/ui/Avatar';
+import { LoadingOverlay } from '@/components/ui/LoadingOverlay';
 import { Modal } from '@/components/ui/Modal';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { useTheme } from '@/hooks/ui/useTheme';
@@ -50,11 +51,14 @@ export default function PerfilScreen() {
 
   const [logoutModalVisible, setLogoutModalVisible] = useState(false);
 
-  const fullName = user ? `${user.nombres} ${user.apellidos}` : 'Usuario';
-  const initials = user ? getInitials(user.nombres, user.apellidos) : '??';
+  const fullName = user ? `${user.firstName} ${user.lastName}` : 'Usuario';
+  const initials = user ? getInitials(user.firstName, user.lastName) : '??';
   const email = user?.email ?? '';
 
   const handleLogoutConfirm = () => {
+    // Close the confirmation modal immediately and let the LoadingOverlay
+    // take over while the mutation runs. The overlay swallows touches +
+    // hardware back so the user cannot interrupt mid-flight.
     setLogoutModalVisible(false);
     logout.mutate();
   };
@@ -64,121 +68,124 @@ export default function PerfilScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.header}>
-        <View style={styles.headerSide} />
-        <View style={styles.headerSide}>
-          <NotificationBellButton />
-        </View>
-      </View>
-
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <View style={styles.avatarSection}>
-          <Avatar
-            initials={initials}
-            size={100}
-            showEditButton
-            onEditPress={() => router.push('/(tabs)/editar-perfil')}
-          />
-          <Text style={styles.fullName}>{fullName}</Text>
+    <>
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <View style={styles.header}>
+          <View style={styles.headerSide} />
+          <View style={styles.headerSide}>
+            <NotificationBellButton />
+          </View>
         </View>
 
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <View style={styles.cardHeaderIcon}>
-              <ContactRound size={18} color={theme.colors.text.inverse} />
+        <ScrollView contentContainerStyle={styles.scroll}>
+          <View style={styles.avatarSection}>
+            <Avatar
+              initials={initials}
+              size={100}
+              showEditButton
+              onEditPress={() => router.push('/(tabs)/editar-perfil')}
+            />
+            <Text style={styles.fullName}>{fullName}</Text>
+          </View>
+
+          <View style={styles.card}>
+            <View style={styles.cardHeader}>
+              <View style={styles.cardHeaderIcon}>
+                <ContactRound size={18} color={theme.colors.text.inverse} />
+              </View>
+              <Text style={styles.cardHeaderTitle}>{t('contactInfo.title')}</Text>
             </View>
-            <Text style={styles.cardHeaderTitle}>{t('contactInfo.title')}</Text>
+
+            <View style={styles.cardField}>
+              <Text style={styles.cardFieldLabel}>{t('contactInfo.email')}</Text>
+              <Text style={styles.cardFieldValue}>{email}</Text>
+            </View>
+
+            <View style={styles.cardField}>
+              <Text style={styles.cardFieldLabel}>{t('contactInfo.phone')}</Text>
+              <Text style={styles.cardFieldValue}>{HARDCODED_PROFILE.telefono}</Text>
+            </View>
           </View>
 
-          <View style={styles.cardField}>
-            <Text style={styles.cardFieldLabel}>{t('contactInfo.email')}</Text>
-            <Text style={styles.cardFieldValue}>{email}</Text>
+          <View style={[styles.card, styles.cardWithSideBorder]}>
+            <View style={styles.cardHeaderRow}>
+              <Shield size={20} color={theme.colors.icon.default} />
+              <Text style={styles.cardHeaderTitleDark}>{t('security.title')}</Text>
+            </View>
+
+            <PrimaryButton
+              label={t('security.changePassword')}
+              onPress={() => router.push('/(tabs)/cambiar-contrasena')}
+              leftIcon={<RefreshCw size={18} color={theme.colors.text.inverse} strokeWidth={2.5} />}
+            />
           </View>
 
-          <View style={styles.cardField}>
-            <Text style={styles.cardFieldLabel}>{t('contactInfo.phone')}</Text>
-            <Text style={styles.cardFieldValue}>{HARDCODED_PROFILE.telefono}</Text>
+          <View style={styles.statsRow}>
+            <View style={styles.statCard}>
+              <Text style={styles.statValue}>{HARDCODED_PROFILE.alquileresTotales}</Text>
+              <Text style={styles.statLabel}>{t('stats.totalRentals')}</Text>
+            </View>
+            <View style={styles.statCard}>
+              <Text style={styles.statValue}>{HARDCODED_PROFILE.calificacion.toFixed(1)}</Text>
+              <Text style={styles.statLabel}>{t('stats.rating')}</Text>
+            </View>
           </View>
-        </View>
 
-        <View style={[styles.card, styles.cardWithSideBorder]}>
-          <View style={styles.cardHeaderRow}>
-            <Shield size={20} color={theme.colors.icon.default} />
-            <Text style={styles.cardHeaderTitleDark}>{t('security.title')}</Text>
+          <View style={styles.menuCard}>
+            <ProfileMenuItem
+              icon={<History size={20} color={theme.colors.icon.default} />}
+              label={t('menu.rentalHistory')}
+              onPress={() =>
+                router.push({
+                  pathname: '/(tabs)/rental-history',
+                  params: { from: 'perfil' },
+                })
+              }
+            />
+            <ProfileMenuItem
+              icon={<CreditCard size={20} color={theme.colors.icon.default} />}
+              label={t('menu.paymentMethods')}
+              onPress={navigateToPagos}
+            />
+            <ProfileMenuItem
+              icon={<HelpCircle size={20} color={theme.colors.icon.default} />}
+              label={t('menu.support')}
+              onPress={() => router.push('/(tabs)/soporte-tecnico')}
+            />
+            <ProfileMenuItem
+              icon={<FileText size={20} color={theme.colors.icon.default} />}
+              label={t('menu.privacyPolicy')}
+              onPress={() => router.push('/politica-privacidad')}
+            />
+            <ProfileMenuItem
+              icon={<LogOut size={20} color={theme.colors.text.brand} />}
+              label={t('menu.logout')}
+              onPress={() => setLogoutModalVisible(true)}
+              destructive
+              showChevron={false}
+              isLast
+            />
           </View>
+        </ScrollView>
 
-          <PrimaryButton
-            label={t('security.changePassword')}
-            onPress={() => router.push('/(tabs)/cambiar-contrasena')}
-            leftIcon={<RefreshCw size={18} color={theme.colors.text.inverse} strokeWidth={2.5} />}
-          />
-        </View>
-
-        <View style={styles.statsRow}>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{HARDCODED_PROFILE.alquileresTotales}</Text>
-            <Text style={styles.statLabel}>{t('stats.totalRentals')}</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{HARDCODED_PROFILE.calificacion.toFixed(1)}</Text>
-            <Text style={styles.statLabel}>{t('stats.rating')}</Text>
-          </View>
-        </View>
-
-        <View style={styles.menuCard}>
-          <ProfileMenuItem
-            icon={<History size={20} color={theme.colors.icon.default} />}
-            label={t('menu.rentalHistory')}
-            onPress={() =>
-              router.push({
-                pathname: '/(tabs)/rental-history',
-                params: { from: 'perfil' },
-              })
-            }
-          />
-          <ProfileMenuItem
-            icon={<CreditCard size={20} color={theme.colors.icon.default} />}
-            label={t('menu.paymentMethods')}
-            onPress={navigateToPagos}
-          />
-          <ProfileMenuItem
-            icon={<HelpCircle size={20} color={theme.colors.icon.default} />}
-            label={t('menu.support')}
-            onPress={() => router.push('/(tabs)/soporte-tecnico')}
-          />
-          <ProfileMenuItem
-            icon={<FileText size={20} color={theme.colors.icon.default} />}
-            label={t('menu.privacyPolicy')}
-            onPress={() => router.push('/politica-privacidad')}
-          />
-          <ProfileMenuItem
-            icon={<LogOut size={20} color={theme.colors.text.brand} />}
-            label={t('menu.logout')}
-            onPress={() => setLogoutModalVisible(true)}
-            destructive
-            showChevron={false}
-            isLast
-          />
-        </View>
-      </ScrollView>
-
-      <Modal
-        visible={logoutModalVisible}
-        onClose={() => setLogoutModalVisible(false)}
-        title={t('logoutConfirm.title')}
-        message={t('logoutConfirm.message')}
-        primaryAction={{
-          label: t('logoutConfirm.confirm'),
-          onPress: handleLogoutConfirm,
-          variant: 'danger',
-        }}
-        secondaryAction={{
-          label: t('logoutConfirm.cancel'),
-          onPress: () => setLogoutModalVisible(false),
-        }}
-      />
-    </SafeAreaView>
+        <Modal
+          visible={logoutModalVisible}
+          onClose={() => setLogoutModalVisible(false)}
+          title={t('logoutConfirm.title')}
+          message={t('logoutConfirm.message')}
+          primaryAction={{
+            label: t('logoutConfirm.confirm'),
+            onPress: handleLogoutConfirm,
+            variant: 'danger',
+          }}
+          secondaryAction={{
+            label: t('logoutConfirm.cancel'),
+            onPress: () => setLogoutModalVisible(false),
+          }}
+        />
+      </SafeAreaView>
+      <LoadingOverlay visible={logout.isPending} message={t('logoutConfirm.confirmLoading')} />
+    </>
   );
 }
 

@@ -2,6 +2,7 @@ import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 
 import { SECURE_STORE_KEYS } from '@/storage/keys';
+import { UserSchema, type User } from '@/validators/auth.schema';
 
 /**
  * Secure storage wrapper for sensitive data: tokens and deviceId.
@@ -54,6 +55,25 @@ export const secureStorage = {
 
   async getAccessToken(): Promise<string | null> {
     return SecureStore.getItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN, SECURE_OPTIONS);
+  },
+
+  async setUser(user: User): Promise<void> {
+    await SecureStore.setItemAsync(SECURE_STORE_KEYS.USER, JSON.stringify(user), SECURE_OPTIONS);
+  },
+
+  async getUser(): Promise<User | null> {
+    const raw = await SecureStore.getItemAsync(SECURE_STORE_KEYS.USER, SECURE_OPTIONS);
+    if (raw === null) return null;
+    const parsed = UserSchema.safeParse(JSON.parse(raw));
+    if (!parsed.success) {
+      await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.USER, SECURE_OPTIONS);
+      return null;
+    }
+    return parsed.data;
+  },
+
+  async clearUser(): Promise<void> {
+    await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.USER, SECURE_OPTIONS);
   },
 
   /**

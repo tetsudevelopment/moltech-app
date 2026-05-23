@@ -18,27 +18,27 @@ function isOldEnough(birthDate: string): boolean {
 }
 
 export const profileSchema = z.object({
-  nombres: z
+  firstName: z
     .string()
     .trim()
     .min(NAME_MIN_LENGTH, 'Mínimo 2 caracteres')
     .max(NAME_MAX_LENGTH, 'Máximo 50 caracteres'),
-  apellidos: z
+  lastName: z
     .string()
     .trim()
     .min(NAME_MIN_LENGTH, 'Mínimo 2 caracteres')
     .max(NAME_MAX_LENGTH, 'Máximo 50 caracteres'),
-  telefono: z
+  phone: z
     .string()
     .trim()
     .regex(/^[0-9]+$/, 'Solo dígitos')
     .min(PHONE_MIN_DIGITS, 'Teléfono inválido'),
-  fechaNacimiento: z
+  birthDate: z
     .string()
     .trim()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Formato de fecha inválido (YYYY-MM-DD)')
     .refine(isOldEnough, 'Debes ser mayor de 18 años'),
-  genero: z.enum(['masculino', 'femenino', 'otro', 'prefiero_no_decir']),
+  gender: z.enum(['male', 'female', 'other', 'prefer_not_to_say']),
 });
 
 export type ProfileFormValues = z.infer<typeof profileSchema>;

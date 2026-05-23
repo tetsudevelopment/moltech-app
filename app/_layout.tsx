@@ -16,10 +16,17 @@ import { queryClient } from '@/queries/query-client';
 import '@/i18n';
 import '@/i18n/types';
 
-// Bootstrap MSW only in development. The require() pattern (instead of
-// top-level import) ensures the entire mocks module + dependencies are
-// excluded from production bundles via Metro tree-shaking.
-if (__DEV__) {
+// Side-effect import: configures the Google Sign-In SDK at boot using the
+// EXPO_PUBLIC_GOOGLE_* env vars. Must run before any screen tries to call
+// GoogleSignin.signIn().
+import '@/services/google-auth';
+
+// Bootstrap MSW only when explicitly opted-in via EXPO_PUBLIC_USE_MSW=true
+// AND in development. By default — even in dev — MSW is OFF so the app
+// talks to the real backend. The require() pattern (instead of top-level
+// import) ensures the entire mocks module + dependencies are excluded
+// from production bundles via Metro tree-shaking.
+if (__DEV__ && process.env.EXPO_PUBLIC_USE_MSW === 'true') {
   // Polyfill globalThis.MessageEvent for MSW.
   //
   // MSW v2 internally uses `new MessageEvent(...)` in its experimental

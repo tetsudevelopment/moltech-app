@@ -1,4 +1,11 @@
-import { Modal as RNModal, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Modal as RNModal,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import { useTheme } from '@/hooks/ui/useTheme';
 
@@ -8,6 +15,12 @@ import type { ReactNode } from 'react';
 interface ModalAction {
   label: string;
   onPress: () => void;
+  // Shows a spinner alongside the label and disables the button. Used
+  // for actions that trigger an async operation (e.g. logout).
+  loading?: boolean;
+  // Disables the button without showing a spinner. Used to grey out
+  // cancel/secondary buttons while a sibling action is loading.
+  disabled?: boolean;
 }
 
 interface ModalProps {
@@ -25,7 +38,8 @@ interface ModalProps {
  * - Title + optional message.
  * - Custom children (replaces message if provided).
  * - Primary + secondary action buttons (both optional).
- * - Backdrop press to dismiss.
+ * - Backdrop press to dismiss (suppressed while any action is loading,
+ *   so an in-flight async cannot be cancelled by tapping outside).
  */
 export function Modal({
   visible,
@@ -42,15 +56,22 @@ export function Modal({
   const body =
     children ?? (message !== undefined ? <Text style={styles.message}>{message}</Text> : null);
 
+  const anyActionLoading = (primaryAction?.loading ?? false) || (secondaryAction?.loading ?? false);
+
+  const handleClose = () => {
+    if (anyActionLoading) return;
+    onClose();
+  };
+
   return (
     <RNModal
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
       statusBarTranslucent
     >
-      <Pressable style={styles.backdrop} onPress={onClose}>
+      <Pressable style={styles.backdrop} onPress={handleClose}>
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           <Text style={styles.title}>{title}</Text>
 
@@ -58,38 +79,74 @@ export function Modal({
 
           {primaryAction !== undefined || secondaryAction !== undefined ? (
             <View style={styles.actions}>
-              {secondaryAction !== undefined ? (
-                <Pressable
-                  onPress={secondaryAction.onPress}
-                  style={({ pressed }) => [
-                    styles.actionButton,
-                    styles.secondaryButton,
-                    pressed && styles.buttonPressed,
-                  ]}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.secondaryButtonText}>{secondaryAction.label}</Text>
-                </Pressable>
-              ) : null}
+              {secondaryAction !== undefined
+                ? renderAction({
+                    action: secondaryAction,
+                    isPrimary: false,
+                    theme,
+                    styles,
+                  })
+                : null}
 
-              {primaryAction !== undefined ? (
-                <Pressable
-                  onPress={primaryAction.onPress}
-                  style={({ pressed }) => [
-                    styles.actionButton,
-                    primaryAction.variant === 'danger' ? styles.dangerButton : styles.primaryButton,
-                    pressed && styles.buttonPressed,
-                  ]}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.primaryButtonText}>{primaryAction.label}</Text>
-                </Pressable>
-              ) : null}
+              {primaryAction !== undefined
+                ? renderAction({
+                    action: primaryAction,
+                    isPrimary: true,
+                    theme,
+                    styles,
+                  })
+                : null}
             </View>
           ) : null}
         </Pressable>
       </Pressable>
     </RNModal>
+  );
+}
+
+function renderAction({
+  action,
+  isPrimary,
+  theme,
+  styles,
+}: {
+  action: ModalAction & { variant?: 'primary' | 'danger' };
+  isPrimary: boolean;
+  theme: Theme;
+  styles: ReturnType<typeof createStyles>;
+}) {
+  const loading = action.loading === true;
+  const disabled = loading || action.disabled === true;
+  const variantStyle = isPrimary
+    ? action.variant === 'danger'
+      ? styles.dangerButton
+      : styles.primaryButton
+    : styles.secondaryButton;
+  const textStyle = isPrimary ? styles.primaryButtonText : styles.secondaryButtonText;
+  const spinnerColor = isPrimary ? theme.colors.text.inverse : theme.colors.text.primary;
+
+  return (
+    <Pressable
+      onPress={action.onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled, busy: loading }}
+      style={({ pressed }) => [
+        styles.actionButton,
+        variantStyle,
+        disabled && styles.buttonDisabled,
+        pressed && !disabled && styles.buttonPressed,
+      ]}
+    >
+      {loading ? (
+        <View style={styles.actionContent}>
+          <ActivityIndicator color={spinnerColor} />
+          <Text style={textStyle}>{action.label}</Text>
+        </View>
+      ) : (
+        <Text style={textStyle}>{action.label}</Text>
+      )}
+    </Pressable>
   );
 }
 
@@ -131,6 +188,11 @@ function createStyles(theme: Theme) {
       alignItems: 'center',
       justifyContent: 'center',
     },
+    actionContent: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing[2],
+    },
     primaryButton: {
       backgroundColor: theme.colors.bg.brand,
     },
@@ -149,6 +211,9 @@ function createStyles(theme: Theme) {
     secondaryButtonText: {
       ...theme.typographyVariants.bodyMdSemibold,
       color: theme.colors.text.primary,
+    },
+    buttonDisabled: {
+      opacity: 0.6,
     },
     buttonPressed: {
       opacity: 0.85,

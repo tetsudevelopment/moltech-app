@@ -79,7 +79,7 @@ export default function ScanCardScreen() {
     const initTimer = setTimeout(() => {
       setIsScanning(true);
       const scanTimer = setTimeout(() => {
-        const titular = user ? `${user.nombres} ${user.apellidos}`.toUpperCase() : 'TITULAR';
+        const titular = user ? `${user.firstName} ${user.lastName}`.toUpperCase() : 'TITULAR';
         router.replace({
           pathname: '/(tabs)/pagos',
           params: {

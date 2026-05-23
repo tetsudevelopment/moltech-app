@@ -1,26 +1,25 @@
 import type { User } from '@/validators/auth.schema';
 
 /**
- * Mock user used while USE_LOCAL_MOCK is true in auth.repository and as the
- * value returned by useCurrentUser when a mock session exists.
+ * Mock user used by MSW handlers (when EXPO_PUBLIC_USE_MSW=true) and by
+ * the forgot-password demo screen.
  *
- * When real backend is wired:
- * - USE_LOCAL_MOCK flips to false → repository stops returning this user.
- * - useCurrentUser swaps to useQuery(['me']) → reads the real /me endpoint.
- * This file becomes obsolete and can be deleted.
+ * Once the real backend covers all flows we use locally, this file
+ * becomes obsolete and can be deleted.
  */
 export const MOCK_USER: User = {
   id: 'mock-user-id-brayan',
-  nombres: 'Brayan',
-  apellidos: 'Marin',
+  firstName: 'Brayan',
+  lastName: 'Marin',
   email: 'brayan@moltech.test',
-  telefono: '3001234567',
-  emailVerificado: true,
-  telefonoVerificado: false,
-  estado: 'activo',
+  phone: '3001234567',
+  emailVerified: true,
+  phoneVerified: false,
+  status: 'active',
   authProvider: 'email',
-  fechaRegistro: new Date().toISOString(),
-  fechaNacimiento: '1995-03-15',
-  genero: 'masculino',
-  documentoNumero: '1098765432',
+  role: 'user',
+  createdAt: new Date().toISOString(),
+  birthDate: '1995-03-15',
+  gender: 'male',
+  documentNumber: '1098765432',
 };

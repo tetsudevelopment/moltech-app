@@ -60,9 +60,9 @@ export default function SoporteTecnicoScreen() {
 
   const handleWhatsAppPress = () => {
     const message =
-      user && user.nombres && user.apellidos && user.email
+      user && user.firstName && user.lastName && user.email
         ? t('whatsappMessageTemplate', {
-            name: `${user.nombres} ${user.apellidos}`,
+            name: `${user.firstName} ${user.lastName}`,
             email: user.email,
           })
         : t('whatsappFallbackMessage');

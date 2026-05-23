@@ -28,7 +28,7 @@ export default function HomeScreen() {
   const user = useCurrentUser();
   const [bannerVisible, setBannerVisible] = useState(true);
 
-  const userName = user?.nombres ?? 'Usuario';
+  const userName = user?.firstName ?? 'Usuario';
 
   const navigateToEscanear = () => {
     router.push('/(tabs)/escanear');

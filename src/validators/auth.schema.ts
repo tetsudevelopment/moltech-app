@@ -6,55 +6,83 @@ import { IsoDateSchema, UuidSchema } from '@/validators/common.schema';
  * Auth domain schemas (Zod v4).
  *
  * Reference: docs/API_CONTRACT.md sec 7.1 (auth endpoints),
- * database/moltech_dbdiagram.dbml (usuarios table).
+ * moltech_api auth.controller.ts (response shapes).
  *
- * Schemas use a minimal v1 subset of user fields. The .loose() variant
- * allows the backend to add new fields without breaking the client.
- * Add new fields here as components need them.
+ * Convention: the backend ships English snake_case on the wire
+ * (`first_name`, `email_verified`, `is_new_user`, ...). The mobile
+ * client's request/response interceptors convert snake_case ↔ camelCase
+ * automatically. These schemas therefore work in English camelCase.
+ *
+ * Schemas use `z.looseObject` for User so the backend can add new fields
+ * without breaking the client.
  */
 
-/** Auth provider — includes 'apple' defensively (App Store guideline 4.8). */
-export const AuthProviderSchema = z.enum(['email', 'google', 'facebook', 'apple']);
+/** Auth provider — back's `auth_provider_enum`. Apple intentionally absent: not supported server-side. */
+export const AuthProviderSchema = z.enum(['email', 'google', 'facebook']);
 
-/** User account status. */
-export const UserStatusSchema = z.enum(['activo', 'suspendido', 'inactivo']);
+/** User role — back's `user_role_enum`. */
+export const UserRoleSchema = z.enum(['user', 'admin', 'superadmin']);
+
+/** User account status — back's `user_status_enum`. */
+export const UserStatusSchema = z.enum(['active', 'suspended', 'inactive', 'pending_verification']);
 
 /**
- * Minimal user shape returned in auth responses.
- * z.looseObject allows extra unknown fields without failing parse.
+ * Gender values shown by the Edit Profile UI. The backend does NOT
+ * validate or persist this field today — kept here as a client-only
+ * shape until the back adds a `gender` column.
  */
-export const GeneroSchema = z.enum(['masculino', 'femenino', 'otro', 'prefiero_no_decir']);
+export const GenderSchema = z.enum(['male', 'female', 'other', 'prefer_not_to_say']);
 
+/**
+ * Minimal user shape returned in auth responses. z.looseObject allows
+ * extra unknown fields without failing parse.
+ *
+ * Notes:
+ * - `firstName`, `lastName`, `email`, `phone`, `emailVerified`,
+ *   `authProvider`, `role`, `status`, `createdAt` — present in all
+ *   auth responses (login / register / social-login / verify-email).
+ * - `phoneVerified`, `photoUrl`, `country`, `city`, `address` — present
+ *   only in GET /users/me; optional in this schema so login responses
+ *   parse cleanly.
+ * - `birthDate`, `gender`, `documentNumber` — NOT exposed by the
+ *   backend today; reserved for when the back adds them. Edit Profile
+ *   reads them as nullable and falls back to safe defaults.
+ */
 export const UserSchema = z.looseObject({
   id: UuidSchema,
-  nombres: z.string().min(1).max(100),
-  apellidos: z.string().min(1).max(100),
+  firstName: z.string().min(1).max(100),
+  lastName: z.string().min(1).max(100),
   email: z.email().nullable().optional(),
-  telefono: z.string().max(20).nullable().optional(),
-  emailVerificado: z.boolean(),
-  telefonoVerificado: z.boolean(),
-  estado: UserStatusSchema,
+  phone: z.string().max(20).nullable().optional(),
+  emailVerified: z.boolean(),
+  phoneVerified: z.boolean().optional(),
+  status: UserStatusSchema,
   authProvider: AuthProviderSchema,
-  fechaRegistro: IsoDateSchema,
-  // Optional profile fields used by the Editar Perfil screen. The backend
-  // surfaces them when known; missing values fall back to safe defaults
-  // in the form.
-  fechaNacimiento: z.string().nullable().optional(),
-  genero: GeneroSchema.nullable().optional(),
-  documentoNumero: z.string().max(50).nullable().optional(),
+  role: UserRoleSchema,
+  createdAt: IsoDateSchema,
+  photoUrl: z.string().nullable().optional(),
+  country: z.string().nullable().optional(),
+  city: z.string().nullable().optional(),
+  address: z.string().nullable().optional(),
+  // TODO(back): not exposed by the backend today. Add once the
+  // /users/me response includes them.
+  birthDate: z.string().nullable().optional(),
+  gender: GenderSchema.nullable().optional(),
+  documentNumber: z.string().max(50).nullable().optional(),
 });
 
-/** Tokens returned by login/register/refresh. */
+/** Tokens returned by login/social-login/refresh/verify-email. */
 export const TokenPairSchema = z.object({
   accessToken: z.string().min(1),
   refreshToken: z.string().min(1),
 });
 
-/** Full session object (login/register response). */
+/** Full session object (login response). */
 export const AuthSessionSchema = z.object({
   user: UserSchema,
   accessToken: z.string().min(1),
   refreshToken: z.string().min(1),
+  expiresIn: z.number().int().positive(),
 });
 
 /** Social login adds isNewUser flag. */
@@ -62,8 +90,22 @@ export const SocialAuthSessionSchema = AuthSessionSchema.extend({
   isNewUser: z.boolean(),
 });
 
-/** Refresh response (no user, just new tokens). */
-export const RefreshResponseSchema = TokenPairSchema;
+/**
+ * Register response — does NOT include tokens. The backend requires
+ * email/OTP verification before the user can log in. The UI is expected
+ * to take the user to the verification flow on success.
+ */
+export const RegisterResponseSchema = z.object({
+  user: UserSchema,
+  verificationRequired: z.literal(true),
+});
+
+/** Refresh response — new token pair + expiry. */
+export const RefreshResponseSchema = z.object({
+  accessToken: z.string().min(1),
+  refreshToken: z.string().min(1),
+  expiresIn: z.number().int().positive(),
+});
 
 // ===== Input schemas (client-side validation before sending) =====
 
@@ -75,6 +117,18 @@ export const RefreshResponseSchema = TokenPairSchema;
  * derive from PASSWORD_RULES below — keep both in sync.
  */
 export const passwordSchema = z.string().min(8).regex(/[A-Z]/).regex(/\d/);
+
+/**
+ * Colombian mobile format the backend accepts. Mirrors
+ * moltech_api `common.schema.ts` → ColombianMobileSchema. Must match
+ * exactly — the backend rejects anything else with VALIDATION_ERROR.
+ *
+ * Format: `+57` + `3` + 9 digits = 13 chars total (e.g. +573001234567).
+ */
+export const COLOMBIAN_MOBILE_REGEX = /^\+573[0-9]{9}$/;
+
+/** The 10 digits the user types after the visual `+57` prefix. Must start with 3. */
+export const COLOMBIAN_MOBILE_LOCAL_REGEX = /^3[0-9]{9}$/;
 
 export const PASSWORD_RULES = [
   { id: 'minLength', test: (value: string) => value.length >= 8 },
@@ -90,16 +144,16 @@ export const LoginInputSchema = z.object({
 });
 
 export const RegisterInputSchema = z.object({
-  nombres: z.string().min(1).max(100),
-  apellidos: z.string().min(1).max(100),
+  firstName: z.string().min(1).max(100),
+  lastName: z.string().min(1).max(100),
   email: z.email(),
-  telefono: z.string().max(20).optional(),
+  phone: z.string().regex(COLOMBIAN_MOBILE_REGEX).optional(),
   password: passwordSchema,
-  aceptaPolitica: z.literal(true), // must be true
+  acceptedPolicy: z.literal(true),
 });
 
 export const SocialLoginInputSchema = z.object({
-  provider: z.enum(['google', 'facebook', 'apple']),
+  provider: z.enum(['google', 'facebook']),
   idToken: z.string().min(1),
 });
 
@@ -110,11 +164,14 @@ export const RefreshInputSchema = z.object({
 // ===== Type exports =====
 
 export type AuthProvider = z.infer<typeof AuthProviderSchema>;
+export type UserRole = z.infer<typeof UserRoleSchema>;
 export type UserStatus = z.infer<typeof UserStatusSchema>;
+export type Gender = z.infer<typeof GenderSchema>;
 export type User = z.infer<typeof UserSchema>;
 export type TokenPair = z.infer<typeof TokenPairSchema>;
 export type AuthSession = z.infer<typeof AuthSessionSchema>;
 export type SocialAuthSession = z.infer<typeof SocialAuthSessionSchema>;
+export type RegisterResponse = z.infer<typeof RegisterResponseSchema>;
 export type LoginInput = z.infer<typeof LoginInputSchema>;
 export type RegisterInput = z.infer<typeof RegisterInputSchema>;
 export type SocialLoginInput = z.infer<typeof SocialLoginInputSchema>;

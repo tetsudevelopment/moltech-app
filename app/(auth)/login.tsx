@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowRight, Lock, User } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
@@ -20,10 +21,13 @@ import { ApiError } from '@/api/error';
 import { PasswordField } from '@/components/forms/PasswordField';
 import { TextField } from '@/components/forms/TextField';
 import { FacebookIcon, GoogleIcon } from '@/components/ui/icons';
+import { LoadingOverlay } from '@/components/ui/LoadingOverlay';
 import { Modal } from '@/components/ui/Modal';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
-import { useLogin } from '@/queries/auth.queries';
+import { useLogin, useSocialLogin } from '@/queries/auth.queries';
+import { queryKeys } from '@/queries/query-keys';
+import { GoogleSignin, statusCodes } from '@/services/google-auth';
 import { lightTheme } from '@/theme';
 
 import type { Theme } from '@/theme';
@@ -37,6 +41,7 @@ export default function LoginScreen() {
   const styles = createStyles(theme);
   const { t } = useTranslation();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const login = useLogin();
 
   // Pre-filled email when the user lands here from the Forgot Password
@@ -75,22 +80,121 @@ export default function LoginScreen() {
     void handleSubmit(onSubmit)();
   };
 
-  // Social login is not implemented yet. Tapping the Google/Facebook
-  // buttons opens an informational modal. Two separate states (visible
-  // boolean + provider name) avoid an empty interpolation flash during
-  // the Modal's fade-out animation: collapsing both into a nullable
-  // provider would re-render the message with `provider: null` while
-  // the modal is still on screen fading out.
+  // Facebook social login is still pending — its button opens the legacy
+  // "Coming Soon" modal. Google has its own wired-up handler below.
   const [comingSoonVisible, setComingSoonVisible] = useState(false);
-  const [comingSoonProvider, setComingSoonProvider] = useState<'Google' | 'Facebook'>('Google');
 
-  const handleShowComingSoon = (provider: 'Google' | 'Facebook') => {
-    setComingSoonProvider(provider);
+  const handleShowFacebookComingSoon = () => {
     setComingSoonVisible(true);
   };
 
   const handleCloseComingSoon = () => {
     setComingSoonVisible(false);
+  };
+
+  // Google sign-in flow. Drives two pieces of UI:
+  //   - socialError: an inline message rendered next to the email/password
+  //     server error using the same style. Cleared on retry.
+  //   - welcomeVisible: a one-shot welcome modal for brand-new users (when
+  //     the back returns isNewUser: true after auto-creating the account).
+  //     The redirect to /(tabs)/escanear happens via RootNavigator once the
+  //     session lands in cache — no explicit navigation needed here.
+  const socialLogin = useSocialLogin();
+  const [socialError, setSocialError] = useState<string | null>(null);
+  const [welcomeVisible, setWelcomeVisible] = useState(false);
+  // Loading state for the welcome modal's "Continuar" button. Set true
+  // while invalidateQueries is awaited so the user sees feedback (rather
+  // than an inert button) during the brief gap before RootNavigator
+  // redirects to /escanear.
+  const [isClosingWelcome, setIsClosingWelcome] = useState(false);
+
+  // Cross-block: while any auth action is in flight, every entry point
+  // is disabled as a safety net. The LoadingOverlay covers the screen
+  // and intercepts touches — the disabled state is the fallback in case
+  // the overlay fails to render.
+  const isBusy = login.isPending || socialLogin.isPending || isClosingWelcome;
+
+  // Overlay-driving state. The overlay covers the screen during the
+  // email-login and Google-login flows. The welcome modal's "Continuar"
+  // button has its own inline loading because it's near-instant and an
+  // overlay would feel heavy for that transition.
+  const overlayVisible = login.isPending || socialLogin.isPending;
+  const overlayMessage = login.isPending
+    ? t('login.submitLoading', { ns: 'auth' })
+    : t('login.googleLoading', { ns: 'auth' });
+
+  const handleGoogleSignIn = async () => {
+    setSocialError(null);
+    try {
+      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      const result = await GoogleSignin.signIn();
+      if (result.type !== 'success') {
+        // User cancelled the picker — silent, no error UI.
+        return;
+      }
+      const { idToken } = result.data;
+      if (idToken === null || idToken.length === 0) {
+        setSocialError('Google no devolvió un id_token. Intentá de nuevo.');
+        return;
+      }
+      const session = await socialLogin.mutateAsync({
+        provider: 'google',
+        idToken,
+      });
+      // Tokens + user are already persisted in SecureStore by the repository.
+      // The auth session query is NOT invalidated here on purpose — see
+      // useSocialLogin docs. We invalidate explicitly below so RootNavigator
+      // picks up the session at the right moment:
+      //   - isNewUser: show the welcome modal first; the modal's onClose
+      //     handler invalidates and triggers the redirect.
+      //   - returning user: invalidate immediately → RootNavigator redirects
+      //     to /(tabs)/escanear on the next render, same as login/register.
+      if (session.isNewUser) {
+        setWelcomeVisible(true);
+      } else {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+      }
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'EMAIL_ALREADY_EXISTS') {
+        setSocialError(
+          'Esta cuenta ya existe con email y contraseña. Iniciá sesión con tu contraseña.',
+        );
+        return;
+      }
+      if (err instanceof ApiError) {
+        setSocialError(err.message);
+        return;
+      }
+      // Google SDK error envelope (native module)
+      if (err !== null && typeof err === 'object' && 'code' in err) {
+        const { code } = err as { code: string };
+        if (code === statusCodes.SIGN_IN_CANCELLED) return;
+        if (code === statusCodes.IN_PROGRESS) {
+          setSocialError('Hay un inicio de sesión en curso. Esperá un momento.');
+          return;
+        }
+        if (code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+          setSocialError('Google Play Services no está disponible. Actualizalo desde Play Store.');
+          return;
+        }
+      }
+      setSocialError(t('login.errors.generic', { ns: 'auth' }));
+    }
+  };
+
+  const handleCloseWelcome = () => {
+    // Await the invalidation inside an async IIFE so the auth session query
+    // has refetched and RootNavigator already sees the active session by the
+    // time the modal unmounts. Without awaiting, the modal could disappear
+    // for one render before navigation kicks in — producing a flash of the
+    // login screen. While awaiting, isClosingWelcome flips the primary
+    // action into its loading state.
+    setIsClosingWelcome(true);
+    void (async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+      setIsClosingWelcome(false);
+      setWelcomeVisible(false);
+    })();
   };
 
   const navigateToRegister = () => {
@@ -105,141 +209,174 @@ export default function LoginScreen() {
         : null;
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          {/* HEADER — logo + tagline */}
-          <View style={styles.header}>
-            <MoltechLogo />
-            <Text style={styles.tagline}>{t('login.tagline', { ns: 'auth' })}</Text>
-          </View>
+    <>
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+            {/* HEADER — logo + tagline */}
+            <View style={styles.header}>
+              <MoltechLogo />
+              <Text style={styles.tagline}>{t('login.tagline', { ns: 'auth' })}</Text>
+            </View>
 
-          {/* CARD — form */}
-          <View style={styles.card}>
-            {/* Email field */}
-            <Controller
-              control={control}
-              name="email"
-              render={({ field: { onChange, onBlur, value, ref } }) => (
-                <TextField
-                  theme={theme}
-                  ref={ref}
-                  label={t('login.email.label', { ns: 'auth' })}
-                  placeholder={t('login.email.placeholder', { ns: 'auth' })}
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  error={errors.email?.message}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete="email"
-                  keyboardType="email-address"
-                  leftIcon={<User size={theme.iconSize.md} color={theme.colors.icon.default} />}
-                />
-              )}
-            />
+            {/* CARD — form */}
+            <View style={styles.card}>
+              {/* Email field */}
+              <Controller
+                control={control}
+                name="email"
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    theme={theme}
+                    ref={ref}
+                    label={t('login.email.label', { ns: 'auth' })}
+                    placeholder={t('login.email.placeholder', { ns: 'auth' })}
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    error={errors.email?.message}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    autoComplete="email"
+                    keyboardType="email-address"
+                    leftIcon={<User size={theme.iconSize.md} color={theme.colors.icon.default} />}
+                  />
+                )}
+              />
 
-            {/* Password label row with forgot link */}
-            <View style={styles.passwordLabelRow}>
-              <Text style={styles.passwordLabel}>{t('login.password.label', { ns: 'auth' })}</Text>
-              <Pressable
-                onPress={() => router.push('/(auth)/forgot-password')}
-                accessibilityRole="link"
-              >
-                <Text style={styles.forgotLink}>{t('login.password.forgot', { ns: 'auth' })}</Text>
+              {/* Password label row with forgot link */}
+              <View style={styles.passwordLabelRow}>
+                <Text style={styles.passwordLabel}>
+                  {t('login.password.label', { ns: 'auth' })}
+                </Text>
+                <Pressable
+                  onPress={() => router.push('/(auth)/forgot-password')}
+                  accessibilityRole="link"
+                >
+                  <Text style={styles.forgotLink}>
+                    {t('login.password.forgot', { ns: 'auth' })}
+                  </Text>
+                </Pressable>
+              </View>
+
+              {/* Password field — label rendered manually above to fit forgot link */}
+              <Controller
+                control={control}
+                name="password"
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <PasswordField
+                    theme={theme}
+                    ref={ref}
+                    placeholder={t('login.password.placeholder', { ns: 'auth' })}
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    error={errors.password?.message}
+                    returnKeyType="go"
+                    onSubmitEditing={handleSubmitPress}
+                    leftIcon={<Lock size={theme.iconSize.md} color={theme.colors.icon.default} />}
+                  />
+                )}
+              />
+
+              {serverErrorMessage ? (
+                <Text style={styles.serverError}>{serverErrorMessage}</Text>
+              ) : null}
+
+              <PrimaryButton
+                theme={theme}
+                label={t('login.submit', { ns: 'auth' })}
+                onPress={handleSubmitPress}
+                loading={login.isPending}
+                disabled={isBusy && !login.isPending}
+                rightIcon={
+                  <ArrowRight size={theme.iconSize.md} color={theme.colors.text.inverse} />
+                }
+              />
+            </View>
+
+            {/* REGISTER LINK */}
+            <View style={styles.registerRow}>
+              <Text style={styles.registerText}>{t('login.noAccount', { ns: 'auth' })} </Text>
+              <Pressable onPress={navigateToRegister} accessibilityRole="link">
+                <Text style={styles.registerLink}>{t('login.registerLink', { ns: 'auth' })}</Text>
               </Pressable>
             </View>
 
-            {/* Password field — label rendered manually above to fit forgot link */}
-            <Controller
-              control={control}
-              name="password"
-              render={({ field: { onChange, onBlur, value, ref } }) => (
-                <PasswordField
-                  theme={theme}
-                  ref={ref}
-                  placeholder={t('login.password.placeholder', { ns: 'auth' })}
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  error={errors.password?.message}
-                  returnKeyType="go"
-                  onSubmitEditing={handleSubmitPress}
-                  leftIcon={<Lock size={theme.iconSize.md} color={theme.colors.icon.default} />}
-                />
-              )}
-            />
+            {/* DIVIDER */}
+            <View style={styles.divider}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>{t('login.continueWith', { ns: 'auth' })}</Text>
+              <View style={styles.dividerLine} />
+            </View>
 
-            {serverErrorMessage ? (
-              <Text style={styles.serverError}>{serverErrorMessage}</Text>
-            ) : null}
+            {/* SOCIAL ERROR (Google flow) */}
+            {socialError !== null ? <Text style={styles.serverError}>{socialError}</Text> : null}
 
-            <PrimaryButton
-              theme={theme}
-              label={t('login.submit', { ns: 'auth' })}
-              onPress={handleSubmitPress}
-              loading={login.isPending}
-              rightIcon={<ArrowRight size={theme.iconSize.md} color={theme.colors.text.inverse} />}
-            />
-          </View>
+            {/* SOCIAL BUTTONS */}
+            <View style={styles.socialRow}>
+              <Pressable
+                onPress={() => {
+                  void handleGoogleSignIn();
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={t('login.google', { ns: 'auth' })}
+                accessibilityState={{ disabled: isBusy }}
+                style={styles.googleButton}
+                disabled={isBusy}
+              >
+                <GoogleIcon size={theme.iconSize.md} />
+                <Text style={styles.googleText}>{t('login.google', { ns: 'auth' })}</Text>
+              </Pressable>
 
-          {/* REGISTER LINK */}
-          <View style={styles.registerRow}>
-            <Text style={styles.registerText}>{t('login.noAccount', { ns: 'auth' })} </Text>
-            <Pressable onPress={navigateToRegister} accessibilityRole="link">
-              <Text style={styles.registerLink}>{t('login.registerLink', { ns: 'auth' })}</Text>
-            </Pressable>
-          </View>
+              <Pressable
+                onPress={handleShowFacebookComingSoon}
+                accessibilityRole="button"
+                accessibilityLabel={t('login.facebook', { ns: 'auth' })}
+                accessibilityState={{ disabled: isBusy }}
+                style={styles.facebookButton}
+                disabled={isBusy}
+              >
+                <FacebookIcon size={theme.iconSize.md} />
+                <Text style={styles.facebookText}>{t('login.facebook', { ns: 'auth' })}</Text>
+              </Pressable>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
 
-          {/* DIVIDER */}
-          <View style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>{t('login.continueWith', { ns: 'auth' })}</Text>
-            <View style={styles.dividerLine} />
-          </View>
+        <Modal
+          visible={comingSoonVisible}
+          onClose={handleCloseComingSoon}
+          title={t('login.comingSoon.title', { ns: 'auth' })}
+          message={t('login.comingSoon.message', {
+            ns: 'auth',
+            provider: 'Facebook',
+          })}
+          primaryAction={{
+            label: t('login.comingSoon.action', { ns: 'auth' }),
+            onPress: handleCloseComingSoon,
+          }}
+        />
 
-          {/* SOCIAL BUTTONS */}
-          <View style={styles.socialRow}>
-            <Pressable
-              onPress={() => handleShowComingSoon('Google')}
-              accessibilityRole="button"
-              accessibilityLabel={t('login.google', { ns: 'auth' })}
-              style={styles.googleButton}
-            >
-              <GoogleIcon size={theme.iconSize.md} />
-              <Text style={styles.googleText}>{t('login.google', { ns: 'auth' })}</Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => handleShowComingSoon('Facebook')}
-              accessibilityRole="button"
-              accessibilityLabel={t('login.facebook', { ns: 'auth' })}
-              style={styles.facebookButton}
-            >
-              <FacebookIcon size={theme.iconSize.md} />
-              <Text style={styles.facebookText}>{t('login.facebook', { ns: 'auth' })}</Text>
-            </Pressable>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-
-      <Modal
-        visible={comingSoonVisible}
-        onClose={handleCloseComingSoon}
-        title={t('login.comingSoon.title', { ns: 'auth' })}
-        message={t('login.comingSoon.message', {
-          ns: 'auth',
-          provider: comingSoonProvider,
-        })}
-        primaryAction={{
-          label: t('login.comingSoon.action', { ns: 'auth' }),
-          onPress: handleCloseComingSoon,
-        }}
-      />
-    </SafeAreaView>
+        <Modal
+          visible={welcomeVisible}
+          onClose={handleCloseWelcome}
+          title={t('welcome.title', { ns: 'auth' })}
+          message={t('welcome.message', { ns: 'auth' })}
+          primaryAction={{
+            label: isClosingWelcome
+              ? t('welcome.continueLoading', { ns: 'auth' })
+              : t('welcome.continue', { ns: 'auth' }),
+            onPress: handleCloseWelcome,
+            loading: isClosingWelcome,
+          }}
+        />
+      </SafeAreaView>
+      <LoadingOverlay visible={overlayVisible} message={overlayMessage} />
+    </>
   );
 }
 

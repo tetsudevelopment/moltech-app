@@ -27,6 +27,7 @@
     "title": "¿Cerrar sesión?",
     "message": "Tendrás que volver a iniciar sesión para usar la app.",
     "confirm": "Cerrar sesión",
+    "confirmLoading": "Cerrando sesión...",
     "cancel": "Cancelar"
   }
 }

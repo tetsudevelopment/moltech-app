@@ -11,6 +11,7 @@
 export const SECURE_STORE_KEYS = {
   ACCESS_TOKEN: 'moltech.auth.access_token',
   REFRESH_TOKEN: 'moltech.auth.refresh_token',
+  USER: 'moltech.auth.user',
   DEVICE_ID: 'moltech.device.id',
   BIOMETRIC_ENABLED: 'moltech.biometric.enabled',
 } as const;

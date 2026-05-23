@@ -10,10 +10,16 @@ import { errorEnvelope, successEnvelope } from '@/mocks/utils';
  *
  * Reference: docs/API_CONTRACT.md sec 7.1.
  *
+ * Wire format mirrors the real backend (English snake_case). The front's
+ * request interceptor converts outgoing camelCase to snake_case, so
+ * incoming bodies are read as snake_case here. Responses are returned
+ * in snake_case and the front's response interceptor converts them back
+ * to camelCase before Zod parsing — identical path to a real backend.
+ *
  * Behavior:
- * - login: validates email/password against mock db. Returns proper error
- *   codes for INVALID_CREDENTIALS, USER_SUSPENDED.
- * - register: creates a new user; rejects if email exists.
+ * - login: validates email/password against mock db. INVALID_CREDENTIALS,
+ *   USER_SUSPENDED.
+ * - register: creates a new user (verification_required: true, no tokens).
  * - refresh: rotates token pair (always succeeds for mock simplicity).
  * - social-login: stub returning a default user.
  * - logout: 204 no-op.
@@ -25,27 +31,30 @@ interface LoginBody {
 }
 
 interface RegisterBody {
-  nombres?: string;
-  apellidos?: string;
+  first_name?: string;
+  last_name?: string;
   email?: string;
-  telefono?: string;
+  phone?: string;
   password?: string;
-  aceptaPolitica?: boolean;
+  accepted_policy?: boolean;
 }
 
 interface RefreshBody {
-  refreshToken?: string;
+  refresh_token?: string;
 }
 
 interface SocialLoginBody {
-  provider?: 'google' | 'facebook' | 'apple';
-  idToken?: string;
+  provider?: 'google' | 'facebook';
+  id_token?: string;
 }
+
+const MOCK_TOKEN_TTL_SECONDS = 15 * 60;
 
 function generateTokens() {
   return {
-    accessToken: `mock_access_${Crypto.randomUUID()}`,
-    refreshToken: `mock_refresh_${Crypto.randomUUID()}`,
+    access_token: `mock_access_${Crypto.randomUUID()}`,
+    refresh_token: `mock_refresh_${Crypto.randomUUID()}`,
+    expires_in: MOCK_TOKEN_TTL_SECONDS,
   };
 }
 
@@ -66,7 +75,7 @@ export const authHandlers = [
       return errorEnvelope('INVALID_CREDENTIALS', 'Email o contraseña incorrectos.', 401);
     }
 
-    if (user.estado === 'suspendido') {
+    if (user.status === 'suspended') {
       return errorEnvelope('USER_SUSPENDED', 'Tu cuenta está suspendida.', 403);
     }
 
@@ -83,9 +92,9 @@ export const authHandlers = [
     if (
       typeof body.email !== 'string' ||
       typeof body.password !== 'string' ||
-      typeof body.nombres !== 'string' ||
-      typeof body.apellidos !== 'string' ||
-      body.aceptaPolitica !== true
+      typeof body.first_name !== 'string' ||
+      typeof body.last_name !== 'string' ||
+      body.accepted_policy !== true
     ) {
       return errorEnvelope('VALIDATION_ERROR', 'Faltan campos obligatorios.', 422);
     }
@@ -99,22 +108,23 @@ export const authHandlers = [
     }
 
     const newUser = db.user.create({
-      nombres: body.nombres,
-      apellidos: body.apellidos,
+      firstName: body.first_name,
+      lastName: body.last_name,
       email: body.email,
-      telefono: body.telefono ?? null,
+      phone: body.phone ?? null,
       passwordHash: body.password,
-      emailVerificado: false,
-      telefonoVerificado: false,
-      estado: 'activo',
+      emailVerified: false,
+      phoneVerified: false,
+      status: 'pending_verification',
       authProvider: 'email',
-      fechaRegistro: new Date().toISOString(),
+      role: 'user',
+      createdAt: new Date().toISOString(),
     });
 
     return successEnvelope(
       {
         user: toPublicUser(newUser),
-        ...generateTokens(),
+        verification_required: true,
       },
       201,
     );
@@ -124,11 +134,11 @@ export const authHandlers = [
   http.post('*/auth/refresh', async ({ request }) => {
     const body = (await request.json()) as RefreshBody;
 
-    if (typeof body.refreshToken !== 'string' || body.refreshToken.length === 0) {
-      return errorEnvelope('VALIDATION_ERROR', 'refreshToken es obligatorio.', 422);
+    if (typeof body.refresh_token !== 'string' || body.refresh_token.length === 0) {
+      return errorEnvelope('VALIDATION_ERROR', 'refresh_token es obligatorio.', 422);
     }
 
-    // Mock simplification: any non-empty refreshToken is accepted.
+    // Mock simplification: any non-empty refresh_token is accepted.
     // Real backend would validate signature + check rotation log for reuse.
     return successEnvelope(generateTokens());
   }),
@@ -137,11 +147,11 @@ export const authHandlers = [
   http.post('*/auth/social-login', async ({ request }) => {
     const body = (await request.json()) as SocialLoginBody;
 
-    if (body.provider !== 'google' && body.provider !== 'facebook' && body.provider !== 'apple') {
+    if (body.provider !== 'google' && body.provider !== 'facebook') {
       return errorEnvelope('VALIDATION_ERROR', 'Provider inválido.', 422);
     }
-    if (typeof body.idToken !== 'string' || body.idToken.length === 0) {
-      return errorEnvelope('VALIDATION_ERROR', 'idToken es obligatorio.', 422);
+    if (typeof body.id_token !== 'string' || body.id_token.length === 0) {
+      return errorEnvelope('VALIDATION_ERROR', 'id_token es obligatorio.', 422);
     }
 
     // Mock: always returns the default user as if social login succeeded.
@@ -152,16 +162,17 @@ export const authHandlers = [
     let isNewUser = false;
     if (user === null) {
       user = db.user.create({
-        nombres: 'Social',
-        apellidos: 'User',
+        firstName: 'Social',
+        lastName: 'User',
         email: 'social@moltech.test',
-        telefono: null,
+        phone: null,
         passwordHash: '', // social users have no password
-        emailVerificado: true,
-        telefonoVerificado: false,
-        estado: 'activo',
+        emailVerified: true,
+        phoneVerified: false,
+        status: 'active',
         authProvider: body.provider,
-        fechaRegistro: new Date().toISOString(),
+        role: 'user',
+        createdAt: new Date().toISOString(),
       });
       isNewUser = true;
     }
@@ -169,7 +180,7 @@ export const authHandlers = [
     return successEnvelope({
       user: toPublicUser(user),
       ...generateTokens(),
-      isNewUser,
+      is_new_user: isNewUser,
     });
   }),
 

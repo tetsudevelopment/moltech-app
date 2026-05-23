@@ -10,6 +10,9 @@ interface PrimaryButtonProps extends Omit<PressableProps, 'style' | 'children' |
   label: string;
   onPress: () => void;
   loading?: boolean;
+  // Optional label shown next to the spinner while `loading` is true. If
+  // omitted, the spinner replaces the label entirely (legacy behavior).
+  loadingLabel?: string;
   disabled?: boolean;
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
@@ -24,6 +27,7 @@ export function PrimaryButton({
   label,
   onPress,
   loading = false,
+  loadingLabel,
   disabled = false,
   leftIcon,
   rightIcon,
@@ -49,7 +53,14 @@ export function PrimaryButton({
       {...rest}
     >
       {loading ? (
-        <ActivityIndicator color={theme.colors.text.inverse} />
+        loadingLabel !== undefined ? (
+          <View style={styles.content}>
+            <ActivityIndicator color={theme.colors.text.inverse} />
+            <Text style={styles.label}>{loadingLabel}</Text>
+          </View>
+        ) : (
+          <ActivityIndicator color={theme.colors.text.inverse} />
+        )
       ) : (
         <View style={styles.content}>
           {leftIcon ? <View style={styles.iconLeft}>{leftIcon}</View> : null}

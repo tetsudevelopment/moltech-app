@@ -1,14 +1,13 @@
-import * as Crypto from 'expo-crypto';
-
 import { authApi } from '@/api/endpoints/auth.api';
 import { ApiError } from '@/api/error';
-import { MOCK_USER } from '@/mocks/user';
+import { GoogleSignin } from '@/services/google-auth';
 import { secureStorage } from '@/storage/secure.storage';
 
 import type {
   AuthSession,
   LoginInput,
   RegisterInput,
+  RegisterResponse,
   SocialAuthSession,
   SocialLoginInput,
 } from '@/validators/auth.schema';
@@ -19,117 +18,66 @@ import type {
  * Reference: docs/ARCHITECTURE.md (Repository pattern).
  *
  * Responsibilities:
- * - Login/register: call API + persist tokens.
- * - Logout: try API + always clear local tokens (pragmatic).
- * - Read stored tokens (for session restoration on app boot).
+ * - Login/register/socialLogin: call API + persist tokens + persist user.
+ * - Logout: try API + always clear local state (pragmatic).
+ * - Read stored tokens / user (for session restoration on app boot).
+ *
+ * User persistence: the user object returned by login/register/socialLogin
+ * is cached in SecureStore alongside the tokens. `useCurrentUser` reads
+ * from there as the fast path until GET /users/me is wired up.
  */
-
-/**
- * TEMPORARY: mock-based login while MSW + RN body transfer bug is being
- * investigated.
- *
- * Bug context: @mswjs/interceptors v0.42 + React Native + Hermes results
- * in MSW handlers receiving requests but the response body arriving
- * empty at Axios's transformResponse (length: 0, even though
- * Content-Length header reports the correct byte count).
- *
- * Affected: ALL endpoints that pass through MSW. Real backend (when
- * available) will work normally — Axios + transformResponse handle real
- * server responses fine.
- *
- * Strategy: short-circuit the auth methods to skip the API call entirely,
- * generating a local mock session. This unblocks UI development while
- * the MSW bug is parked.
- *
- * To restore real flow: delete USE_LOCAL_MOCK and the mock branches in
- * each method below. Everything else (apiClient, interceptors, schemas)
- * is intact.
- */
-const USE_LOCAL_MOCK = true;
-
-function makeMockTokens() {
-  return {
-    accessToken: `local_mock_access_${Crypto.randomUUID()}`,
-    refreshToken: `local_mock_refresh_${Crypto.randomUUID()}`,
-  };
-}
 
 export const authRepository = {
   async login(input: LoginInput): Promise<AuthSession> {
-    if (USE_LOCAL_MOCK) {
-      // TEMPORARY: skip API, return mock session
-      const tokens = makeMockTokens();
-      const session: AuthSession = {
-        user: MOCK_USER,
-        ...tokens,
-      };
-      await secureStorage.setTokens(tokens);
-      return session;
-    }
     const session = await authApi.login(input);
-    await secureStorage.setTokens({
-      accessToken: session.accessToken,
-      refreshToken: session.refreshToken,
-    });
+    await Promise.all([
+      secureStorage.setTokens({
+        accessToken: session.accessToken,
+        refreshToken: session.refreshToken,
+      }),
+      secureStorage.setUser(session.user),
+    ]);
     return session;
   },
 
-  async register(input: RegisterInput): Promise<AuthSession> {
-    if (USE_LOCAL_MOCK) {
-      // TEMPORARY: skip API, return a mock session WITHOUT persisting
-      // tokens. This simulates the verification-pending behaviour the
-      // real backend will have: account is created and the response
-      // shape is the same, but the client does not gain an active
-      // session — the user must complete OTP verification and log in
-      // explicitly. Persisting tokens here would race with the
-      // RootNavigator (it sees hasSession=true and redirects to /(tabs)
-      // before the post-register flow can run).
-      const tokens = makeMockTokens();
-      return {
-        user: MOCK_USER,
-        ...tokens,
-      };
-    }
-    const session = await authApi.register(input);
-    await secureStorage.setTokens({
-      accessToken: session.accessToken,
-      refreshToken: session.refreshToken,
-    });
-    return session;
+  async register(input: RegisterInput): Promise<RegisterResponse> {
+    // The real backend does NOT issue an active session on register —
+    // the user must verify email/phone via OTP and then call login.
+    // We deliberately do not persist anything here so RootNavigator
+    // does not see a session and short-circuit the post-register flow.
+    return authApi.register(input);
   },
 
   async socialLogin(input: SocialLoginInput): Promise<SocialAuthSession> {
-    if (USE_LOCAL_MOCK) {
-      // TEMPORARY: skip API, return mock social session
-      const tokens = makeMockTokens();
-      const session: SocialAuthSession = {
-        user: MOCK_USER,
-        ...tokens,
-        isNewUser: false,
-      };
-      await secureStorage.setTokens(tokens);
-      return session;
-    }
     const session = await authApi.socialLogin(input);
-    await secureStorage.setTokens({
-      accessToken: session.accessToken,
-      refreshToken: session.refreshToken,
-    });
+    await Promise.all([
+      secureStorage.setTokens({
+        accessToken: session.accessToken,
+        refreshToken: session.refreshToken,
+      }),
+      secureStorage.setUser(session.user),
+    ]);
     return session;
   },
 
   /**
    * Logout: best effort. If the API call fails (e.g., 401 because access
-   * token is expired and refresh failed), we still clear local tokens so
+   * token is expired and refresh failed), we still clear local state so
    * the user is logged out client-side. Server-side refresh stays valid
    * for its TTL but the client doesn't use it anymore.
    */
   async logout(): Promise<void> {
-    if (USE_LOCAL_MOCK) {
-      // TEMPORARY: skip API call, just clear local tokens
-      await secureStorage.clearTokens();
-      return;
+    // Clear the Google Sign-In SDK's cached account so the next
+    // social-login attempt shows the account picker instead of silently
+    // reusing the previous account. Silent on failure: the user may have
+    // logged in with email/password (no Google session to clear) or the
+    // SDK may be unconfigured in dev — neither should block the logout.
+    try {
+      await GoogleSignin.signOut();
+    } catch {
+      /* silent — see comment above */
     }
+
     try {
       await authApi.logout();
     } catch (error) {
@@ -139,7 +87,7 @@ export const authRepository = {
       }
       // Swallow ApiError: we want to log out locally regardless
     }
-    await secureStorage.clearTokens();
+    await Promise.all([secureStorage.clearTokens(), secureStorage.clearUser()]);
   },
 
   /**
@@ -148,5 +96,13 @@ export const authRepository = {
    */
   async getStoredTokens() {
     return secureStorage.getTokens();
+  },
+
+  /**
+   * Returns the stored user persisted at last login, or null.
+   * Used by useCurrentUser as the fast-path source of truth.
+   */
+  async getStoredUser() {
+    return secureStorage.getUser();
   },
 };

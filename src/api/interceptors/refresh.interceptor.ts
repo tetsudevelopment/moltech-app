@@ -3,7 +3,21 @@ import axios, { type AxiosError, type AxiosInstance, type AxiosResponse } from '
 import { refreshAuthToken } from '@/api/endpoints/refresh.api';
 import { ApiError } from '@/api/error';
 import '@/api/types/internal'; // module augmentation for _retryAttempted
+import { GoogleSignin } from '@/services/google-auth';
 import { secureStorage } from '@/storage/secure.storage';
+
+/**
+ * Clears the Google Sign-In SDK's cached account. Silent on failure: the
+ * user may have logged in with email/password (no Google session), or the
+ * SDK may be unconfigured in dev. Neither case should block the cleanup.
+ */
+async function safeGoogleSignOut(): Promise<void> {
+  try {
+    await GoogleSignin.signOut();
+  } catch {
+    /* silent — see comment above */
+  }
+}
 
 /**
  * Refresh token rotation interceptor.
@@ -101,8 +115,15 @@ export function attachRefreshInterceptor(
         originalConfig.headers.set('Authorization', `Bearer ${newAccessToken}`);
         return await client.request(originalConfig);
       } catch {
-        // Refresh failed permanently. Clear tokens and notify.
-        await secureStorage.clearTokens();
+        // Refresh failed permanently. Treat as an involuntary logout: clear
+        // tokens + cached user AND the Google SDK cache so the next social
+        // sign-in shows the account picker. All three run in parallel —
+        // each is a local operation, none blocks the others.
+        await Promise.all([
+          secureStorage.clearTokens(),
+          secureStorage.clearUser(),
+          safeGoogleSignOut(),
+        ]);
         await options.onAuthFailure();
         // Reject with the ORIGINAL error so callers see the 401 context.
         return Promise.reject(error);

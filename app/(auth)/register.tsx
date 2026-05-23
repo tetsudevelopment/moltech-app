@@ -21,23 +21,24 @@ import { CountrySelect } from '@/components/forms/CountrySelect';
 import { PasswordField } from '@/components/forms/PasswordField';
 import { PhoneField } from '@/components/forms/PhoneField';
 import { TextField } from '@/components/forms/TextField';
+import { LoadingOverlay } from '@/components/ui/LoadingOverlay';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { useRegister } from '@/queries/auth.queries';
 import { lightTheme } from '@/theme';
-import { passwordSchema } from '@/validators/auth.schema';
+import { COLOMBIAN_MOBILE_LOCAL_REGEX, passwordSchema } from '@/validators/auth.schema';
 
 import type { Theme } from '@/theme';
 
 interface RegisterForm {
-  nombres: string;
-  apellidos: string;
+  firstName: string;
+  lastName: string;
   ciudad: string;
-  telefono: string;
+  phone: string;
   direccion: string;
   email: string;
   password: string;
-  aceptaPolitica: boolean;
+  acceptedPolicy: boolean;
 }
 
 export default function RegisterScreen() {
@@ -49,19 +50,25 @@ export default function RegisterScreen() {
 
   const resolver = useMemo(() => {
     const schema = z.object({
-      nombres: z
+      firstName: z
         .string()
         .min(1, t('register.fields.nombres.errorRequired', { ns: 'auth' }))
         .min(2, t('register.fields.nombres.errorMinLength', { ns: 'auth' })),
-      apellidos: z
+      lastName: z
         .string()
         .min(1, t('register.fields.apellidos.errorRequired', { ns: 'auth' }))
         .min(2, t('register.fields.apellidos.errorMinLength', { ns: 'auth' })),
       ciudad: z.string().min(1, t('register.fields.ciudad.errorRequired', { ns: 'auth' })),
-      telefono: z
+      phone: z
         .string()
         .min(1, t('register.fields.telefono.errorRequired', { ns: 'auth' }))
-        .regex(/^\d{10}$/, t('register.fields.telefono.errorFormat', { ns: 'auth' })),
+        // PhoneField shows "+57" as a visual prefix; the value held by RHF
+        // is just the 10 local digits, so we validate that shape here and
+        // prepend "+57" at submit time before calling the back.
+        .regex(
+          COLOMBIAN_MOBILE_LOCAL_REGEX,
+          t('register.fields.telefono.errorFormat', { ns: 'auth' }),
+        ),
       direccion: z.string().min(1, t('register.fields.direccion.errorRequired', { ns: 'auth' })),
       email: z.email(t('register.fields.email.errorFormat', { ns: 'auth' })),
       password: z
@@ -89,7 +96,7 @@ export default function RegisterScreen() {
             });
           }
         }),
-      aceptaPolitica: z.boolean().refine((val) => val === true, {
+      acceptedPolicy: z.boolean().refine((val) => val === true, {
         message: t('register.policy.errorRequired', { ns: 'auth' }),
       }),
     });
@@ -103,14 +110,14 @@ export default function RegisterScreen() {
   } = useForm<RegisterForm>({
     resolver,
     defaultValues: {
-      nombres: '',
-      apellidos: '',
+      firstName: '',
+      lastName: '',
       ciudad: '',
-      telefono: '',
+      phone: '',
       direccion: '',
       email: '',
       password: '',
-      aceptaPolitica: false,
+      acceptedPolicy: false,
     },
     mode: 'onBlur',
   });
@@ -118,14 +125,16 @@ export default function RegisterScreen() {
   const onSubmit = (data: RegisterForm) => {
     register.mutate(
       {
-        nombres: data.nombres,
-        apellidos: data.apellidos,
+        firstName: data.firstName,
+        lastName: data.lastName,
         email: data.email,
-        telefono: data.telefono,
+        // Prepend the Colombia country prefix that PhoneField shows visually
+        // but does not store in form state. Back regex requires +573XXXXXXXXX.
+        phone: `+57${data.phone}`,
         password: data.password,
-        // Zod-validated narrow: the resolver refines aceptaPolitica to true
+        // Zod-validated narrow: the resolver refines acceptedPolicy to true
         // before this handler runs, so the runtime value is always true.
-        aceptaPolitica: data.aceptaPolitica as true,
+        acceptedPolicy: data.acceptedPolicy as true,
       },
       {
         onSuccess: () => {
@@ -155,210 +164,219 @@ export default function RegisterScreen() {
         : null;
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <View style={styles.header}>
-            <MoltechLogo />
-          </View>
-
-          <View style={styles.card}>
-            <View style={styles.titleSection}>
-              <Text style={styles.title}>{t('register.title', { ns: 'auth' })}</Text>
-              <Text style={styles.subtitle}>{t('register.subtitle', { ns: 'auth' })}</Text>
+    <>
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+            <View style={styles.header}>
+              <MoltechLogo />
             </View>
 
-            <View style={styles.row}>
-              <View style={styles.col}>
-                <Controller
-                  control={control}
-                  name="nombres"
-                  render={({ field: { onChange, onBlur, value, ref } }) => (
-                    <TextField
-                      ref={ref}
-                      theme={theme}
-                      label={t('register.fields.nombres.label', { ns: 'auth' })}
-                      placeholder={t('register.fields.nombres.placeholder', { ns: 'auth' })}
-                      value={value}
-                      onChangeText={onChange}
-                      onBlur={onBlur}
-                      error={errors.nombres?.message}
-                      autoCapitalize="words"
-                    />
-                  )}
-                />
+            <View style={styles.card}>
+              <View style={styles.titleSection}>
+                <Text style={styles.title}>{t('register.title', { ns: 'auth' })}</Text>
+                <Text style={styles.subtitle}>{t('register.subtitle', { ns: 'auth' })}</Text>
               </View>
-              <View style={styles.col}>
-                <Controller
-                  control={control}
-                  name="apellidos"
-                  render={({ field: { onChange, onBlur, value, ref } }) => (
-                    <TextField
-                      ref={ref}
-                      theme={theme}
-                      label={t('register.fields.apellidos.label', { ns: 'auth' })}
-                      placeholder={t('register.fields.apellidos.placeholder', { ns: 'auth' })}
-                      value={value}
-                      onChangeText={onChange}
-                      onBlur={onBlur}
-                      error={errors.apellidos?.message}
-                      autoCapitalize="words"
-                    />
-                  )}
-                />
+
+              <View style={styles.row}>
+                <View style={styles.col}>
+                  <Controller
+                    control={control}
+                    name="firstName"
+                    render={({ field: { onChange, onBlur, value, ref } }) => (
+                      <TextField
+                        ref={ref}
+                        theme={theme}
+                        label={t('register.fields.nombres.label', { ns: 'auth' })}
+                        placeholder={t('register.fields.nombres.placeholder', { ns: 'auth' })}
+                        value={value}
+                        onChangeText={onChange}
+                        onBlur={onBlur}
+                        error={errors.firstName?.message}
+                        autoCapitalize="words"
+                      />
+                    )}
+                  />
+                </View>
+                <View style={styles.col}>
+                  <Controller
+                    control={control}
+                    name="lastName"
+                    render={({ field: { onChange, onBlur, value, ref } }) => (
+                      <TextField
+                        ref={ref}
+                        theme={theme}
+                        label={t('register.fields.apellidos.label', { ns: 'auth' })}
+                        placeholder={t('register.fields.apellidos.placeholder', { ns: 'auth' })}
+                        value={value}
+                        onChangeText={onChange}
+                        onBlur={onBlur}
+                        error={errors.lastName?.message}
+                        autoCapitalize="words"
+                      />
+                    )}
+                  />
+                </View>
               </View>
-            </View>
 
-            <CountrySelect theme={theme} label={t('register.fields.pais.label', { ns: 'auth' })} />
+              <CountrySelect
+                theme={theme}
+                label={t('register.fields.pais.label', { ns: 'auth' })}
+              />
 
-            <View style={styles.row}>
-              <View style={styles.col}>
-                <Controller
-                  control={control}
-                  name="ciudad"
-                  render={({ field: { onChange, onBlur, value, ref } }) => (
-                    <TextField
-                      ref={ref}
-                      theme={theme}
-                      label={t('register.fields.ciudad.label', { ns: 'auth' })}
-                      placeholder={t('register.fields.ciudad.placeholder', { ns: 'auth' })}
-                      value={value}
-                      onChangeText={onChange}
-                      onBlur={onBlur}
-                      error={errors.ciudad?.message}
-                      autoCapitalize="words"
-                    />
-                  )}
-                />
+              <View style={styles.row}>
+                <View style={styles.col}>
+                  <Controller
+                    control={control}
+                    name="ciudad"
+                    render={({ field: { onChange, onBlur, value, ref } }) => (
+                      <TextField
+                        ref={ref}
+                        theme={theme}
+                        label={t('register.fields.ciudad.label', { ns: 'auth' })}
+                        placeholder={t('register.fields.ciudad.placeholder', { ns: 'auth' })}
+                        value={value}
+                        onChangeText={onChange}
+                        onBlur={onBlur}
+                        error={errors.ciudad?.message}
+                        autoCapitalize="words"
+                      />
+                    )}
+                  />
+                </View>
+                <View style={styles.col}>
+                  <Controller
+                    control={control}
+                    name="phone"
+                    render={({ field: { onChange, onBlur, value, ref } }) => (
+                      <PhoneField
+                        ref={ref}
+                        theme={theme}
+                        label={t('register.fields.telefono.label', { ns: 'auth' })}
+                        placeholder={t('register.fields.telefono.placeholder', { ns: 'auth' })}
+                        value={value}
+                        onChangeText={onChange}
+                        onBlur={onBlur}
+                        error={errors.phone?.message}
+                      />
+                    )}
+                  />
+                </View>
               </View>
-              <View style={styles.col}>
-                <Controller
-                  control={control}
-                  name="telefono"
-                  render={({ field: { onChange, onBlur, value, ref } }) => (
-                    <PhoneField
-                      ref={ref}
-                      theme={theme}
-                      label={t('register.fields.telefono.label', { ns: 'auth' })}
-                      placeholder={t('register.fields.telefono.placeholder', { ns: 'auth' })}
-                      value={value}
-                      onChangeText={onChange}
-                      onBlur={onBlur}
-                      error={errors.telefono?.message}
-                    />
-                  )}
-                />
-              </View>
-            </View>
 
-            <Controller
-              control={control}
-              name="direccion"
-              render={({ field: { onChange, onBlur, value, ref } }) => (
-                <TextField
-                  ref={ref}
-                  theme={theme}
-                  label={t('register.fields.direccion.label', { ns: 'auth' })}
-                  placeholder={t('register.fields.direccion.placeholder', { ns: 'auth' })}
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  error={errors.direccion?.message}
-                  autoCapitalize="sentences"
-                />
-              )}
-            />
+              <Controller
+                control={control}
+                name="direccion"
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    ref={ref}
+                    theme={theme}
+                    label={t('register.fields.direccion.label', { ns: 'auth' })}
+                    placeholder={t('register.fields.direccion.placeholder', { ns: 'auth' })}
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    error={errors.direccion?.message}
+                    autoCapitalize="sentences"
+                  />
+                )}
+              />
 
-            <Controller
-              control={control}
-              name="email"
-              render={({ field: { onChange, onBlur, value, ref } }) => (
-                <TextField
-                  ref={ref}
-                  theme={theme}
-                  label={t('register.fields.email.label', { ns: 'auth' })}
-                  placeholder={t('register.fields.email.placeholder', { ns: 'auth' })}
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  error={errors.email?.message}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  keyboardType="email-address"
-                />
-              )}
-            />
+              <Controller
+                control={control}
+                name="email"
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    ref={ref}
+                    theme={theme}
+                    label={t('register.fields.email.label', { ns: 'auth' })}
+                    placeholder={t('register.fields.email.placeholder', { ns: 'auth' })}
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    error={errors.email?.message}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    keyboardType="email-address"
+                  />
+                )}
+              />
 
-            <Controller
-              control={control}
-              name="password"
-              render={({ field: { onChange, onBlur, value, ref } }) => (
-                <PasswordField
-                  ref={ref}
-                  theme={theme}
-                  label={t('register.fields.password.label', { ns: 'auth' })}
-                  placeholder={t('register.fields.password.placeholder', { ns: 'auth' })}
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  error={errors.password?.message}
-                />
-              )}
-            />
+              <Controller
+                control={control}
+                name="password"
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <PasswordField
+                    ref={ref}
+                    theme={theme}
+                    label={t('register.fields.password.label', { ns: 'auth' })}
+                    placeholder={t('register.fields.password.placeholder', { ns: 'auth' })}
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    error={errors.password?.message}
+                  />
+                )}
+              />
 
-            <Controller
-              control={control}
-              name="aceptaPolitica"
-              render={({ field: { onChange, value } }) => (
-                <Checkbox
-                  theme={theme}
-                  checked={value}
-                  onChange={onChange}
-                  error={errors.aceptaPolitica?.message}
-                >
-                  <Text style={styles.policyText}>
-                    {t('register.policy.prefix', { ns: 'auth' })}
-                    <Text
-                      style={styles.policyLink}
-                      onPress={() => router.push('/politica-privacidad')}
-                    >
-                      {t('register.policy.linkText', { ns: 'auth' })}
+              <Controller
+                control={control}
+                name="acceptedPolicy"
+                render={({ field: { onChange, value } }) => (
+                  <Checkbox
+                    theme={theme}
+                    checked={value}
+                    onChange={onChange}
+                    error={errors.acceptedPolicy?.message}
+                  >
+                    <Text style={styles.policyText}>
+                      {t('register.policy.prefix', { ns: 'auth' })}
+                      <Text
+                        style={styles.policyLink}
+                        onPress={() => router.push('/politica-privacidad')}
+                      >
+                        {t('register.policy.linkText', { ns: 'auth' })}
+                      </Text>
+                      {t('register.policy.suffix', { ns: 'auth' })}
                     </Text>
-                    {t('register.policy.suffix', { ns: 'auth' })}
-                  </Text>
-                  {errors.aceptaPolitica?.message ? (
-                    <Text style={styles.errorText}>{errors.aceptaPolitica.message}</Text>
-                  ) : null}
-                </Checkbox>
-              )}
-            />
+                    {errors.acceptedPolicy?.message ? (
+                      <Text style={styles.errorText}>{errors.acceptedPolicy.message}</Text>
+                    ) : null}
+                  </Checkbox>
+                )}
+              />
 
-            {serverErrorMessage ? (
-              <Text style={styles.serverError}>{serverErrorMessage}</Text>
-            ) : null}
+              {serverErrorMessage ? (
+                <Text style={styles.serverError}>{serverErrorMessage}</Text>
+              ) : null}
 
-            <PrimaryButton
-              theme={theme}
-              label={t('register.submit', { ns: 'auth' })}
-              onPress={handleSubmitPress}
-              loading={register.isPending}
-            />
+              <PrimaryButton
+                theme={theme}
+                label={t('register.submit', { ns: 'auth' })}
+                onPress={handleSubmitPress}
+                loading={register.isPending}
+              />
 
-            <View style={styles.loginRow}>
-              <Text style={styles.loginText}>{t('register.haveAccount', { ns: 'auth' })} </Text>
-              <Pressable onPress={navigateToLogin} accessibilityRole="link">
-                <Text style={styles.loginLink}>{t('register.loginLink', { ns: 'auth' })}</Text>
-              </Pressable>
+              <View style={styles.loginRow}>
+                <Text style={styles.loginText}>{t('register.haveAccount', { ns: 'auth' })} </Text>
+                <Pressable onPress={navigateToLogin} accessibilityRole="link">
+                  <Text style={styles.loginLink}>{t('register.loginLink', { ns: 'auth' })}</Text>
+                </Pressable>
+              </View>
             </View>
-          </View>
 
-          <Text style={styles.footer}>{t('register.footer', { ns: 'auth' })}</Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+            <Text style={styles.footer}>{t('register.footer', { ns: 'auth' })}</Text>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+      <LoadingOverlay
+        visible={register.isPending}
+        message={t('register.submitLoading', { ns: 'auth' })}
+      />
+    </>
   );
 }
 

@@ -29,16 +29,26 @@ import { profileSchema, type ProfileFormValues } from '@/validators/profile.sche
 
 import type { Theme } from '@/theme';
 
-const GENERO_OPTIONS: ProfileFormValues['genero'][] = [
-  'masculino',
-  'femenino',
-  'otro',
-  'prefiero_no_decir',
+const GENDER_OPTIONS: ProfileFormValues['gender'][] = [
+  'male',
+  'female',
+  'other',
+  'prefer_not_to_say',
 ];
 
-function getInitials(nombres: string, apellidos: string): string {
-  const first = nombres.trim().charAt(0).toUpperCase();
-  const last = apellidos.trim().charAt(0).toUpperCase();
+// i18n keys for the gender chips remain in Spanish (genero.masculino, etc.),
+// so map the new English enum values back to the legacy locale keys. The
+// literal return type keeps the t() call typed against the i18n key union.
+const GENDER_TO_LOCALE_KEY = {
+  male: 'genero.masculino',
+  female: 'genero.femenino',
+  other: 'genero.otro',
+  prefer_not_to_say: 'genero.prefiero_no_decir',
+} as const satisfies Record<ProfileFormValues['gender'], string>;
+
+function getInitials(firstName: string, lastName: string): string {
+  const first = firstName.trim().charAt(0).toUpperCase();
+  const last = lastName.trim().charAt(0).toUpperCase();
   return `${first}${last}` || '??';
 }
 
@@ -62,22 +72,22 @@ export default function EditarPerfilScreen() {
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      nombres: user?.nombres ?? '',
-      apellidos: user?.apellidos ?? '',
-      telefono: user?.telefono ?? '',
-      fechaNacimiento: user?.fechaNacimiento ?? '',
-      genero: user?.genero ?? 'prefiero_no_decir',
+      firstName: user?.firstName ?? '',
+      lastName: user?.lastName ?? '',
+      phone: user?.phone ?? '',
+      birthDate: user?.birthDate ?? '',
+      gender: user?.gender ?? 'prefer_not_to_say',
     },
   });
 
   useFocusEffect(
     useCallback(() => {
       reset({
-        nombres: user?.nombres ?? '',
-        apellidos: user?.apellidos ?? '',
-        telefono: user?.telefono ?? '',
-        fechaNacimiento: user?.fechaNacimiento ?? '',
-        genero: user?.genero ?? 'prefiero_no_decir',
+        firstName: user?.firstName ?? '',
+        lastName: user?.lastName ?? '',
+        phone: user?.phone ?? '',
+        birthDate: user?.birthDate ?? '',
+        gender: user?.gender ?? 'prefer_not_to_say',
       });
     }, [user, reset]),
   );
@@ -119,7 +129,7 @@ export default function EditarPerfilScreen() {
     setAvatarModalVisible(true);
   };
 
-  const initials = getInitials(user?.nombres ?? '', user?.apellidos ?? '');
+  const initials = getInitials(user?.firstName ?? '', user?.lastName ?? '');
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -166,14 +176,14 @@ export default function EditarPerfilScreen() {
           <View style={styles.fieldsSection}>
             <Controller
               control={control}
-              name="nombres"
+              name="firstName"
               render={({ field: { onChange, onBlur, value } }) => (
                 <TextField
                   label={t('fields.nombres')}
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
-                  error={errors.nombres?.message}
+                  error={errors.firstName?.message}
                   autoCapitalize="words"
                 />
               )}
@@ -181,14 +191,14 @@ export default function EditarPerfilScreen() {
 
             <Controller
               control={control}
-              name="apellidos"
+              name="lastName"
               render={({ field: { onChange, onBlur, value } }) => (
                 <TextField
                   label={t('fields.apellidos')}
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
-                  error={errors.apellidos?.message}
+                  error={errors.lastName?.message}
                   autoCapitalize="words"
                 />
               )}
@@ -196,21 +206,21 @@ export default function EditarPerfilScreen() {
 
             <Controller
               control={control}
-              name="telefono"
+              name="phone"
               render={({ field: { onChange, onBlur, value } }) => (
                 <PhoneField
                   label={t('fields.telefono')}
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
-                  error={errors.telefono?.message}
+                  error={errors.phone?.message}
                 />
               )}
             />
 
             <Controller
               control={control}
-              name="fechaNacimiento"
+              name="birthDate"
               render={({ field: { onChange, onBlur, value } }) => (
                 <TextField
                   label={t('fields.fechaNacimiento')}
@@ -218,7 +228,7 @@ export default function EditarPerfilScreen() {
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
-                  error={errors.fechaNacimiento?.message}
+                  error={errors.birthDate?.message}
                   keyboardType="numbers-and-punctuation"
                 />
               )}
@@ -228,10 +238,10 @@ export default function EditarPerfilScreen() {
               <Text style={styles.fieldLabel}>{t('fields.genero')}</Text>
               <Controller
                 control={control}
-                name="genero"
+                name="gender"
                 render={({ field: { onChange, value } }) => (
                   <View style={styles.generoGrid}>
-                    {GENERO_OPTIONS.map((option) => {
+                    {GENDER_OPTIONS.map((option) => {
                       const isSelected = option === value;
                       return (
                         <Pressable
@@ -248,7 +258,7 @@ export default function EditarPerfilScreen() {
                           <Text
                             style={[styles.generoText, isSelected && styles.generoTextSelected]}
                           >
-                            {t(`genero.${option}`)}
+                            {t(GENDER_TO_LOCALE_KEY[option])}
                           </Text>
                         </Pressable>
                       );
@@ -256,7 +266,7 @@ export default function EditarPerfilScreen() {
                   </View>
                 )}
               />
-              {errors.genero ? <Text style={styles.errorText}>{errors.genero.message}</Text> : null}
+              {errors.gender ? <Text style={styles.errorText}>{errors.gender.message}</Text> : null}
             </View>
           </View>
 
@@ -277,7 +287,7 @@ export default function EditarPerfilScreen() {
                 <Text style={styles.lockedLabel}>{t('fields.documento')}</Text>
                 <Lock size={14} color={theme.colors.text.secondary} />
               </View>
-              <Text style={styles.lockedValue}>{user?.documentoNumero ?? '—'}</Text>
+              <Text style={styles.lockedValue}>{user?.documentNumber ?? '—'}</Text>
               <Text style={styles.lockedHint}>{t('fields.documentoLockedHint')}</Text>
             </View>
           </View>
