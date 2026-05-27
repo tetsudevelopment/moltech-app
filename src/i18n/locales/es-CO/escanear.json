@@ -17,7 +17,13 @@
     "ready": "Listo",
     "maintenance": "Mantenimiento",
     "full": "Lleno",
-    "unlock": "DESBLOQUEAR POWERBANK"
+    "unlock": "DESBLOQUEAR POWERBANK",
+    "unavailableFull": "Sin power banks disponibles ahora.",
+    "unavailableMaintenance": "Estación en mantenimiento."
   },
-  "placeholder": "Próximamente"
+  "placeholder": "Próximamente",
+  "map": {
+    "loading": "Cargando estaciones…",
+    "error": "No se pudieron cargar las estaciones. Verificá tu conexión e intentá de nuevo."
+  }
 }

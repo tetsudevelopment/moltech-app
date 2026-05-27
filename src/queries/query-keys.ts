@@ -1,3 +1,5 @@
+import type { StationFilters } from '@/api/endpoints/stations.api';
+
 /**
  * Query key factory.
  *
@@ -15,5 +17,18 @@ export const queryKeys = {
     session: () => [...queryKeys.auth.all, 'session'] as const,
     user: () => [...queryKeys.auth.all, 'user'] as const,
     me: () => [...queryKeys.auth.all, 'me'] as const,
+  },
+  stations: {
+    all: ['stations'] as const,
+    list: (filters?: StationFilters) => [...queryKeys.stations.all, 'list', filters ?? {}] as const,
+  },
+  powerBanks: {
+    all: ['powerBanks'] as const,
+    availableForStation: (stationId: string) =>
+      [...queryKeys.powerBanks.all, 'availableForStation', stationId] as const,
+  },
+  paymentMethods: {
+    all: ['paymentMethods'] as const,
+    list: () => [...queryKeys.paymentMethods.all, 'list'] as const,
   },
 } as const;
