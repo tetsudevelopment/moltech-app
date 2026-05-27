@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useTheme } from '@/hooks/ui/useTheme';
@@ -13,6 +12,20 @@ interface OtpInputProps {
   length?: number;
   autoFocus?: boolean;
   error?: string | undefined;
+  /**
+   * Translated accessibility label per box. Receives `(position, total)`
+   * 1-indexed so the caller can format e.g. "Digit 1 of 6".
+   */
+  getAccessibilityLabel?: (position: number, total: number) => string;
+  /** Translated accessibility hint applied to every box. */
+  accessibilityHint?: string;
+  /**
+   * Fires when the user fills the last box (paste or single-char type).
+   * Called once per completion transition, but ALSO re-fires if the
+   * user clears and refills — the caller must guard against duplicate
+   * actions (e.g. `if (mutation.isPending) return`).
+   */
+  onComplete?: (code: string) => void;
 }
 
 /**
@@ -21,14 +34,29 @@ interface OtpInputProps {
  * accepts multi-char paste in the first box (e.g. "123456" pasted at
  * position 0 fills all boxes and lands focus on the last one).
  *
+ * Paste handling normalizes input via `/\D/g` so spaces, dashes, and
+ * invisible characters in the clipboard are stripped before filling.
+ *
  * The component is controlled: the parent owns `value` and gets
  * notified through `onChange`. Boxes are derived from `value` on every
  * render — no internal duplicate state.
+ *
+ * Accessibility strings are caller-owned (i18n-agnostic). Pass
+ * `getAccessibilityLabel` / `accessibilityHint` from the screen using
+ * its own i18n namespace.
  */
-export function OtpInput({ value, onChange, length = 6, autoFocus = true, error }: OtpInputProps) {
+export function OtpInput({
+  value,
+  onChange,
+  length = 6,
+  autoFocus = true,
+  error,
+  getAccessibilityLabel,
+  accessibilityHint,
+  onComplete,
+}: OtpInputProps) {
   const theme = useTheme();
   const styles = createStyles(theme, Boolean(error));
-  const { t } = useTranslation('forgotPassword');
 
   const inputsRef = useRef<(TextInput | null)[]>([]);
 
@@ -65,6 +93,9 @@ export function OtpInput({ value, onChange, length = 6, autoFocus = true, error 
       if (index < length - 1) {
         focusBox(index + 1);
       }
+      if (cleaned.length === length && onComplete) {
+        onComplete(cleaned);
+      }
       return;
     }
     // Paste path.
@@ -72,6 +103,9 @@ export function OtpInput({ value, onChange, length = 6, autoFocus = true, error 
     onChange(filled);
     const nextFocus = Math.min(index + digits.length, length - 1);
     focusBox(nextFocus);
+    if (filled.length === length && onComplete) {
+      onComplete(filled);
+    }
   };
 
   const handleKeyPress = (
@@ -111,11 +145,12 @@ export function OtpInput({ value, onChange, length = 6, autoFocus = true, error 
             // controlled and slices to a single char on re-render.
             maxLength={length}
             textContentType="oneTimeCode"
-            accessibilityLabel={t('screen2.otpAccessibilityLabel', {
-              position: index + 1,
-              total: length,
-            })}
-            accessibilityHint={t('screen2.otpAccessibilityHint')}
+            autoComplete="sms-otp"
+            importantForAutofill="yes"
+            {...(getAccessibilityLabel
+              ? { accessibilityLabel: getAccessibilityLabel(index + 1, length) }
+              : {})}
+            {...(accessibilityHint ? { accessibilityHint } : {})}
             style={styles.box}
             placeholderTextColor={theme.colors.text.muted}
           />

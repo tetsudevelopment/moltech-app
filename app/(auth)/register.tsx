@@ -138,11 +138,14 @@ export default function RegisterScreen() {
       },
       {
         onSuccess: () => {
-          // Mock no longer persists tokens (Bloque 25 fix), so no logout
-          // workaround is needed. When the real backend lands it will
-          // return 'verification_pending' here without issuing tokens,
-          // and this navigation continues to be the right next step.
-          router.replace('/(auth)/register-success');
+          // Backend returns 'verification_pending' without issuing tokens —
+          // user must enter the email OTP before getting an active session.
+          // Thread the email forward so register-success and verify-code
+          // can call resend / verify with it.
+          router.replace({
+            pathname: '/(auth)/register-success',
+            params: { email: data.email },
+          });
         },
       },
     );

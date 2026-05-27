@@ -1,11 +1,10 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MailCheck, Shield } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Modal } from '@/components/ui/Modal';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { useTheme } from '@/hooks/ui/useTheme';
 
@@ -16,14 +15,23 @@ export default function RegisterSuccessScreen() {
   const styles = createStyles(theme);
   const { t } = useTranslation('registerVerification');
   const router = useRouter();
-  const [resentVisible, setResentVisible] = useState(false);
+
+  const { email } = useLocalSearchParams<{ email?: string }>();
+  const safeEmail = typeof email === 'string' && email.length > 0 ? email : '';
+
+  // Email is required to continue. If the screen was reached via a stale
+  // navigation state or deeplink without it, bounce back to /register
+  // rather than letting the user click into /verify-code with no email.
+  useEffect(() => {
+    if (!safeEmail) {
+      router.replace('/(auth)/register');
+    }
+  }, [safeEmail, router]);
+
+  if (!safeEmail) return null;
 
   const handleUnderstood = () => {
-    router.push('/(auth)/verify-code');
-  };
-
-  const handleNotReceived = () => {
-    setResentVisible(true);
+    router.push({ pathname: '/(auth)/verify-code', params: { email: safeEmail } });
   };
 
   return (
@@ -46,7 +54,7 @@ export default function RegisterSuccessScreen() {
 
           <View style={styles.textBlock}>
             <Text style={styles.title}>{t('success.title')}</Text>
-            <Text style={styles.message}>{t('success.message')}</Text>
+            <Text style={styles.message}>{t('success.message', { email: safeEmail })}</Text>
           </View>
 
           <Pressable
@@ -61,18 +69,6 @@ export default function RegisterSuccessScreen() {
             <Text style={styles.primaryActionText}>{t('success.primaryAction')}</Text>
           </Pressable>
 
-          <Pressable
-            onPress={handleNotReceived}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.actionButton,
-              styles.secondaryAction,
-              pressed && styles.btnPressed,
-            ]}
-          >
-            <Text style={styles.secondaryActionText}>{t('success.secondaryAction')}</Text>
-          </Pressable>
-
           <View style={styles.securityRow}>
             <Shield size={14} color={theme.colors.text.secondary} />
             <Text style={styles.securityText}>{t('success.footer')}</Text>
@@ -81,17 +77,6 @@ export default function RegisterSuccessScreen() {
 
         <Text style={styles.bottomFooter}>{t('footer')}</Text>
       </ScrollView>
-
-      <Modal
-        visible={resentVisible}
-        onClose={() => setResentVisible(false)}
-        title={t('resentModal.title')}
-        message={t('resentModal.message')}
-        primaryAction={{
-          label: t('resentModal.ok'),
-          onPress: () => setResentVisible(false),
-        }}
-      />
     </SafeAreaView>
   );
 }
@@ -161,15 +146,6 @@ function createStyles(theme: Theme) {
     primaryActionText: {
       ...theme.typographyVariants.bodyMdSemibold,
       color: theme.colors.text.inverse,
-    },
-    secondaryAction: {
-      backgroundColor: theme.colors.bg.surface,
-      borderWidth: 1,
-      borderColor: theme.colors.border.default,
-    },
-    secondaryActionText: {
-      ...theme.typographyVariants.bodyMdSemibold,
-      color: theme.colors.text.primary,
     },
     btnPressed: { opacity: 0.85 },
     securityRow: {

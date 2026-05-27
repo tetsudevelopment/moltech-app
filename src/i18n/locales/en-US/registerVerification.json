@@ -4,31 +4,29 @@
   },
   "success": {
     "title": "Almost done!",
-    "message": "We've sent a verification code to your email and WhatsApp. Please check it to activate your account and start renting.",
+    "message": "We've sent a verification code to {{email}}. Check your inbox to activate your account and start renting.",
     "primaryAction": "Got it",
-    "secondaryAction": "I didn't receive the message",
     "footer": "MOLTECH SECURITY"
   },
-  "resentModal": {
-    "title": "Message resent",
-    "message": "We've resent the verification code to your email and WhatsApp. If you still don't receive it, contact support.",
-    "ok": "Got it"
+  "resend": {
+    "success": "Code resent.",
+    "error": "We couldn't resend the code. Try again."
   },
   "verifyCode": {
     "title": "Account verification",
-    "subtitle": "Enter the 6-digit code we sent to your email and WhatsApp.",
+    "subtitle": "Enter the 6-digit code we sent to {{email}}.",
     "noCode": "Didn't receive the code?",
     "resend": "Resend",
     "resendCooldown": "Resend in {{seconds}}s",
-    "resentToast": "Code resent",
     "verify": "Verify",
     "back": "Back",
-    "errorIncomplete": "Enter all 6 digits of the code."
-  },
-  "verifiedModal": {
-    "title": "Account verified!",
-    "message": "Your account has been verified successfully. You can now sign in and start renting.",
-    "ok": "Sign in"
+    "otpAccessibilityLabel": "Digit {{position}} of {{total}}",
+    "otpAccessibilityHint": "Enter a digit",
+    "errors": {
+      "incomplete": "Enter all 6 digits of the code.",
+      "invalid": "The code is incorrect or expired.",
+      "network": "No connection. Try again."
+    }
   },
   "footer": "© 2024 MOLTECH TECHNOLOGY SOLUTIONS."
 }

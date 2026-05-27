@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import {
@@ -16,18 +16,19 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { z } from 'zod';
 
+import { ApiError } from '@/api/error';
 import { PasswordStrengthChecks } from '@/components/feature/PasswordStrengthChecks';
 import { PasswordField } from '@/components/forms/PasswordField';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { SuccessModal } from '@/components/ui/SuccessModal';
 import { useTheme } from '@/hooks/ui/useTheme';
-import { setMockPassword } from '@/mocks/credentials';
+import { useResetPassword } from '@/queries/auth.queries';
 import { passwordSchema } from '@/validators/auth.schema';
 
 import type { Theme } from '@/theme';
 
-const SUBMIT_LATENCY_MS = 800;
+const SUCCESS_AUTO_CLOSE_MS = 1500;
 
 interface ResetForm {
   newPassword: string;
@@ -40,11 +41,22 @@ export default function ForgotPasswordResetScreen() {
   const { t } = useTranslation('forgotPassword');
   const router = useRouter();
 
-  const { email } = useLocalSearchParams<{ email?: string }>();
+  const { email, code } = useLocalSearchParams<{ email?: string; code?: string }>();
   const safeEmail = typeof email === 'string' && email.length > 0 ? email : '';
+  const safeCode = typeof code === 'string' && code.length > 0 ? code : '';
 
   const [successVisible, setSuccessVisible] = useState(false);
   const [newPasswordFocused, setNewPasswordFocused] = useState(false);
+
+  const resetMutation = useResetPassword();
+
+  // Guard: any missing param means a deeplink / stale nav. Bounce to
+  // the start of the flow so the user re-enters email + code.
+  useEffect(() => {
+    if (!safeEmail || !safeCode) {
+      router.replace('/(auth)/forgot-password');
+    }
+  }, [safeEmail, safeCode, router]);
 
   // Inline schema. newPassword reuses the central passwordSchema
   // (min 8 + uppercase + digit); since the field never renders its
@@ -69,7 +81,7 @@ export default function ForgotPasswordResetScreen() {
     control,
     handleSubmit,
     watch,
-    formState: { isValid, isSubmitting, errors },
+    formState: { isValid, errors },
   } = useForm<ResetForm>({
     resolver,
     mode: 'onChange',
@@ -83,10 +95,32 @@ export default function ForgotPasswordResetScreen() {
     router.back();
   };
 
-  const onSubmit = async (data: ResetForm) => {
-    await new Promise((resolve) => setTimeout(resolve, SUBMIT_LATENCY_MS));
-    setMockPassword(data.newPassword);
-    setSuccessVisible(true);
+  const onSubmit = (data: ResetForm) => {
+    if (!safeEmail || !safeCode) return;
+    // URL param is `code` (UI semantics — "the 6-digit code from the
+    // email"), but the back's reset-password DTO calls this same
+    // value `token`. We mirror the back's wire name here only.
+    resetMutation.mutate(
+      { email: safeEmail, token: safeCode, newPassword: data.newPassword },
+      {
+        onSuccess: () => {
+          setSuccessVisible(true);
+        },
+        onError: (err) => {
+          // The back returns 400 TOKEN_INVALID for both wrong and
+          // expired codes. Bounce to the code screen with an error
+          // flag so the user can fix the code without re-typing their
+          // new password. Any other error stays inline so the user
+          // can retry without losing the form state.
+          if (err instanceof ApiError && err.code === 'TOKEN_INVALID') {
+            router.replace({
+              pathname: '/(auth)/forgot-password-code',
+              params: { email: safeEmail, error: 'code_invalid' },
+            });
+          }
+        },
+      },
+    );
   };
 
   const handleSavePress = () => {
@@ -109,6 +143,24 @@ export default function ForgotPasswordResetScreen() {
       params: { email: safeEmail },
     });
   };
+
+  // Auto-close the success modal after 1.5s. The user can also tap
+  // "Continue" to close it manually — both paths land on the same
+  // handleSuccessClose.
+  useEffect(() => {
+    if (!successVisible) return undefined;
+    const timer = setTimeout(handleSuccessClose, SUCCESS_AUTO_CLOSE_MS);
+    return () => clearTimeout(timer);
+    // safeEmail and router are stable for the lifecycle of this screen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [successVisible]);
+
+  const inlineError =
+    resetMutation.error instanceof ApiError && resetMutation.error.code !== 'TOKEN_INVALID'
+      ? resetMutation.error.message
+      : resetMutation.error && !(resetMutation.error instanceof ApiError)
+        ? t('errors.network')
+        : null;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -178,11 +230,17 @@ export default function ForgotPasswordResetScreen() {
             />
           </View>
 
+          {inlineError ? (
+            <Text style={styles.serverError} accessibilityRole="alert">
+              {inlineError}
+            </Text>
+          ) : null}
+
           <PrimaryButton
             label={t('screen3.submitButton')}
             onPress={handleSavePress}
-            loading={isSubmitting}
-            disabled={!isValid || isSubmitting}
+            loading={resetMutation.isPending}
+            disabled={!isValid || resetMutation.isPending}
           />
         </ScrollView>
       </KeyboardAvoidingView>
@@ -229,5 +287,10 @@ function createStyles(theme: Theme) {
     },
     form: { gap: theme.spacing[4] },
     newPasswordBlock: { gap: theme.spacing[2] },
+    serverError: {
+      ...theme.typography.body.sm,
+      color: theme.colors.text.error,
+      textAlign: 'center',
+    },
   });
 }

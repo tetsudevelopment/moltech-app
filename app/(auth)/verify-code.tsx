@@ -1,18 +1,27 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Modal } from '@/components/ui/Modal';
+import { ApiError } from '@/api/error';
+import { OtpInput } from '@/components/feature/OtpInput';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { useResendCountdown } from '@/hooks/useResendCountdown';
+import { useResendVerification, useVerifyEmail } from '@/queries/auth.queries';
 
 import type { Theme } from '@/theme';
 
 const CODE_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 60;
+const FEEDBACK_AUTO_CLEAR_MS = 3000;
+
+interface ResendFeedback {
+  type: 'success' | 'error';
+  message: string;
+}
 
 export default function VerifyCodeScreen() {
   const theme = useTheme();
@@ -20,59 +29,101 @@ export default function VerifyCodeScreen() {
   const { t } = useTranslation('registerVerification');
   const router = useRouter();
 
-  const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(''));
-  const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS);
-  const [verifiedVisible, setVerifiedVisible] = useState(false);
-  const inputsRef = useRef<(TextInput | null)[]>([]);
+  const { email } = useLocalSearchParams<{ email?: string }>();
+  const safeEmail = typeof email === 'string' && email.length > 0 ? email : '';
+
+  const [code, setCode] = useState('');
+  const [verifyError, setVerifyError] = useState<string | undefined>(undefined);
+  const [resendFeedback, setResendFeedback] = useState<ResendFeedback | null>(null);
+
+  const verifyMutation = useVerifyEmail();
+  const resendMutation = useResendVerification();
+  const countdown = useResendCountdown(RESEND_COOLDOWN_SECONDS);
+
+  // Email guard: a missing param means the user got here via deeplink
+  // or a stale navigation state. Bounce to /login with a banner instead
+  // of silently failing the verify call.
+  useEffect(() => {
+    if (!safeEmail) {
+      router.replace({ pathname: '/(auth)/login', params: { error: 'missing_email' } });
+    }
+  }, [safeEmail, router]);
+
+  // Mirror the backend's 60s per-email cooldown. The back already sent
+  // a code when register completed, so we start the countdown on mount
+  // — preventing the silent 200-null path the back returns inside its
+  // cooldown window.
+  useEffect(() => {
+    if (!safeEmail) return;
+    countdown.start();
+    // countdown.start is referentially stable via useCallback inside the hook
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [safeEmail]);
 
   useEffect(() => {
-    if (cooldown <= 0) return undefined;
-    const timer = setTimeout(() => {
-      setCooldown((prev) => prev - 1);
-    }, 1000);
+    if (!resendFeedback) return undefined;
+    const timer = setTimeout(() => setResendFeedback(null), FEEDBACK_AUTO_CLEAR_MS);
     return () => clearTimeout(timer);
-  }, [cooldown]);
+  }, [resendFeedback]);
 
-  const handleDigitChange = (index: number, value: string) => {
-    const sanitized = value.replace(/[^0-9]/g, '').slice(0, 1);
+  const submitVerify = (codeToSubmit: string) => {
+    if (verifyMutation.isPending) return;
+    if (!safeEmail) return;
+    setVerifyError(undefined);
+    verifyMutation.mutate(
+      { email: safeEmail, code: codeToSubmit },
+      {
+        onSuccess: () => {
+          router.replace('/(tabs)/escanear');
+        },
+        onError: (err) => {
+          setVerifyError(
+            err instanceof ApiError
+              ? t('verifyCode.errors.invalid')
+              : t('verifyCode.errors.network'),
+          );
+          setCode('');
+        },
+      },
+    );
+  };
 
-    const newDigits = [...digits];
-    newDigits[index] = sanitized;
-    setDigits(newDigits);
-
-    if (sanitized.length === 1 && index < CODE_LENGTH - 1) {
-      inputsRef.current[index + 1]?.focus();
+  const handleVerifyPress = () => {
+    if (code.length !== CODE_LENGTH) {
+      setVerifyError(t('verifyCode.errors.incomplete'));
+      return;
     }
-  };
-
-  const handleKeyPress = (index: number, key: string) => {
-    if (key === 'Backspace' && digits[index] === '' && index > 0) {
-      inputsRef.current[index - 1]?.focus();
-    }
-  };
-
-  const isComplete = digits.every((d) => d.length === 1);
-
-  const handleVerify = () => {
-    if (!isComplete) return;
-    // Mock: any 6-digit combination is accepted.
-    setVerifiedVisible(true);
-  };
-
-  const handleVerifiedConfirm = () => {
-    setVerifiedVisible(false);
-    router.replace('/(auth)/login');
+    submitVerify(code);
   };
 
   const handleResend = () => {
-    if (cooldown > 0) return;
-    // Placeholder: only restart the cooldown.
-    setCooldown(RESEND_COOLDOWN_SECONDS);
+    if (!safeEmail) return;
+    if (countdown.isActive) return;
+    if (resendMutation.isPending) return;
+    resendMutation.mutate(
+      { email: safeEmail },
+      {
+        onSuccess: () => {
+          countdown.start();
+          setResendFeedback({ type: 'success', message: t('resend.success') });
+        },
+        onError: (err) => {
+          setResendFeedback({
+            type: 'error',
+            message: err instanceof ApiError ? err.message : t('resend.error'),
+          });
+        },
+      },
+    );
   };
 
   const handleBack = () => {
-    router.back();
+    router.replace({ pathname: '/(auth)/register-success', params: { email: safeEmail } });
   };
+
+  const isVerifying = verifyMutation.isPending;
+  const isResending = resendMutation.isPending;
+  const verifyDisabled = isVerifying || code.length !== CODE_LENGTH;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -95,56 +146,72 @@ export default function VerifyCodeScreen() {
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.titleSection}>
           <Text style={styles.title}>{t('verifyCode.title')}</Text>
-          <Text style={styles.subtitle}>{t('verifyCode.subtitle')}</Text>
+          <Text style={styles.subtitle}>{t('verifyCode.subtitle', { email: safeEmail })}</Text>
         </View>
 
-        <View style={styles.otpRow}>
-          {digits.map((digit, index) => (
-            <TextInput
-              key={index}
-              ref={(ref) => {
-                inputsRef.current[index] = ref;
-              }}
-              style={[styles.otpCell, digit !== '' && styles.otpCellFilled]}
-              value={digit}
-              onChangeText={(value) => handleDigitChange(index, value)}
-              onKeyPress={(event) => handleKeyPress(index, event.nativeEvent.key)}
-              keyboardType="number-pad"
-              maxLength={1}
-              textContentType="oneTimeCode"
-              accessibilityLabel={`Dígito ${index + 1}`}
-            />
-          ))}
-        </View>
+        <OtpInput
+          value={code}
+          onChange={(next) => {
+            setCode(next);
+            if (verifyError) setVerifyError(undefined);
+          }}
+          onComplete={submitVerify}
+          length={CODE_LENGTH}
+          error={verifyError}
+          getAccessibilityLabel={(position, total) =>
+            t('verifyCode.otpAccessibilityLabel', { position, total })
+          }
+          accessibilityHint={t('verifyCode.otpAccessibilityHint')}
+        />
 
         <View style={styles.resendBlock}>
           <Text style={styles.resendQuestion}>{t('verifyCode.noCode')}</Text>
           <Pressable
             onPress={handleResend}
-            disabled={cooldown > 0}
+            disabled={countdown.isActive || isResending}
             accessibilityRole="button"
-            accessibilityState={{ disabled: cooldown > 0 }}
+            accessibilityState={{ disabled: countdown.isActive || isResending }}
           >
-            <Text style={[styles.resendLink, cooldown > 0 && styles.resendLinkDisabled]}>
-              {cooldown > 0
-                ? t('verifyCode.resendCooldown', { seconds: cooldown })
+            <Text
+              style={[
+                styles.resendLink,
+                (countdown.isActive || isResending) && styles.resendLinkDisabled,
+              ]}
+            >
+              {countdown.isActive
+                ? t('verifyCode.resendCooldown', { seconds: countdown.seconds })
                 : t('verifyCode.resend')}
             </Text>
           </Pressable>
+          {resendFeedback ? (
+            <Text
+              style={[
+                styles.feedback,
+                resendFeedback.type === 'success' ? styles.feedbackSuccess : styles.feedbackError,
+              ]}
+              accessibilityRole="alert"
+            >
+              {resendFeedback.message}
+            </Text>
+          ) : null}
         </View>
 
         <Pressable
-          onPress={handleVerify}
-          disabled={!isComplete}
+          onPress={handleVerifyPress}
+          disabled={verifyDisabled}
           accessibilityRole="button"
-          accessibilityState={{ disabled: !isComplete }}
+          accessibilityState={{ disabled: verifyDisabled }}
           style={({ pressed }) => [
             styles.actionButton,
-            isComplete ? styles.primaryAction : styles.primaryActionDisabled,
-            pressed && isComplete && styles.btnPressed,
+            verifyDisabled ? styles.primaryActionDisabled : styles.primaryAction,
+            pressed && !verifyDisabled && styles.btnPressed,
           ]}
         >
-          <Text style={styles.primaryActionText}>{t('verifyCode.verify')}</Text>
+          {isVerifying ? (
+            <ActivityIndicator color={theme.colors.text.inverse} />
+          ) : (
+            <Text style={styles.primaryActionText}>{t('verifyCode.verify')}</Text>
+          )}
         </Pressable>
 
         <Pressable
@@ -159,17 +226,6 @@ export default function VerifyCodeScreen() {
           <Text style={styles.secondaryActionText}>{t('verifyCode.back')}</Text>
         </Pressable>
       </ScrollView>
-
-      <Modal
-        visible={verifiedVisible}
-        onClose={handleVerifiedConfirm}
-        title={t('verifiedModal.title')}
-        message={t('verifiedModal.message')}
-        primaryAction={{
-          label: t('verifiedModal.ok'),
-          onPress: handleVerifiedConfirm,
-        }}
-      />
     </SafeAreaView>
   );
 }
@@ -208,27 +264,6 @@ function createStyles(theme: Theme) {
       color: theme.colors.text.secondary,
       lineHeight: 22,
     },
-    otpRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      gap: theme.spacing[2],
-    },
-    otpCell: {
-      flex: 1,
-      aspectRatio: 1,
-      borderWidth: 1,
-      borderColor: theme.colors.border.default,
-      borderRadius: theme.radii.md,
-      backgroundColor: theme.colors.bg.surface,
-      ...theme.typography.heading.lg,
-      color: theme.colors.text.primary,
-      textAlign: 'center',
-      padding: 0,
-    },
-    otpCellFilled: {
-      borderColor: theme.colors.bg.brand,
-      borderWidth: 2,
-    },
     resendBlock: {
       alignItems: 'center',
       gap: theme.spacing[1],
@@ -244,10 +279,23 @@ function createStyles(theme: Theme) {
     resendLinkDisabled: {
       color: theme.colors.text.secondary,
     },
+    feedback: {
+      ...theme.typography.body.sm,
+      textAlign: 'center',
+      paddingTop: theme.spacing[1],
+    },
+    feedbackSuccess: {
+      color: theme.colors.text.success,
+    },
+    feedbackError: {
+      color: theme.colors.text.error,
+    },
     actionButton: {
       paddingVertical: theme.spacing[3],
       borderRadius: theme.radii.md,
       alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: 48,
     },
     primaryAction: {
       backgroundColor: theme.colors.bg.brand,
