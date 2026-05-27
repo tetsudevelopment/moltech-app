@@ -34,5 +34,17 @@
     "title": "Validando cobro...",
     "message": "Estamos procesando tu pago de forma segura. Esto puede tomar unos segundos."
   },
-  "errorNoStation": "No se seleccionó ninguna estación. Vuelve a Escanear para elegir una."
+  "errorNoStation": "No se seleccionó ninguna estación. Vuelve a Escanear para elegir una.",
+  "unavailableAlertTitle": "Estación no disponible",
+  "unavailableAlertMessage": "Esta estación no está disponible en este momento.",
+  "errors": {
+    "noPaymentMethod": "Agregá un método de pago primero",
+    "activeRental": "Ya tenés un alquiler activo",
+    "activeRentalAction": "Ver alquiler activo",
+    "stationUnavailable": "Esta estación dejó de estar disponible",
+    "stationUnavailableAction": "Volver al mapa",
+    "paymentMethodNotFound": "Agregá un método de pago primero",
+    "generic": "Ocurrió un error inesperado. Intenta de nuevo.",
+    "noScanSession": "Iniciá un nuevo escaneo."
+  }
 }

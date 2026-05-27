@@ -59,7 +59,13 @@ export interface ActiveRental {
 
 interface ActiveRentalState {
   rental: ActiveRental | null;
-  startRental: (rental: Omit<ActiveRental, 'rentalId' | 'startedAt'>) => void;
+  /**
+   * Starts a rental from the REAL backend response.
+   * Accepts the full ActiveRental including `rentalId` (from backend `id`)
+   * and `startedAt` (from backend `startTime` via Date.parse).
+   * Both fields are required — no auto-generation here.
+   */
+  startRental: (rental: ActiveRental) => void;
   endRental: () => void;
 }
 
@@ -83,14 +89,7 @@ export const useActiveRentalStore = create<ActiveRentalState>()(
   persist(
     (set) => ({
       rental: null,
-      startRental: (input) =>
-        set({
-          rental: {
-            ...input,
-            rentalId: `rental-${Date.now()}`,
-            startedAt: Date.now(),
-          },
-        }),
+      startRental: (rental) => set({ rental }),
       endRental: () => set({ rental: null }),
     }),
     {

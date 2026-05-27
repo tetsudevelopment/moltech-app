@@ -2,9 +2,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Clock, CreditCard, MapPin, TriangleAlert } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ApiError } from '@/api/error';
 import { CouponInput } from '@/components/feature/CouponInput';
 import { HourSelector } from '@/components/feature/HourSelector';
 import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
@@ -12,32 +13,46 @@ import { PaymentCardDisplay } from '@/components/feature/PaymentCardDisplay';
 import { Modal } from '@/components/ui/Modal';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
-import { SIMULATED_POWERBANK } from '@/data/scan-qr-powerbank';
-import { MOCK_STATIONS } from '@/data/stations';
 import { useTheme } from '@/hooks/ui/useTheme';
-import { usePaymentsStore } from '@/stores/payments.store';
+import { usePaymentMethods } from '@/queries/payment-methods.queries';
+import { useCreateRental } from '@/queries/rentals.queries';
+import { useStations } from '@/queries/stations.queries';
+import { useActiveRentalStore } from '@/stores/active-rental.store';
+import { adaptStation } from '@/utils/station-adapter';
+import { UuidSchema } from '@/validators/common.schema';
 
+import type { ActiveRental } from '@/stores/active-rental.store';
 import type { Theme } from '@/theme';
 
-const PROCESSING_DURATION_MS = 3000;
 const LATE_RETURN_PENALTY = 200000; // COP
 
 export default function ConfigurarAlquilerScreen() {
   const theme = useTheme();
   const styles = createStyles(theme);
   const { t } = useTranslation('configurarAlquiler');
+  const { t: tCommon } = useTranslation('common');
   const router = useRouter();
 
-  const params = useLocalSearchParams<{ stationId?: string }>();
-  const station = MOCK_STATIONS.find((s) => s.id === params.stationId) ?? null;
-  // Reads from the payments store (not the static mock) so changes
-  // from Tab Pagos / Editar Tarjeta propagate to the checkout flow.
-  const defaultCard = usePaymentsStore(
-    (state) => state.cards.find((c) => c.esPredeterminada) ?? null,
-  );
+  const params = useLocalSearchParams<{
+    stationId?: string;
+    powerBankId?: string;
+    powerBankCode?: string;
+    idempotencyKey?: string;
+  }>();
+
+  const { data: stationsData } = useStations();
+  const rawStation = stationsData?.find((s) => s.id === params.stationId) ?? null;
+  const station = rawStation != null ? adaptStation(rawStation) : null;
+
+  const { data: paymentMethods } = usePaymentMethods();
+  // Prefer the default payment method; fall back to the first available one.
+  const activePaymentMethod =
+    paymentMethods?.find((pm) => pm.isDefault) ?? paymentMethods?.[0] ?? null;
+
+  const startRental = useActiveRentalStore((s) => s.startRental);
+  const { mutate: createRental, isPending } = useCreateRental();
 
   const [selectedHours, setSelectedHours] = useState(2);
-  const [processingVisible, setProcessingVisible] = useState(false);
 
   const tarifaPorHora = station?.precioPorHora ?? 0;
   const totalCost = selectedHours * tarifaPorHora;
@@ -56,23 +71,93 @@ export default function ConfigurarAlquilerScreen() {
 
   const handleSubmit = () => {
     if (station === null) return;
-    // Capture before the timeout so TS keeps the non-null narrowing across
-    // the async closure boundary.
-    const stationId = station.id;
-    setProcessingVisible(true);
-    setTimeout(() => {
-      setProcessingVisible(false);
-      router.push({
-        pathname: '/(tabs)/recibo',
-        params: {
-          stationId,
-          powerbankId: SIMULATED_POWERBANK.codigo,
-          hours: String(selectedHours),
-          totalCost: String(totalCost),
-          tarifaPorHora: String(tarifaPorHora),
+
+    // Guard: no payment methods available
+    if (activePaymentMethod === null) {
+      Alert.alert(tCommon('error'), t('errors.noPaymentMethod'));
+      return;
+    }
+
+    const { powerBankId } = params;
+    const { powerBankCode } = params;
+
+    if (powerBankId === undefined || powerBankCode === undefined) {
+      Alert.alert(tCommon('error'), t('errors.stationUnavailable'));
+      return;
+    }
+
+    // Guard: idempotency key must be present and valid UUID v4 (minted at scan time).
+    // Generating a fallback here would reintroduce the dedup bug — reject instead.
+    const keyParseResult = UuidSchema.safeParse(params.idempotencyKey);
+    if (!keyParseResult.success) {
+      Alert.alert(tCommon('error'), t('errors.noScanSession'), [
+        { text: tCommon('ok'), onPress: () => router.push('/(tabs)/escanear') },
+      ]);
+      return;
+    }
+    const idempotencyKey = keyParseResult.data;
+
+    createRental(
+      {
+        body: {
+          pickupStationId: station.id,
+          powerBankId,
+          paymentMethodId: activePaymentMethod.id,
+          estimatedDurationHours: selectedHours,
         },
-      });
-    }, PROCESSING_DURATION_MS);
+        idempotencyKey,
+      },
+      {
+        onSuccess: (rental) => {
+          // Map the backend rental response to the active rental store shape.
+          const activeRental: ActiveRental = {
+            rentalId: rental.id,
+            stationId: station.id,
+            stationName: station.nombre,
+            stationAddress: station.zona ?? '',
+            stationLatitude: station.latitude,
+            stationLongitude: station.longitude,
+            powerbankId: rental.powerBankId,
+            powerbankCode: powerBankCode,
+            startedAt: Date.parse(rental.startTime),
+            contractedHours: rental.estimatedDurationHours,
+            tarifaPorHora: Number(rental.hourlyRate),
+            fixedCost: Number(rental.estimatedCost),
+          };
+          startRental(activeRental);
+          router.push('/(tabs)/alquiler-activo');
+        },
+        onError: (error) => {
+          if (error instanceof ApiError) {
+            if (error.code === 'USER_HAS_ACTIVE_RENTAL') {
+              Alert.alert(tCommon('error'), t('errors.activeRental'), [
+                {
+                  text: t('errors.activeRentalAction'),
+                  onPress: () => router.push('/(tabs)/alquiler-activo'),
+                },
+                { text: tCommon('cancel'), style: 'cancel' },
+              ]);
+              return;
+            }
+            if (error.code === 'STATION_OFFLINE' || error.code === 'POWER_BANK_UNAVAILABLE') {
+              Alert.alert(tCommon('error'), t('errors.stationUnavailable'), [
+                {
+                  text: t('errors.stationUnavailableAction'),
+                  onPress: () => router.push('/(tabs)/escanear'),
+                },
+                { text: tCommon('cancel'), style: 'cancel' },
+              ]);
+              return;
+            }
+            if (error.code === 'PAYMENT_METHOD_NOT_FOUND') {
+              Alert.alert(tCommon('error'), t('errors.paymentMethodNotFound'));
+              return;
+            }
+          }
+          Alert.alert(tCommon('error'), t('errors.generic'));
+        },
+      },
+    );
   };
 
   if (station === null) {
@@ -84,6 +169,13 @@ export default function ConfigurarAlquilerScreen() {
         </View>
       </SafeAreaView>
     );
+  }
+
+  if (station.estado !== 'listo') {
+    Alert.alert(t('unavailableAlertTitle'), t('unavailableAlertMessage'), [
+      { text: tCommon('ok'), style: 'default', onPress: handleBack },
+    ]);
+    return null;
   }
 
   return (
@@ -158,27 +250,41 @@ export default function ConfigurarAlquilerScreen() {
 
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>{t('paymentMethod.title')}</Text>
-          {defaultCard !== null ? (
-            <PaymentCardDisplay card={defaultCard} variant="compact" onPress={handleCardPress} />
+          {activePaymentMethod !== null ? (
+            <PaymentCardDisplay
+              card={{
+                id: activePaymentMethod.id,
+                titular: activePaymentMethod.cardholderName,
+                marca: activePaymentMethod.type,
+                ultimosDigitos: activePaymentMethod.lastFourDigits,
+                mesVencimiento: activePaymentMethod.expiryMonth,
+                anioVencimiento: activePaymentMethod.expiryYear,
+                esPredeterminada: activePaymentMethod.isDefault,
+                tokenPasarela: '',
+              }}
+              variant="compact"
+              onPress={handleCardPress}
+            />
           ) : (
             <View style={styles.noCardBox}>
               <CreditCard size={20} color={theme.colors.text.secondary} />
-              <Text style={styles.noCardText}>{t('paymentMethod.noCard')}</Text>
+              <Text style={styles.noCardText}>{t('errors.noPaymentMethod')}</Text>
             </View>
           )}
         </View>
 
         <PrimaryButton
-          label={t('submit')}
+          label={isPending ? t('processing.title') : t('submit')}
           onPress={handleSubmit}
+          disabled={isPending}
           leftIcon={<CreditCard size={20} color={theme.colors.text.inverse} />}
         />
       </ScrollView>
 
       <Modal
-        visible={processingVisible}
+        visible={isPending}
         onClose={() => {
-          /* Loading modal: dismissed only via timeout */
+          /* Loading modal: dismissed only when mutation settles */
         }}
         title={t('processing.title')}
         message={t('processing.message')}

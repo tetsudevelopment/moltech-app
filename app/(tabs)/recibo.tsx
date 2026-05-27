@@ -7,24 +7,22 @@ import {
   TrendingUp,
   Wallet,
 } from 'lucide-react-native';
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { NotificationBellButton } from '@/components/feature/NotificationBellButton';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
-import { MOCK_STATIONS } from '@/data/stations';
 import { useTheme } from '@/hooks/ui/useTheme';
-import { useActiveRentalStore } from '@/stores/active-rental.store';
 
 import type { Theme } from '@/theme';
 
-const DEFAULT_POWERBANK_CODE = 'MT-8842';
-const DEFAULT_POWERBANK_ID = 'pb-001';
-const DEFAULT_RATE_COP = 5000;
-const DEFAULT_HOURS = 2;
-const DEFAULT_TOTAL_COST = 10000;
+// TECH DEBT: recibo.tsx is no longer the primary post-rental screen.
+// The real rental flow (configurar-alquiler onSuccess) navigates directly to
+// alquiler-activo and writes the store there. This screen is kept registered
+// in the router layout to avoid breaking any remaining deep links; it can be
+// removed in a future cleanup PR once confirmed unreachable.
 
 export default function ReciboScreen() {
   const theme = useTheme();
@@ -33,15 +31,11 @@ export default function ReciboScreen() {
   const router = useRouter();
 
   const params = useLocalSearchParams<{
-    stationId?: string;
     powerbankId?: string;
-    hours?: string;
-    totalCost?: string;
     tarifaPorHora?: string;
   }>();
 
-  // Compute the start time once on mount: real timestamp of payment
-  // completion. The screen is one-shot so this never needs to refresh.
+  // Compute the start time once on mount for display purposes only.
   const startTime = useMemo(() => {
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, '0');
@@ -49,36 +43,8 @@ export default function ReciboScreen() {
     return `${hh}:${mm}`;
   }, []);
 
-  const startRental = useActiveRentalStore((s) => s.startRental);
-
-  const powerbankCode = params.powerbankId ?? DEFAULT_POWERBANK_CODE;
-  const tarifaPorHoraNum = Number(params.tarifaPorHora ?? String(DEFAULT_RATE_COP));
-
-  // Create the active rental record on mount. The receipt is reached only
-  // once per checkout (the modal "Validando cobro..." resolves and then
-  // pushes here), so we don't need a guard against double-create.
-  useEffect(() => {
-    if (params.stationId === undefined) return;
-    const station = MOCK_STATIONS.find((s) => s.id === params.stationId);
-    startRental({
-      stationId: params.stationId,
-      stationName: station?.nombre ?? 'Estación',
-      // MOCK_STATIONS doesn't carry a street address — `zona` is the
-      // closest contextual label (e.g. "Chapinero") and reads better
-      // than an empty string in the rental detail. When stations gain
-      // real addresses, swap to station?.address.
-      stationAddress: station?.zona ?? '',
-      stationLatitude: station?.latitude ?? 0,
-      stationLongitude: station?.longitude ?? 0,
-      powerbankId: DEFAULT_POWERBANK_ID,
-      powerbankCode,
-      contractedHours: Number(params.hours ?? String(DEFAULT_HOURS)),
-      tarifaPorHora: tarifaPorHoraNum,
-      fixedCost: Number(params.totalCost ?? String(DEFAULT_TOTAL_COST)),
-    });
-    // Run once on mount; subsequent renders shouldn't re-create the rental.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const powerbankCode = params.powerbankId ?? '';
+  const tarifaPorHoraNum = Number(params.tarifaPorHora ?? '0');
 
   const handleViewStatus = () => {
     router.push('/(tabs)/alquiler-activo');

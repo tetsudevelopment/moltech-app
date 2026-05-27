@@ -1,13 +1,8 @@
 /**
- * Hardcoded data returned when the simulated QR scan completes.
- * In production this would come from decoding the actual QR + a backend
- * lookup of the powerbank.
+ * Timing constants for the QR scan animation.
+ * The SIMULATED_POWERBANK mock has been removed — the real rental flow
+ * fetches available power banks via GET /stations/:id/power-banks
+ * (see src/api/endpoints/power-banks.api.ts).
  */
-export const SIMULATED_POWERBANK = {
-  id: 'pb-001',
-  codigo: 'MT-8842',
-  nivelBateria: 87,
-} as const;
-
 export const SCAN_DURATION_MS = 2000;
 export const CAMERA_INIT_DELAY_MS = 1500;

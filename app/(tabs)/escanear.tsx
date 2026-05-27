@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,10 +10,11 @@ import { PromoBanner } from '@/components/feature/PromoBanner';
 import { StationBottomSheet } from '@/components/feature/StationBottomSheet';
 import { WhatsAppButton } from '@/components/feature/WhatsAppButton';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
-import { MOCK_STATIONS } from '@/data/stations';
 import { useTheme } from '@/hooks/ui/useTheme';
 import { useUserLocation } from '@/hooks/useUserLocation';
+import { useStations } from '@/queries/stations.queries';
 import { getDistanceKm } from '@/utils/geo-distance';
+import { adaptStation } from '@/utils/station-adapter';
 
 import type { Station } from '@/data/stations';
 import type { Theme } from '@/theme';
@@ -47,6 +49,12 @@ export default function EscanearScreen() {
   const styles = createStyles(theme);
   const router = useRouter();
   const userLocation = useUserLocation();
+  const { t } = useTranslation('escanear');
+
+  const { data: stationsData, isLoading, isError } = useStations();
+
+  // Adapt API stations to the UI Station shape.
+  const stations = useMemo<Station[]>(() => (stationsData ?? []).map(adaptStation), [stationsData]);
 
   const mapRef = useRef<MapView>(null);
   // True once the user manually selects a station. Until then, auto-select
@@ -54,21 +62,20 @@ export default function EscanearScreen() {
   const hasUserTappedRef = useRef(false);
 
   const [bannerVisible, setBannerVisible] = useState(true);
-  const [selectedStation, setSelectedStation] = useState<Station | null>(MOCK_STATIONS[0] ?? null);
+  const [selectedStation, setSelectedStation] = useState<Station | null>(null);
 
   // Stations with computed distance from user, sorted nearest-first.
-  // In fallback mode we don't compute real distance: FALLBACK_LOCATION
-  // coincides with one of the mock stations (Estación de la Sabana), which
-  // would make that one always nearest with distance 0 and skew the sort.
-  // Instead we keep the array unsorted with the curated mock distanciaMetros.
+  // In fallback mode we skip real-distance computation so all stations
+  // render at their adapter-default distanciaMetros (0), and sort order
+  // is left as-is from the API.
   const stationsWithDistance = useMemo(() => {
     if (userLocation.isFallback) {
-      return MOCK_STATIONS.map((station) => ({
+      return stations.map((station) => ({
         ...station,
         distanceKm: Number.POSITIVE_INFINITY,
       }));
     }
-    const withDistance = MOCK_STATIONS.map((station) => {
+    const withDistance = stations.map((station) => {
       const distanceKm = getDistanceKm(
         userLocation.latitude,
         userLocation.longitude,
@@ -82,7 +89,7 @@ export default function EscanearScreen() {
       };
     });
     return withDistance.sort((a, b) => a.distanceKm - b.distanceKm);
-  }, [userLocation.isFallback, userLocation.latitude, userLocation.longitude]);
+  }, [stations, userLocation.isFallback, userLocation.latitude, userLocation.longitude]);
 
   // Auto-select the nearest station whenever GPS coords change. Stops as
   // soon as the user manually taps a different station.
@@ -173,6 +180,19 @@ export default function EscanearScreen() {
           ))}
         </MapView>
 
+        {isLoading && (
+          <View style={styles.mapOverlay}>
+            <ActivityIndicator size="large" color={theme.colors.bg.brand} />
+            <Text style={styles.mapOverlayText}>{t('map.loading')}</Text>
+          </View>
+        )}
+
+        {isError && (
+          <View style={styles.mapOverlay}>
+            <Text style={styles.mapOverlayText}>{t('map.error')}</Text>
+          </View>
+        )}
+
         <View style={styles.whatsappWrapper}>
           <WhatsAppButton />
         </View>
@@ -217,6 +237,19 @@ function createStyles(theme: Theme) {
       position: 'absolute',
       bottom: theme.spacing[5],
       alignSelf: 'center',
+    },
+    mapOverlay: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: theme.colors.bg.canvas + 'CC', // 80% opacity
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: theme.spacing[3],
+    },
+    mapOverlayText: {
+      ...theme.typography.body.md,
+      color: theme.colors.text.primary,
+      textAlign: 'center',
+      paddingHorizontal: theme.spacing[4],
     },
   });
 }

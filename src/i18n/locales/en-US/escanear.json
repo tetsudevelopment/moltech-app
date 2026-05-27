@@ -17,7 +17,13 @@
     "ready": "Ready",
     "maintenance": "Maintenance",
     "full": "Full",
-    "unlock": "UNLOCK POWERBANK"
+    "unlock": "UNLOCK POWERBANK",
+    "unavailableFull": "No power banks available right now.",
+    "unavailableMaintenance": "Station under maintenance."
   },
-  "placeholder": "Coming soon"
+  "placeholder": "Coming soon",
+  "map": {
+    "loading": "Loading stations…",
+    "error": "Could not load stations. Check your connection and try again."
+  }
 }

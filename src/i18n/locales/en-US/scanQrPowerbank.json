@@ -11,16 +11,22 @@
   "station": {
     "online": "ONLINE",
     "offline": "OFFLINE",
+    "maintenance": "MAINTENANCE",
     "available_one": "{{count}} Battery",
     "available_other": "{{count}} Batteries",
     "availableLabel": "Available",
     "rateLabel": "Rate",
     "rateSuffix": "/ hour",
-    "infoTitle": "Station Information"
+    "infoTitle": "Station Information",
+    "unavailableAlertTitle": "Station unavailable",
+    "unavailableAlertMessage": "This station is not available right now."
   },
   "actions": {
     "rentNow": "Rent Now",
     "rentNowDisabled": "Waiting for QR...",
     "backToMap": "Back to Map"
+  },
+  "errors": {
+    "stationDrained": "This station is no longer available"
   }
 }

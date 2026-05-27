@@ -76,11 +76,21 @@ export function StationBottomSheet({ station, onUnlock }: StationBottomSheetProp
         </View>
       </View>
 
-      <PrimaryButton
-        label={t('station.unlock')}
-        onPress={onUnlock}
-        leftIcon={<QrCode size={20} color={theme.colors.text.inverse} />}
-      />
+      <View style={styles.unlockSection}>
+        {station.estado !== 'listo' ? (
+          <Text style={styles.unavailableMessage}>
+            {station.estado === 'lleno'
+              ? t('station.unavailableFull')
+              : t('station.unavailableMaintenance')}
+          </Text>
+        ) : null}
+        <PrimaryButton
+          label={t('station.unlock')}
+          onPress={onUnlock}
+          disabled={station.estado !== 'listo'}
+          leftIcon={<QrCode size={20} color={theme.colors.text.inverse} />}
+        />
+      </View>
     </View>
   );
 }
@@ -165,6 +175,14 @@ function createStyles(theme: Theme) {
       width: 8,
       height: 8,
       borderRadius: 4,
+    },
+    unlockSection: {
+      gap: theme.spacing[2],
+    },
+    unavailableMessage: {
+      ...theme.typography.body.sm,
+      color: theme.colors.status.error,
+      textAlign: 'center',
     },
   });
 }
