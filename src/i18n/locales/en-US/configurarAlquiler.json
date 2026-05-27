@@ -34,5 +34,17 @@
     "title": "Validating payment...",
     "message": "We're processing your payment securely. This may take a few seconds."
   },
-  "errorNoStation": "No station selected. Go back to Escanear to choose one."
+  "errorNoStation": "No station selected. Go back to Escanear to choose one.",
+  "unavailableAlertTitle": "Station unavailable",
+  "unavailableAlertMessage": "This station is not available right now.",
+  "errors": {
+    "noPaymentMethod": "Add a payment method first",
+    "activeRental": "You already have an active rental",
+    "activeRentalAction": "View active rental",
+    "stationUnavailable": "This station is no longer available",
+    "stationUnavailableAction": "Back to map",
+    "paymentMethodNotFound": "Add a payment method first",
+    "generic": "An unexpected error occurred. Please try again.",
+    "noScanSession": "Start a new scan."
+  }
 }

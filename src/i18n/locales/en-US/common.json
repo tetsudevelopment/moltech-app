@@ -13,5 +13,7 @@
     "pagos": "Payments",
     "perfil": "Profile"
   },
-  "ok": "OK"
+  "ok": "OK",
+  "error": "Error",
+  "cancel": "Cancel"
 }

@@ -1,21 +1,28 @@
 import { CameraView, PermissionStatus, useCameraPermissions } from 'expo-camera';
+import * as Crypto from 'expo-crypto';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { BatteryCharging, Flashlight, MapPin, X, Zap } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { powerBanksApi } from '@/api/endpoints/power-banks.api';
 import { CameraPermissionDenied } from '@/components/feature/CameraPermissionDenied';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
-import {
-  CAMERA_INIT_DELAY_MS,
-  SCAN_DURATION_MS,
-  SIMULATED_POWERBANK,
-} from '@/data/scan-qr-powerbank';
-import { MOCK_STATIONS } from '@/data/stations';
+import { CAMERA_INIT_DELAY_MS, SCAN_DURATION_MS } from '@/data/scan-qr-powerbank';
 import { useTheme } from '@/hooks/ui/useTheme';
 import { usePermissionRefresh } from '@/hooks/usePermissionRefresh';
+import { useStations } from '@/queries/stations.queries';
+import { adaptStation } from '@/utils/station-adapter';
 
 import type { Theme } from '@/theme';
 
@@ -25,10 +32,13 @@ export default function ScanQrPowerbankScreen() {
   const theme = useTheme();
   const styles = createStyles(theme);
   const { t } = useTranslation('scanQrPowerbank');
+  const { t: tCommon } = useTranslation('common');
   const router = useRouter();
 
   const params = useLocalSearchParams<{ stationId?: string }>();
-  const station = MOCK_STATIONS.find((s) => s.id === params.stationId) ?? null;
+  const { data: stationsData } = useStations();
+  const rawStation = stationsData?.find((s) => s.id === params.stationId) ?? null;
+  const station = rawStation != null ? adaptStation(rawStation) : null;
 
   const [permission, requestPermission, getPermission] = useCameraPermissions();
   const [flashlightOn, setFlashlightOn] = useState(false);
@@ -61,12 +71,32 @@ export default function ScanQrPowerbankScreen() {
 
   const handleRentNow = () => {
     if (!scanCompleted || station === null) return;
-    router.push({
-      pathname: '/(tabs)/configurar-alquiler',
-      params: {
-        stationId: station.id,
-        powerbankId: SIMULATED_POWERBANK.id,
-      },
+
+    const stationId = station.id;
+
+    // Fetch available power banks for this station at scan time.
+    // If the station drained between selection and scan, show an error and
+    // route back instead of proceeding with a stale or fake id.
+    void powerBanksApi.getAvailableForStation(stationId).then((powerBanks) => {
+      const first = powerBanks[0];
+      if (first === undefined) {
+        Alert.alert(t('station.unavailableAlertTitle'), t('errors.stationDrained'), [
+          { text: tCommon('ok'), style: 'default', onPress: handleClose },
+        ]);
+        return;
+      }
+
+      const idempotencyKey = Crypto.randomUUID();
+
+      router.push({
+        pathname: '/(tabs)/configurar-alquiler',
+        params: {
+          stationId,
+          powerBankId: first.id,
+          powerBankCode: first.code,
+          idempotencyKey,
+        },
+      });
     });
   };
 
@@ -93,6 +123,13 @@ export default function ScanQrPowerbankScreen() {
         </View>
       </SafeAreaView>
     );
+  }
+
+  if (station.estado !== 'listo') {
+    Alert.alert(t('station.unavailableAlertTitle'), t('station.unavailableAlertMessage'), [
+      { text: tCommon('ok'), style: 'default', onPress: handleClose },
+    ]);
+    return null;
   }
 
   if (permission === null) {
@@ -197,8 +234,24 @@ export default function ScanQrPowerbankScreen() {
                 <Text style={styles.stationLocationText}>{station.zona ?? 'Bogotá'}</Text>
               </View>
             </View>
-            <View style={styles.statusBadge}>
-              <Text style={styles.statusBadgeText}>{t('station.online')}</Text>
+            <View
+              style={[
+                styles.statusBadge,
+                station.estado !== 'listo' && styles.statusBadgeUnavailable,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.statusBadgeText,
+                  station.estado !== 'listo' && styles.statusBadgeTextUnavailable,
+                ]}
+              >
+                {station.estado === 'listo'
+                  ? t('station.online')
+                  : station.estado === 'mantenimiento'
+                    ? t('station.maintenance')
+                    : t('station.offline')}
+              </Text>
             </View>
           </View>
 
@@ -442,10 +495,16 @@ function createStyles(theme: Theme) {
       paddingVertical: theme.spacing[1],
       borderRadius: theme.radii.full,
     },
+    statusBadgeUnavailable: {
+      backgroundColor: theme.colors.status.errorTint,
+    },
     statusBadgeText: {
       ...theme.typography.label.sm,
       color: theme.colors.status.successDark,
       letterSpacing: 0.5,
+    },
+    statusBadgeTextUnavailable: {
+      color: theme.colors.status.error,
     },
 
     statsRow: {

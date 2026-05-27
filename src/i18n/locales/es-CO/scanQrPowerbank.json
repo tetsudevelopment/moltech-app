@@ -11,16 +11,22 @@
   "station": {
     "online": "EN LÍNEA",
     "offline": "FUERA DE LÍNEA",
+    "maintenance": "MANTENIMIENTO",
     "available_one": "{{count}} Batería",
     "available_other": "{{count}} Baterías",
     "availableLabel": "Disponibles",
     "rateLabel": "Tarifa",
     "rateSuffix": "/ hora",
-    "infoTitle": "Información de la Estación"
+    "infoTitle": "Información de la Estación",
+    "unavailableAlertTitle": "Estación no disponible",
+    "unavailableAlertMessage": "Esta estación no está disponible en este momento."
   },
   "actions": {
     "rentNow": "Alquilar Ahora",
     "rentNowDisabled": "Esperando QR...",
     "backToMap": "Volver al Mapa"
+  },
+  "errors": {
+    "stationDrained": "Esta estación dejó de estar disponible"
   }
 }
