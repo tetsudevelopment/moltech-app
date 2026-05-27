@@ -1,16 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { authApi } from '@/api/endpoints/auth.api';
 import { queryKeys } from '@/queries/query-keys';
 import { authRepository } from '@/repositories/auth.repository';
 
 import type {
   AuthSession,
+  ForgotPasswordInput,
   LoginInput,
   RegisterInput,
   RegisterResponse,
+  ResendVerificationInput,
+  ResetPasswordInput,
   SocialAuthSession,
   SocialLoginInput,
   User,
+  VerifyEmailInput,
 } from '@/validators/auth.schema';
 
 /**
@@ -52,6 +57,54 @@ export function useRegister() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: queryKeys.auth.all });
     },
+  });
+}
+
+/**
+ * Verifies the email OTP. On success the backend returns a full
+ * session (tokens + user) which the repository persists in
+ * SecureStore; invalidating the auth query then signals
+ * RootNavigator to switch into the authenticated stack.
+ */
+export function useVerifyEmail() {
+  const qc = useQueryClient();
+  return useMutation<AuthSession, Error, VerifyEmailInput>({
+    mutationFn: (input) => authRepository.verifyEmail(input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.auth.all });
+    },
+  });
+}
+
+/**
+ * Requests a fresh verification code by email. Fire-and-forget from
+ * the cache perspective — there is nothing to invalidate, the user
+ * stays in the verify-email screen.
+ */
+export function useResendVerification() {
+  return useMutation<void, Error, ResendVerificationInput>({
+    mutationFn: (input) => authApi.resendVerification(input),
+  });
+}
+
+/**
+ * Requests a password-reset code by email. Also reused as the resend
+ * mechanism inside the forgot-password code-entry screen (the backend
+ * invalidates any previous unused token on each call).
+ */
+export function useForgotPassword() {
+  return useMutation<void, Error, ForgotPasswordInput>({
+    mutationFn: (input) => authApi.forgotPassword(input),
+  });
+}
+
+/**
+ * Completes the password reset (email + code + new password). Does
+ * NOT log the user in — the success screen sends them to /login.
+ */
+export function useResetPassword() {
+  return useMutation<void, Error, ResetPasswordInput>({
+    mutationFn: (input) => authApi.resetPassword(input),
   });
 }
 

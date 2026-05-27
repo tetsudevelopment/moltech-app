@@ -17,9 +17,16 @@ import { errorEnvelope, successEnvelope } from '@/mocks/utils';
  * to camelCase before Zod parsing — identical path to a real backend.
  *
  * Behavior:
- * - login: validates email/password against mock db. INVALID_CREDENTIALS,
- *   USER_SUSPENDED.
+ * - login: validates email/password against mock db. UNAUTHORIZED (bad
+ *   credentials / suspended / inactive), USER_NOT_VERIFIED (unverified
+ *   email). Seed fixtures: suspended@moltech.test, unverified@moltech.test.
  * - register: creates a new user (verification_required: true, no tokens).
+ * - verify-email: accepts MOCK_VALID_OTP and returns a session like login;
+ *   any other code → TOKEN_INVALID.
+ * - resend-verification: always 200 null (anti-enumeration).
+ * - forgot-password: always 200 null (anti-enumeration).
+ * - reset-password: accepts MOCK_VALID_OTP → 200 null; otherwise
+ *   TOKEN_INVALID.
  * - refresh: rotates token pair (always succeeds for mock simplicity).
  * - social-login: stub returning a default user.
  * - logout: 204 no-op.
@@ -48,7 +55,36 @@ interface SocialLoginBody {
   id_token?: string;
 }
 
+interface VerifyEmailBody {
+  email?: string;
+  code?: string;
+}
+
+interface ResendVerificationBody {
+  email?: string;
+}
+
+interface ForgotPasswordBody {
+  email?: string;
+}
+
+interface ResetPasswordBody {
+  email?: string;
+  token?: string;
+  new_password?: string;
+}
+
 const MOCK_TOKEN_TTL_SECONDS = 15 * 60;
+
+/**
+ * The single OTP the mocks accept for email verification and password
+ * reset. The real backend emails a random 6-digit code; with no email
+ * transport in the mock, local dev and tests use this fixed code. Any
+ * other code is rejected with 400 TOKEN_INVALID — mirroring the backend,
+ * which collapses wrong AND expired codes into a single TOKEN_INVALID
+ * (verify-email.service.ts, reset-password.service.ts).
+ */
+const MOCK_VALID_OTP = '123456';
 
 function generateTokens() {
   return {
@@ -72,11 +108,26 @@ export const authHandlers = [
     });
 
     if (user === null || user.passwordHash !== body.password) {
-      return errorEnvelope('INVALID_CREDENTIALS', 'Email o contraseña incorrectos.', 401);
+      // Mirrors the real backend: login.service.ts throws
+      // `UnauthorizedException('Credenciales inválidas')` with a string
+      // payload, so the global filter emits code UNAUTHORIZED (not a
+      // specific INVALID_CREDENTIALS). See moltech_api login.service.ts.
+      return errorEnvelope('UNAUTHORIZED', 'Credenciales inválidas', 401);
     }
 
+    // Post-credential checks mirror moltech_api login.service.ts order and
+    // codes: suspended/inactive use the generic UNAUTHORIZED (string payload
+    // on the back), unverified uses the semantic USER_NOT_VERIFIED. All 401.
     if (user.status === 'suspended') {
-      return errorEnvelope('USER_SUSPENDED', 'Tu cuenta está suspendida.', 403);
+      return errorEnvelope('UNAUTHORIZED', 'Cuenta suspendida', 401);
+    }
+
+    if (user.status === 'inactive') {
+      return errorEnvelope('UNAUTHORIZED', 'Cuenta inactiva', 401);
+    }
+
+    if (!user.emailVerified) {
+      return errorEnvelope('USER_NOT_VERIFIED', 'Email verification required', 401);
     }
 
     return successEnvelope({
@@ -128,6 +179,84 @@ export const authHandlers = [
       },
       201,
     );
+  }),
+
+  // POST /auth/verify-email
+  http.post('*/auth/verify-email', async ({ request }) => {
+    const body = (await request.json()) as VerifyEmailBody;
+
+    if (typeof body.email !== 'string' || typeof body.code !== 'string') {
+      return errorEnvelope('VALIDATION_ERROR', 'Email y código son obligatorios.', 422);
+    }
+
+    const user = db.user.findFirst({
+      where: { email: { equals: body.email } },
+    });
+
+    // Anti-enumeration: unknown email and wrong/expired code both 400 TOKEN_INVALID.
+    if (user === null || body.code !== MOCK_VALID_OTP) {
+      return errorEnvelope('TOKEN_INVALID', 'Invalid or expired verification code', 400);
+    }
+
+    // Mock simplification: returns a session like /auth/login. Does not
+    // persist the email_verified flip (mock state resets per run).
+    return successEnvelope({
+      user: toPublicUser(user),
+      ...generateTokens(),
+    });
+  }),
+
+  // POST /auth/resend-verification
+  http.post('*/auth/resend-verification', async ({ request }) => {
+    const body = (await request.json()) as ResendVerificationBody;
+
+    if (typeof body.email !== 'string') {
+      return errorEnvelope('VALIDATION_ERROR', 'Email es obligatorio.', 422);
+    }
+
+    // Anti-enumeration: unknown email, already-verified, and cooldown all
+    // return 200 null — the backend never reveals which case occurred.
+    return successEnvelope(null, 200);
+  }),
+
+  // POST /auth/forgot-password
+  http.post('*/auth/forgot-password', async ({ request }) => {
+    const body = (await request.json()) as ForgotPasswordBody;
+
+    if (typeof body.email !== 'string') {
+      return errorEnvelope('VALIDATION_ERROR', 'Email es obligatorio.', 422);
+    }
+
+    // Anti-enumeration: always 200 null regardless of whether the email exists.
+    return successEnvelope(null, 200);
+  }),
+
+  // POST /auth/reset-password
+  http.post('*/auth/reset-password', async ({ request }) => {
+    const body = (await request.json()) as ResetPasswordBody;
+
+    if (
+      typeof body.email !== 'string' ||
+      typeof body.token !== 'string' ||
+      typeof body.new_password !== 'string'
+    ) {
+      return errorEnvelope(
+        'VALIDATION_ERROR',
+        'Email, código y nueva contraseña son obligatorios.',
+        422,
+      );
+    }
+
+    const user = db.user.findFirst({
+      where: { email: { equals: body.email } },
+    });
+
+    // Anti-enumeration: unknown email and wrong/expired code both 400 TOKEN_INVALID.
+    if (user === null || body.token !== MOCK_VALID_OTP) {
+      return errorEnvelope('TOKEN_INVALID', 'Invalid or expired reset code', 400);
+    }
+
+    return successEnvelope(null, 200);
   }),
 
   // POST /auth/refresh

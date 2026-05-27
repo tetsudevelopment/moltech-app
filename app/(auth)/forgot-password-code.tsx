@@ -14,23 +14,24 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ApiError } from '@/api/error';
 import { OtpInput } from '@/components/feature/OtpInput';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { useTheme } from '@/hooks/ui/useTheme';
+import { useResendCountdown } from '@/hooks/useResendCountdown';
+import { useForgotPassword } from '@/queries/auth.queries';
 
 import type { Theme } from '@/theme';
 
-// TECHNICAL DEBT: the verification code is hardcoded for the demo.
-// When the real backend lands, this whole flow becomes:
-//   POST /auth/forgot-password { email }   → sends real code by email
-//   POST /auth/verify-reset-code { email, code } → server validates
-// The demo hint Text below must also be removed at that point.
-const HARDCODED_OTP = '123456';
 const OTP_LENGTH = 6;
-const VERIFY_LATENCY_MS = 1000;
-const RESEND_LATENCY_MS = 1000;
 const RESEND_COUNTDOWN_SECONDS = 60;
+const FEEDBACK_AUTO_CLEAR_MS = 3000;
+
+interface ResendFeedback {
+  type: 'success' | 'error';
+  message: string;
+}
 
 export default function ForgotPasswordCodeScreen() {
   const theme = useTheme();
@@ -38,65 +39,95 @@ export default function ForgotPasswordCodeScreen() {
   const { t } = useTranslation('forgotPassword');
   const router = useRouter();
 
-  const { email } = useLocalSearchParams<{ email?: string }>();
+  const { email, error: incomingError } = useLocalSearchParams<{
+    email?: string;
+    error?: string;
+  }>();
   const safeEmail = typeof email === 'string' && email.length > 0 ? email : '';
 
   const [otp, setOtp] = useState('');
-  const [otpError, setOtpError] = useState<string | undefined>(undefined);
-  const [isVerifying, setIsVerifying] = useState(false);
-  const [isResending, setIsResending] = useState(false);
-  const [resendCountdown, setResendCountdown] = useState(RESEND_COUNTDOWN_SECONDS);
+  // Pre-populated when the reset screen bounced us back because the
+  // backend rejected the code as TOKEN_INVALID. The user can dismiss
+  // this banner by clearing/refilling the OTP or by hitting Resend.
+  const [codeInvalidBanner, setCodeInvalidBanner] = useState(
+    typeof incomingError === 'string' && incomingError === 'code_invalid',
+  );
+  const [resendFeedback, setResendFeedback] = useState<ResendFeedback | null>(null);
 
-  // Countdown ticks every second until 0, then stops. The interval is
-  // cleaned up on every dependency change (including the natural one
-  // when resendCountdown hits 0), so there is no leftover timer.
+  const resendMutation = useForgotPassword();
+  const countdown = useResendCountdown(RESEND_COUNTDOWN_SECONDS);
+
+  // Email guard: missing param means stale nav state. Bounce to the
+  // first screen of the flow so the user re-enters their email.
   useEffect(() => {
-    if (resendCountdown <= 0) return undefined;
-    const timer = setTimeout(() => {
-      setResendCountdown((value) => value - 1);
-    }, 1000);
+    if (!safeEmail) {
+      router.replace('/(auth)/forgot-password');
+    }
+  }, [safeEmail, router]);
+
+  // Mirror the backend's 60s per-email cooldown — the back just sent
+  // a code when the previous screen submitted, so the resend button
+  // must wait before the back's 200-null silent path stops.
+  useEffect(() => {
+    if (!safeEmail) return;
+    countdown.start();
+    // countdown.start is stable via useCallback inside the hook.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [safeEmail]);
+
+  useEffect(() => {
+    if (!resendFeedback) return undefined;
+    const timer = setTimeout(() => setResendFeedback(null), FEEDBACK_AUTO_CLEAR_MS);
     return () => clearTimeout(timer);
-  }, [resendCountdown]);
+  }, [resendFeedback]);
+
+  if (!safeEmail) return null;
 
   const handleBack = () => {
     router.back();
   };
 
-  const handleOtpChange = (next: string) => {
-    setOtp(next);
-    if (otpError) setOtpError(undefined);
-  };
-
-  const handleVerify = async () => {
-    if (isVerifying) return;
-    setIsVerifying(true);
-    await new Promise((resolve) => setTimeout(resolve, VERIFY_LATENCY_MS));
-
-    if (otp !== HARDCODED_OTP) {
-      setOtpError(t('errors.codeIncorrect'));
-      setIsVerifying(false);
-      return;
-    }
-
-    setIsVerifying(false);
+  const navigateToReset = (code: string) => {
     router.push({
       pathname: '/(auth)/forgot-password-reset',
-      params: { email: safeEmail },
+      params: { email: safeEmail, code },
     });
   };
 
-  const handleResend = async () => {
-    if (isResending || resendCountdown > 0) return;
-    setIsResending(true);
-    await new Promise((resolve) => setTimeout(resolve, RESEND_LATENCY_MS));
-    setOtp('');
-    setOtpError(undefined);
-    setResendCountdown(RESEND_COUNTDOWN_SECONDS);
-    setIsResending(false);
+  const handleOtpChange = (next: string) => {
+    setOtp(next);
+    if (codeInvalidBanner) setCodeInvalidBanner(false);
+  };
+
+  const handleVerifyPress = () => {
+    if (otp.length !== OTP_LENGTH) return;
+    navigateToReset(otp);
+  };
+
+  const handleResend = () => {
+    if (countdown.isActive) return;
+    if (resendMutation.isPending) return;
+    resendMutation.mutate(
+      { email: safeEmail },
+      {
+        onSuccess: () => {
+          countdown.start();
+          setOtp('');
+          setCodeInvalidBanner(false);
+          setResendFeedback({ type: 'success', message: t('screen2.resendSuccess') });
+        },
+        onError: (err) => {
+          setResendFeedback({
+            type: 'error',
+            message: err instanceof ApiError ? err.message : t('screen2.resendError'),
+          });
+        },
+      },
+    );
   };
 
   const otpComplete = otp.length === OTP_LENGTH;
-  const canResend = resendCountdown <= 0 && !isResending;
+  const canResend = !countdown.isActive && !resendMutation.isPending;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -126,40 +157,61 @@ export default function ForgotPasswordCodeScreen() {
             <Text style={styles.subtitle}>{t('screen2.subtitle', { email: safeEmail })}</Text>
           </View>
 
-          <Text style={styles.demoHint}>{t('screen2.demoHint')}</Text>
+          {codeInvalidBanner ? (
+            <Text style={styles.codeInvalidBanner} accessibilityRole="alert">
+              {t('screen2.codeInvalidBanner')}
+            </Text>
+          ) : null}
 
-          <OtpInput value={otp} onChange={handleOtpChange} length={OTP_LENGTH} error={otpError} />
+          <OtpInput
+            value={otp}
+            onChange={handleOtpChange}
+            onComplete={navigateToReset}
+            length={OTP_LENGTH}
+            getAccessibilityLabel={(position, total) =>
+              t('screen2.otpAccessibilityLabel', { position, total })
+            }
+            accessibilityHint={t('screen2.otpAccessibilityHint')}
+          />
 
-          <Pressable
-            onPress={() => {
-              void handleResend();
-            }}
-            disabled={!canResend}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !canResend, busy: isResending }}
-            style={({ pressed }) => [
-              styles.resendButton,
-              pressed && canResend && styles.btnPressed,
-            ]}
-          >
-            {isResending ? (
-              <ActivityIndicator color={theme.colors.text.brand} />
-            ) : (
-              <Text style={[styles.resendText, !canResend && styles.resendTextDisabled]}>
-                {canResend
-                  ? t('screen2.resendButton')
-                  : t('screen2.resendCountdown', { seconds: resendCountdown })}
+          <View style={styles.resendBlock}>
+            <Pressable
+              onPress={handleResend}
+              disabled={!canResend}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !canResend, busy: resendMutation.isPending }}
+              style={({ pressed }) => [
+                styles.resendButton,
+                pressed && canResend && styles.btnPressed,
+              ]}
+            >
+              {resendMutation.isPending ? (
+                <ActivityIndicator color={theme.colors.text.brand} />
+              ) : (
+                <Text style={[styles.resendText, !canResend && styles.resendTextDisabled]}>
+                  {countdown.isActive
+                    ? t('screen2.resendCountdown', { seconds: countdown.seconds })
+                    : t('screen2.resendButton')}
+                </Text>
+              )}
+            </Pressable>
+            {resendFeedback ? (
+              <Text
+                style={[
+                  styles.feedback,
+                  resendFeedback.type === 'success' ? styles.feedbackSuccess : styles.feedbackError,
+                ]}
+                accessibilityRole="alert"
+              >
+                {resendFeedback.message}
               </Text>
-            )}
-          </Pressable>
+            ) : null}
+          </View>
 
           <PrimaryButton
             label={t('screen2.verifyButton')}
-            onPress={() => {
-              void handleVerify();
-            }}
-            loading={isVerifying}
-            disabled={!otpComplete || isVerifying}
+            onPress={handleVerifyPress}
+            disabled={!otpComplete}
           />
         </ScrollView>
       </KeyboardAvoidingView>
@@ -196,10 +248,19 @@ function createStyles(theme: Theme) {
       color: theme.colors.text.secondary,
       lineHeight: 22,
     },
-    demoHint: {
-      ...theme.typographyVariants.bodyMdSemibold,
-      color: theme.colors.text.brand,
+    codeInvalidBanner: {
+      ...theme.typography.body.sm,
+      color: theme.colors.text.error,
+      padding: theme.spacing[3],
+      borderRadius: theme.radii.md,
+      borderWidth: 1,
+      borderColor: theme.colors.border.error,
+      backgroundColor: theme.colors.bg.surface,
       textAlign: 'center',
+    },
+    resendBlock: {
+      alignItems: 'center',
+      gap: theme.spacing[1],
     },
     resendButton: {
       alignSelf: 'center',
@@ -212,6 +273,16 @@ function createStyles(theme: Theme) {
     },
     resendTextDisabled: {
       color: theme.colors.text.muted,
+    },
+    feedback: {
+      ...theme.typography.body.sm,
+      textAlign: 'center',
+    },
+    feedbackSuccess: {
+      color: theme.colors.text.success,
+    },
+    feedbackError: {
+      color: theme.colors.text.error,
     },
     btnPressed: {
       opacity: 0.7,

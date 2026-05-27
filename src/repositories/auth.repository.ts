@@ -10,6 +10,7 @@ import type {
   RegisterResponse,
   SocialAuthSession,
   SocialLoginInput,
+  VerifyEmailInput,
 } from '@/validators/auth.schema';
 
 /**
@@ -42,10 +43,23 @@ export const authRepository = {
 
   async register(input: RegisterInput): Promise<RegisterResponse> {
     // The real backend does NOT issue an active session on register —
-    // the user must verify email/phone via OTP and then call login.
-    // We deliberately do not persist anything here so RootNavigator
-    // does not see a session and short-circuit the post-register flow.
+    // the user must verify the email OTP first (verifyEmail below
+    // returns the full session). We deliberately do not persist
+    // anything here so RootNavigator does not see a session and
+    // short-circuit the post-register flow.
     return authApi.register(input);
+  },
+
+  async verifyEmail(input: VerifyEmailInput): Promise<AuthSession> {
+    const session = await authApi.verifyEmail(input);
+    await Promise.all([
+      secureStorage.setTokens({
+        accessToken: session.accessToken,
+        refreshToken: session.refreshToken,
+      }),
+      secureStorage.setUser(session.user),
+    ]);
+    return session;
   },
 
   async socialLogin(input: SocialLoginInput): Promise<SocialAuthSession> {
@@ -61,10 +75,13 @@ export const authRepository = {
   },
 
   /**
-   * Logout: best effort. If the API call fails (e.g., 401 because access
-   * token is expired and refresh failed), we still clear local state so
-   * the user is logged out client-side. Server-side refresh stays valid
-   * for its TTL but the client doesn't use it anymore.
+   * Logout: best effort. The backend needs the refresh token in the
+   * body to revoke the entire family in Redis. We read it BEFORE
+   * clearing local state so the call can carry it. If the API call
+   * fails (token expired, network, etc.) we still clear local state
+   * so the user is logged out client-side. If there is no stored
+   * refresh token (rare: SecureStore drifted), we skip the API call
+   * and just clear local — there is nothing for the server to revoke.
    */
   async logout(): Promise<void> {
     // Clear the Google Sign-In SDK's cached account so the next
@@ -78,14 +95,17 @@ export const authRepository = {
       /* silent — see comment above */
     }
 
-    try {
-      await authApi.logout();
-    } catch (error) {
-      if (!(error instanceof ApiError)) {
-        // Non-API errors are unexpected — re-throw for visibility
-        throw error;
+    const tokens = await secureStorage.getTokens();
+    if (tokens?.refreshToken) {
+      try {
+        await authApi.logout({ refreshToken: tokens.refreshToken });
+      } catch (error) {
+        if (!(error instanceof ApiError)) {
+          // Non-API errors are unexpected — re-throw for visibility
+          throw error;
+        }
+        // Swallow ApiError: we want to log out locally regardless
       }
-      // Swallow ApiError: we want to log out locally regardless
     }
     await Promise.all([secureStorage.clearTokens(), secureStorage.clearUser()]);
   },

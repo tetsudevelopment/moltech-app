@@ -16,15 +16,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { z } from 'zod';
 
+import { ApiError } from '@/api/error';
 import { TextField } from '@/components/forms/TextField';
 import { MoltechLogo } from '@/components/ui/MoltechLogo';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { useTheme } from '@/hooks/ui/useTheme';
-import { MOCK_USER } from '@/mocks/user';
+import { useForgotPassword } from '@/queries/auth.queries';
 
 import type { Theme } from '@/theme';
-
-const SUBMIT_LATENCY_MS = 1000;
 
 interface EmailForm {
   email: string;
@@ -48,39 +47,47 @@ export default function ForgotPasswordScreen() {
   const {
     control,
     handleSubmit,
-    setError,
-    formState: { isValid, isSubmitting, errors },
+    formState: { isValid, errors },
   } = useForm<EmailForm>({
     resolver,
     mode: 'onChange',
     defaultValues: { email: '' },
   });
 
+  const forgotPasswordMutation = useForgotPassword();
+
   const handleBack = () => {
     router.back();
   };
 
-  const onSubmit = async (data: EmailForm) => {
-    await new Promise((resolve) => setTimeout(resolve, SUBMIT_LATENCY_MS));
-
-    const mockEmail = MOCK_USER.email ?? '';
-    if (data.email.trim().toLowerCase() !== mockEmail.toLowerCase()) {
-      setError('email', {
-        type: 'manual',
-        message: t('errors.emailNotFound'),
-      });
-      return;
-    }
-
-    router.push({
-      pathname: '/(auth)/forgot-password-code',
-      params: { email: data.email.trim() },
-    });
+  const onSubmit = (data: EmailForm) => {
+    const trimmedEmail = data.email.trim();
+    forgotPasswordMutation.mutate(
+      { email: trimmedEmail },
+      {
+        onSuccess: () => {
+          // Backend ALWAYS returns 200 (anti-enumeration), so any non-error
+          // path means "we accepted the request" — navigate forward. If the
+          // email doesn't exist or is in cooldown, the back silently noops.
+          router.push({
+            pathname: '/(auth)/forgot-password-code',
+            params: { email: trimmedEmail },
+          });
+        },
+      },
+    );
   };
 
   const handleSubmitPress = () => {
     void handleSubmit(onSubmit)();
   };
+
+  const serverErrorMessage =
+    forgotPasswordMutation.error instanceof ApiError
+      ? forgotPasswordMutation.error.message
+      : forgotPasswordMutation.error
+        ? t('errors.network')
+        : null;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -130,14 +137,18 @@ export default function ForgotPasswordScreen() {
                 />
               )}
             />
-            <Text style={styles.demoHint}>{t('screen1.demoHint')}</Text>
+            {serverErrorMessage ? (
+              <Text style={styles.serverError} accessibilityRole="alert">
+                {serverErrorMessage}
+              </Text>
+            ) : null}
           </View>
 
           <PrimaryButton
             label={t('screen1.submitButton')}
             onPress={handleSubmitPress}
-            loading={isSubmitting}
-            disabled={!isValid || isSubmitting}
+            loading={forgotPasswordMutation.isPending}
+            disabled={!isValid || forgotPasswordMutation.isPending}
           />
         </ScrollView>
       </KeyboardAvoidingView>
@@ -175,10 +186,9 @@ function createStyles(theme: Theme) {
       lineHeight: 22,
     },
     form: { gap: theme.spacing[2] },
-    demoHint: {
+    serverError: {
       ...theme.typography.body.sm,
-      color: theme.colors.text.muted,
-      fontStyle: 'italic',
+      color: theme.colors.text.error,
     },
   });
 }

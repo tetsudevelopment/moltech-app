@@ -138,6 +138,38 @@ export const PASSWORD_RULES = [
 
 export type PasswordRuleId = (typeof PASSWORD_RULES)[number]['id'];
 
+/**
+ * 6-digit numeric OTP code emitted by the backend for email
+ * verification and password reset. Backend regex: `^\d{6}$`.
+ */
+export const OtpCodeSchema = z.string().regex(/^\d{6}$/);
+
+export const VerifyEmailInputSchema = z.object({
+  email: z.email(),
+  code: OtpCodeSchema,
+});
+
+export const ResendVerificationInputSchema = z.object({
+  email: z.email(),
+});
+
+export const ForgotPasswordInputSchema = z.object({
+  email: z.email(),
+});
+
+/**
+ * Note on field naming: the backend's ResetPasswordSchema calls this
+ * field `token` while VerifyEmailSchema calls the identical 6-digit OTP
+ * `code`. We mirror the back's wire name here. See engram topic
+ * `email-verification/debt-back-reset-token-naming` for the cleanup
+ * we want to push to the back to unify both endpoints under `code`.
+ */
+export const ResetPasswordInputSchema = z.object({
+  email: z.email(),
+  token: OtpCodeSchema,
+  newPassword: passwordSchema,
+});
+
 export const LoginInputSchema = z.object({
   email: z.email(),
   password: z.string().min(1),
@@ -175,3 +207,7 @@ export type RegisterResponse = z.infer<typeof RegisterResponseSchema>;
 export type LoginInput = z.infer<typeof LoginInputSchema>;
 export type RegisterInput = z.infer<typeof RegisterInputSchema>;
 export type SocialLoginInput = z.infer<typeof SocialLoginInputSchema>;
+export type VerifyEmailInput = z.infer<typeof VerifyEmailInputSchema>;
+export type ResendVerificationInput = z.infer<typeof ResendVerificationInputSchema>;
+export type ForgotPasswordInput = z.infer<typeof ForgotPasswordInputSchema>;
+export type ResetPasswordInput = z.infer<typeof ResetPasswordInputSchema>;

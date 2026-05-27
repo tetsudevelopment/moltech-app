@@ -45,7 +45,7 @@ export function successEnvelope<T>(
  * Wraps an error response in the standard envelope.
  *
  * @example
- * return errorEnvelope('INVALID_CREDENTIALS', 'Email o contraseña incorrectos.', 401);
+ * return errorEnvelope('UNAUTHORIZED', 'Credenciales inválidas', 401);
  * return errorEnvelope('VALIDATION_ERROR', '...', 422, [{ field: 'email', issue: 'format' }]);
  */
 export function errorEnvelope(

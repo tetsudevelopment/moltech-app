@@ -49,7 +49,21 @@ export default function LoginScreen() {
   // the field stays empty. Read once at mount; subsequent param
   // changes are ignored because the form already has its defaultValues
   // committed by then.
-  const { email: prefilledEmail } = useLocalSearchParams<{ email?: string }>();
+  //
+  // `error` is set by guards in other screens that redirect here when
+  // they can't continue (e.g. verify-code receives no email). It maps
+  // to a dismissible banner above the card.
+  const { email: prefilledEmail, error: landingErrorCode } = useLocalSearchParams<{
+    email?: string;
+    error?: string;
+  }>();
+
+  const [landingError, setLandingError] = useState<string | null>(() => {
+    if (typeof landingErrorCode === 'string' && landingErrorCode === 'missing_email') {
+      return t('login.errors.missingEmail', { ns: 'auth' });
+    }
+    return null;
+  });
 
   const resolver = useMemo(() => {
     const schema = z.object({
@@ -221,6 +235,20 @@ export default function LoginScreen() {
               <MoltechLogo />
               <Text style={styles.tagline}>{t('login.tagline', { ns: 'auth' })}</Text>
             </View>
+
+            {landingError !== null ? (
+              <View style={styles.landingBanner} accessibilityRole="alert">
+                <Text style={styles.landingBannerText}>{landingError}</Text>
+                <Pressable
+                  onPress={() => setLandingError(null)}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Cerrar"
+                >
+                  <Text style={styles.landingBannerDismiss}>×</Text>
+                </Pressable>
+              </View>
+            ) : null}
 
             {/* CARD — form */}
             <View style={styles.card}>
@@ -434,6 +462,26 @@ function createStyles(theme: Theme) {
       backgroundColor: theme.colors.bg.canvas,
       padding: theme.spacing[3],
       borderRadius: theme.radii.md,
+    },
+    landingBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing[2],
+      padding: theme.spacing[3],
+      borderRadius: theme.radii.md,
+      borderWidth: 1,
+      borderColor: theme.colors.border.error,
+      backgroundColor: theme.colors.bg.surface,
+    },
+    landingBannerText: {
+      ...theme.typography.body.sm,
+      color: theme.colors.text.error,
+      flex: 1,
+    },
+    landingBannerDismiss: {
+      ...theme.typography.heading.md,
+      color: theme.colors.text.error,
+      paddingHorizontal: theme.spacing[1],
     },
     registerRow: {
       flexDirection: 'row',
